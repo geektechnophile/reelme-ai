@@ -1,0 +1,19 @@
+# KEDA GPU autoscaling manifest for async render workers (S14-T2-ST6)
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: reelme-render-worker-scaler
+  namespace: reelme-prod
+spec:
+  scaleTargetRef:
+    name: reelme-render-worker
+  minReplicaCount: 1
+  maxReplicaCount: 16
+  pollingInterval: 15
+  cooldownPeriod: 300
+  triggers:
+    - type: aws-sqs-queue
+      metadata:
+        queueURL: "${REELME_RENDER_QUEUE_URL}"
+        queueLength: "3"
+        awsRegion: "${REELME_AWS_REGION}"

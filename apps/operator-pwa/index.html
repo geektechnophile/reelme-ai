@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Drone-Reel-Me Operator Cockpit</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: #131b31;
+        --border: #2a3556;
+        --text: #f3f6fc;
+        --muted: #9aa7c7;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --danger: #ef4444;
+        --accent: #38bdf8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: grid;
+        min-height: 100vh;
+        grid-template-rows: auto 1fr auto;
+      }
+      header, footer {
+        background: var(--panel);
+        border-color: var(--border);
+        padding: 0.75rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header { border-bottom: 1px solid var(--border); }
+      footer { border-top: 1px solid var(--border); }
+      main {
+        padding: 1rem;
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 2fr 1fr;
+      }
+      @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        font-size: 0.85rem;
+      }
+      .btn {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.6rem 0.9rem;
+        font-weight: 600;
+        color: var(--text);
+        background: #1d2847;
+        cursor: pointer;
+      }
+      .btn-warn { background: #78350f; border-color: var(--warn); }
+      .btn-danger { background: #7f1d1d; border-color: var(--danger); }
+      .btn-primary { background: #0c4a6e; border-color: var(--accent); }
+      .video-stage {
+        aspect-ratio: 16 / 9;
+        background: #060913;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+      }
+      .controls-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+      .joysticks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+      .stick {
+        height: 120px;
+        border-radius: 12px;
+        border: 2px dashed var(--border);
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        user-select: none;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header aria-label="Telemetry HUD">
+      <strong>Drone-Reel-Me Cockpit</strong>
+      <div id="hud-badges" style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+        <span class="badge">&#9679; BAT —</span>
+        <span class="badge">&#9679; ALT —</span>
+        <span class="badge">&#9650; VIO —</span>
+        <span class="badge">&#9679; WIND —</span>
+        <span class="badge">&#9632; RF RC —</span>
+      </div>
+    </header>
+    <main>
+      <section class="card" aria-label="Live Video & Dual Joysticks">
+        <div id="video-stage" class="video-stage">WebRTC Live Preview (/v1/ws/signaling · adaptive 500–4000 kbps · JPEG fallback)</div>
+        <div class="controls-row">
+          <button class="btn btn-warn" id="btn-hold-land-rth" type="button">1-TAP HOLD / LAND / RTH</button>
+          <button class="btn btn-danger" id="btn-estop" type="button">HOLD 2s + SLIDE: MOTOR-CUT E-STOP</button>
+        </div>
+        <div class="joysticks">
+          <div class="stick" id="stick-left" aria-label="Mode-2 Throttle and Yaw">Mode-2 Left: Throttle / Yaw</div>
+          <div class="stick" id="stick-right" aria-label="Mode-2 Pitch and Roll">Mode-2 Right: Pitch / Roll</div>
+        </div>
+      </section>
+      <aside style="display:grid;gap:1rem;align-content:start;">
+        <section class="card" aria-label="Pre-Flight Go/No-Go Gate">
+          <h2 style="margin:0 0 0.5rem;font-size:1rem;">Pre-Flight Gate (10 s)</h2>
+          <p id="preflight-status" style="margin:0;color:var(--muted);">Awaiting /v1/preflight/submit verification…</p>
+          <div class="controls-row">
+            <button class="btn btn-primary" id="btn-arm" type="button" disabled>ARM (Server-Gated)</button>
+          </div>
+        </section>
+        <section class="card" aria-label="Agent Chat & Voice">
+          <h2 style="margin:0 0 0.5rem;font-size:1rem;">AI Flight Director</h2>
+          <input id="prompt-input" type="text" placeholder="Say wake-word or type shot request…" style="width:100%;padding:0.55rem;border-radius:8px;border:1px solid var(--border);background:#0b1020;color:var(--text);" />
+          <div class="controls-row">
+            <button class="btn" id="btn-send-prompt" type="button">Send Prompt</button>
+            <button class="btn" id="btn-pause" type="button">Pause</button>
+            <button class="btn" id="btn-abort-salvage" type="button">Abort &amp; Salvage</button>
+          </div>
+        </section>
+        <section class="card" aria-label="Post-Flight Review & Publish">
+          <h2 style="margin:0 0 0.5rem;font-size:1rem;">Post-Flight Review</h2>
+          <label style="display:flex;gap:0.4rem;font-size:0.9rem;"><input id="chk-blur" type="checkbox" /> Bystander Blur Approved</label>
+          <label style="display:flex;gap:0.4rem;font-size:0.9rem;margin-top:0.35rem;"><input id="chk-confirm" type="checkbox" /> Confirm Draft Publish</label>
+          <div class="controls-row">
+            <button class="btn btn-primary" id="btn-publish" type="button">Publish Draft (IG / YT / TikTok)</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <footer>
+      <span>Wake Lock Active · Color-blind shape indicators enabled</span>
+      <span>Endpoint Base: relative <code>/v1/*</code></span>
+    </footer>
+  </body>
+</html>

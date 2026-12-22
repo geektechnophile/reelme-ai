@@ -105,3 +105,49 @@ describe("Post-flight review & explicit publish (S14-T1)", () => {
     expect(() => applyDraftEdit(ready, { trimStartS: 20, trimEndS: 10 })).toThrow();
   });
 });
+
+import { CockpitController, createApiEndpointMap } from "./index";
+import { shouldCacheRequest } from "./sw";
+
+describe("CockpitController & Service Worker cache rules (S8/S14)", () => {
+  it("wires subsystems safely and never caches live control/telemetry/arm routes", () => {
+    const ctrl = new CockpitController({
+      initialHud: {
+        batteryPct: 80,
+        energyRemainingWh: 55,
+        cellDeltaV: 0.02,
+        aglM: 12,
+        amslM: 120,
+        vioConfidence: 0.9,
+        windMps: 3.0,
+        rcRssiPct: 92,
+        beaconRssiDbm: -60,
+        distanceHomeM: 18,
+        remoteIdStatus: "OK",
+        activeMode: "AUTO_FOLLOW",
+        policyHash: "sha256:abcdef1234567890",
+      },
+      voiceCfg: {
+        wakeWord: "hey reelme",
+        webSpeechAvailable: true,
+        isIosSafari: false,
+        offlineMode: false,
+      },
+    });
+    ctrl.setStickInput({ throttle: 0.9, yaw: 0, pitch: 0.4, roll: 0 });
+    expect(ctrl.onOsInterruption("incoming_call").throttle).toBe(0);
+    ctrl.beginEstop(100);
+    expect(ctrl.confirmEstop(2200, true)).toBe(true);
+    expect(ctrl.updatePreflightBlockers(["GPS_FIX_LOW"]).armEnabled).toBe(false);
+    expect(ctrl.updateStreamHealth(16, 150).mode).toBe("jpeg_fallback");
+    expect(ctrl.handleVoiceTranscript("Hey ReelMe, orbit slowly")).toBe("orbit slowly");
+    expect(ctrl.getSnapshot().badges.length).toBe(6);
+
+    const api = createApiEndpointMap();
+    expect(api.arm).toBe("/v1/arm");
+    expect(shouldCacheRequest("GET", "/index.html")).toBe(true);
+    expect(shouldCacheRequest("GET", "/v1/ws/control")).toBe(false);
+    expect(shouldCacheRequest("GET", "/v1/telemetry")).toBe(false);
+    expect(shouldCacheRequest("POST", "/v1/arm")).toBe(false);
+  });
+});

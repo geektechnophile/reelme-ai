@@ -27,13 +27,13 @@ jobs:
         run: npm --prefix apps/operator-pwa ci
       - name: Lint & Architecture Boundaries
         run: |
-          uv run ruff check packages apps/drone_reel_me services infra/ci infra/observability tests
+          uv run ruff check packages apps/drone_reel_me services infra/ci infra/observability infra/ota tests sim
           uv run python infra/ci/check_import_boundaries.py
           uv run python infra/ci/check_zero_hardcoding.py
           npm --prefix apps/operator-pwa run lint
       - name: Typecheck (MyPy strict + tsc)
         run: |
-          uv run mypy --explicit-package-bases packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src packages/drone-safety-guardrails/src packages/flight-skill-library/src packages/agentic-flight-director/src packages/drone-obstacle-avoid/src packages/scene-env-classifier/src packages/video-360-stitcher/src packages/mission-bundle-sdk/src packages/vision-subject-tracker/src packages/media-beat-director/src packages/privacy-compliance/src packages/ai-reframe-engine/src apps/drone_reel_me services infra/ci infra/observability
+          uv run mypy --explicit-package-bases packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src packages/drone-safety-guardrails/src packages/flight-skill-library/src packages/agentic-flight-director/src packages/drone-obstacle-avoid/src packages/scene-env-classifier/src packages/video-360-stitcher/src packages/mission-bundle-sdk/src packages/vision-subject-tracker/src packages/media-beat-director/src packages/privacy-compliance/src packages/ai-reframe-engine/src apps/drone_reel_me services infra/ci infra/observability infra/ota
           npm --prefix apps/operator-pwa run typecheck
       - name: Contract Codegen Freshness & /v1/ Compat Gate
         run: |
