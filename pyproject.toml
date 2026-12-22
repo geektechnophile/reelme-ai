@@ -27,6 +27,7 @@ members = [
   "packages/drone-fc-bridge",
   "packages/drone-failsafe-monitor",
   "packages/drone-control-arbiter",
+  "packages/drone-safety-guardrails",
 ]
 
 [tool.uv.sources]
@@ -35,6 +36,7 @@ dynamic-config-loader = { workspace = true }
 drone-fc-bridge = { workspace = true }
 drone-failsafe-monitor = { workspace = true }
 drone-control-arbiter = { workspace = true }
+drone-safety-guardrails = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -45,6 +47,7 @@ src = [
   "packages/drone-fc-bridge/src",
   "packages/drone-failsafe-monitor/src",
   "packages/drone-control-arbiter/src",
+  "packages/drone-safety-guardrails/src",
   "apps/drone_reel_me",
   "infra/ci",
   "tests",
@@ -66,6 +69,7 @@ mypy_path = [
   "packages/drone-fc-bridge/src",
   "packages/drone-failsafe-monitor/src",
   "packages/drone-control-arbiter/src",
+  "packages/drone-safety-guardrails/src",
 ]
 packages = [
   "drone_contracts",
@@ -73,6 +77,7 @@ packages = [
   "drone_fc_bridge",
   "drone_failsafe_monitor",
   "drone_control_arbiter",
+  "drone_safety_guardrails",
 ]
 
 [tool.pytest.ini_options]
@@ -85,6 +90,7 @@ pythonpath = [
   "packages/drone-fc-bridge/src",
   "packages/drone-failsafe-monitor/src",
   "packages/drone-control-arbiter/src",
+  "packages/drone-safety-guardrails/src",
   "infra/ci",
 ]
 
@@ -96,4 +102,5 @@ source = [
   "drone_fc_bridge",
   "drone_failsafe_monitor",
   "drone_control_arbiter",
+  "drone_safety_guardrails",
 ]

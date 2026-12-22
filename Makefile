@@ -12,11 +12,11 @@ lint:
 	npm --prefix apps/operator-pwa run lint
 
 typecheck:
-	$(MYPY) --explicit-package-bases packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src apps/drone_reel_me infra/ci
+	$(MYPY) --explicit-package-bases packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src packages/drone-safety-guardrails/src apps/drone_reel_me infra/ci
 	npm --prefix apps/operator-pwa run typecheck
 
 test:
-	$(PYTEST) --cov=drone_contracts --cov=dynamic_config_loader --cov=drone_fc_bridge --cov=drone_failsafe_monitor --cov=drone_control_arbiter --cov-branch --cov-report=term-missing --cov-fail-under=90
+	$(PYTEST) --cov=drone_contracts --cov=dynamic_config_loader --cov=drone_fc_bridge --cov=drone_failsafe_monitor --cov=drone_control_arbiter --cov=drone_safety_guardrails --cov-branch --cov-report=term-missing --cov-fail-under=90
 	$(PYTHON) infra/ci/check_protocol_compat.py
 	npm --prefix apps/operator-pwa run test
 

@@ -13,7 +13,7 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-11, BR-15, BR-16, BR-18, BR-19, BR-20, BR-21, BR-23, BR-24, BR-27, BR-28, BR-29, BR-31, BR-32
 **Gate / Phase:** Gate 2 (Phase 2)
-**Acceptance Criteria:** Gate 2 passed: real phone HTTPS/WSS + live WebRTC (<200 ms LAN), AuthN/RBAC/pilot mutex enforced, 100% adversarial prompts blocked, Policy Studio signed reload verified.",Urgent,Backlog,"epic,phase-2,gate-2,guardrails,agentic-ai,pwa,webrtc,policy-studio,security",,E3 — Phase 2,,Sprints 5–8
+**Acceptance Criteria:** Gate 2 passed: real phone HTTPS/WSS + live WebRTC (<200 ms LAN), AuthN/RBAC/pilot mutex enforced, 100% adversarial prompts blocked, Policy Studio signed reload verified.",Urgent,In Progress,"epic,phase-2,gate-2,guardrails,agentic-ai,pwa,webrtc,policy-studio,security",,E3 — Phase 2,,Sprints 5–8
 "[E4] Phase 3: Avoidance, VIO & Crash-Safe 360° Pipeline (Gate 3)","Build hybrid 3D VFH/VO obstacle avoidance with thin-wire fusion, scene/weather/acoustic hazard classifier, GPS-denied VIO breadcrumb backtrack, exposure-locked 6-face 360° rig + dual-fisheye/encoder abstraction, crash-safe fMP4/WAL segmented recorder, and resumable offline-first S3 multipart uploader.
 
 **BR Traceability:** BR-02, BR-04, BR-13, BR-14, BR-15, BR-16, BR-18, BR-21, BR-22, BR-28
@@ -834,37 +834,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T5, S3-T1
 
-**Component:** `packages/drone-safety-guardrails/geofence.py` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-5,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 5
+**Component:** `packages/drone-safety-guardrails/geofence.py` | **Gate:** Gate 2",Urgent,Done,"story,sprint-5,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 5
 [S5-T1-ST1] Implement pyproj WGS84 <-> local ENU/UTM projection & polygon winding/self-intersection repair,"Subtask 1/6 for `S5-T1`.
 
 **Component:** `packages/drone-safety-guardrails/geofence.py`
 **BR Traceability:** BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
 [S5-T1-ST2] Implement 3D volumetric NFZ prisms/cylinders (min/max AMSL) with <1 ms Shapely metric checks,"Subtask 2/6 for `S5-T1`.
 
 **Component:** `packages/drone-safety-guardrails/geofence.py`
 **BR Traceability:** BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
 "[S5-T1-ST3] Build pluggable AirspaceProvider adapters (DigitalSky G/Y/R, TFR/NOTAM, Tirupati/Tirumala police bans)","Subtask 3/6 for `S5-T1`.
 
 **Component:** `packages/drone-safety-guardrails/geofence.py`
 **BR Traceability:** BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
 [S5-T1-ST4] Implement signed airspace cache expiry TTL with fail-closed takeoff block when stale offline,"Subtask 4/6 for `S5-T1`.
 
 **Component:** `packages/drone-safety-guardrails/geofence.py`
 **BR Traceability:** BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
 [S5-T1-ST5] Enforce VLOS cone/max-range limit & hard CROWD_DENSE overflight block (waiver-layer aware),"Subtask 5/6 for `S5-T1`.
 
 **Component:** `packages/drone-safety-guardrails/geofence.py`
 **BR Traceability:** BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
 "[S5-T1-ST6] Verify geodesic projection accuracy (<0.05 m over 5 km) across convex, concave, hole & 3D polygons","Subtask 6/6 for `S5-T1`.
 
 **Component:** `packages/drone-safety-guardrails/geofence.py`
 **BR Traceability:** BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)",Sprint 5
 "[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)","Implement `GuardrailValidator.validate_plan(plan, state, policy, dem, wind) -> GuardrailDecision`:
   * **AGL Altitude Safety:** Compute ground clearance from **AGL rangefinder + terrain DEM** (not home-relative alone!) and clamp into `[policy.min_safe_alt_agl_m, policy.max_legal_alt_agl_m]` intersected with airspace ceiling.
   * **Wind- & Mass-Adjusted Braking Distance:** $d_{\text{stop}}(v_{\text{ground}}) = \frac{(v_{\text{ground}} + v_{\text{tailwind}})^2}{2 a_{\max}(\text{mass}, \text{tilt})} + (v_{\text{ground}} + v_{\text{tailwind}}) \cdot t_{\text{react}}$; clamp commanded speed when $d_{\text{stop}}$ exceeds active sensor lookahead.
@@ -876,32 +876,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S3-T3, S5-T1
 
-**Component:** `packages/drone-safety-guardrails/validator.py` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-5,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 5
+**Component:** `packages/drone-safety-guardrails/validator.py` | **Gate:** Gate 2",Urgent,Done,"story,sprint-5,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 5
 [S5-T2-ST1] Implement AGL terrain safety floor fusing rangefinder + DEM heightmap + airspace ceiling clamp,"Subtask 1/5 for `S5-T2`.
 
 **Component:** `packages/drone-safety-guardrails/validator.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
 [S5-T2-ST2] Implement wind- and mass-adjusted braking distance clamp vs active sensor lookahead,"Subtask 2/5 for `S5-T2`.
 
 **Component:** `packages/drone-safety-guardrails/validator.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
 [S5-T2-ST3] Integrate Sprint 3's exact shared energy_model.py for pre-plan drain + worst-case RTH reserve check,"Subtask 3/5 for `S5-T2`.
 
 **Component:** `packages/drone-safety-guardrails/validator.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
 "[S5-T2-ST4] Return structured GuardrailDecision (APPROVE/CLAMP/REJECT), Violation list & plain-language user_message","Subtask 4/5 for `S5-T2`.
 
 **Component:** `packages/drone-safety-guardrails/validator.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
 "[S5-T2-ST5] Write 40+ deterministic boundary tests (tailwind, sloped hill, low SoH, stale airspace, bad policy_hash)","Subtask 5/5 for `S5-T2`.
 
 **Component:** `packages/drone-safety-guardrails/validator.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,"[S5-T2] Kinematic Envelope, AGL Terrain & Unified Energy Validator (packages/drone-safety-guardrails/validator.py)",Sprint 5
 [S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),"Smoothly decelerates `MANUAL` velocity components approaching 3D geofence hard walls, AGL floor, or airspace ceiling. **Fixes v1.2 blind-RTH bug:** Automated **`RTH` does NOT bypass NFZ/obstacle clamping** — instead it calls a lightweight **2D/3D grid/A\* NFZ- and obstacle-aware RTH path planner** (climbing to `safe_rth_alt_agl_m` if clear, routing around NFZ prisms). Only hardware/dual-confirmed **`ESTOP` motor-cut** bypasses kinematic clamping.
 
 **Acceptance Criteria:** Full-throttle stick into concave NFZ halts cleanly inside buffer; simulated RTH with an airport/building prism blocking direct home vector routes safely around it.
@@ -910,27 +910,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S5-T1, S5-T2, S4-T1
 
-**Component:** `packages/drone-safety-guardrails/manual_clamp.py` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-5,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 5
+**Component:** `packages/drone-safety-guardrails/manual_clamp.py` | **Gate:** Gate 2",Urgent,Done,"story,sprint-5,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 5
 "[S5-T3-ST1] Implement smooth velocity-component deceleration clamp approaching 3D NFZ walls, AGL floor & ceiling","Subtask 1/4 for `S5-T3`.
 
 **Component:** `packages/drone-safety-guardrails/manual_clamp.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
 [S5-T3-ST2] Implement lightweight 2D/3D grid/A NFZ- and obstacle-aware RTH path planner (climb if clear / detour),"Subtask 2/4 for `S5-T3`.
 
 **Component:** `packages/drone-safety-guardrails/manual_clamp.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
 [S5-T3-ST3] Enforce invariant that only dual-confirmed ESTOP motor-cut bypasses kinematic clamping,"Subtask 3/4 for `S5-T3`.
 
 **Component:** `packages/drone-safety-guardrails/manual_clamp.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
 [S5-T3-ST4] Test full-throttle stick into concave NFZ & RTH detour around blocking airport/building prism,"Subtask 4/4 for `S5-T3`.
 
 **Component:** `packages/drone-safety-guardrails/manual_clamp.py`
 **BR Traceability:** BR-11, BR-15, BR-16, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S5-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-5,gate-2,phase-2",1,E3 — Phase 2,[S5-T3] Runtime Manual Clamper & NFZ-Aware RTH Planner (packages/drone-safety-guardrails/manual_clamp.py),Sprint 5
 "[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)","Abstract `BaseSkill[ParamsT: BaseModel]` requiring a concrete Pydantic parameter class (eliminating `dict[str, Any]`!). Lifecycle: `validate_params()`, `estimate_energy_wh(drone_profile, wind)`, `step(dt, state, target) -> VelocityCommand`, `pause()`, `resume()`, `skip()`, `abort_gracefully()` (flushes clip bookmark before yielding to RTH), `is_complete()`. Runtime discovery via Python entry points constrained by a **signed allowlist** (prevents untrusted arbitrary plugin execution!). Auto-exports strict JSON Schemas for LLM tool-calling.
 
 **Acceptance Criteria:** Registering a new skill via `@SkillRegistry.register` + allowlist entry auto-exposes typed schema; unlisted plugin is refused with security alert.
