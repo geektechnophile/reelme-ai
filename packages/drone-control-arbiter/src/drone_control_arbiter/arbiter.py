@@ -201,8 +201,9 @@ class ControlArbiter:
         old_mode = self._mode
         self._mode = new_mode
         self._last_mode_source = source
-        self._sync_gc_state()
+        # Measure preemption latency before post-disarm GC housekeeping
         latency_ms = max(0.0, (time.monotonic_ns() - tick_start_ns) / 1_000_000.0)
+        self._sync_gc_state()
         return self._ledger.record(
             timestamp=inp.now_timestamp,
             context=inp.context,

@@ -5,13 +5,14 @@ resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation != 'PyPy'",
-    "python_full_version < '3.12' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and platform_python_implementation == 'PyPy'",
+    "python_full_version < '3.12' and platform_python_implementation != 'PyPy'",
     "python_full_version < '3.12' and platform_python_implementation == 'PyPy'",
 ]
 
 [manifest]
 members = [
+    "agentic-flight-director",
     "drone-contracts",
     "drone-control-arbiter",
     "drone-failsafe-monitor",
@@ -19,6 +20,26 @@ members = [
     "drone-reel-me-workspace",
     "drone-safety-guardrails",
     "dynamic-config-loader",
+    "flight-skill-library",
+]
+
+[[package]]
+name = "agentic-flight-director"
+version = "1.0.0"
+source = { editable = "packages/agentic-flight-director" }
+dependencies = [
+    { name = "drone-contracts" },
+    { name = "drone-safety-guardrails" },
+    { name = "flight-skill-library" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "drone-contracts", editable = "packages/drone-contracts" },
+    { name = "drone-safety-guardrails", editable = "packages/drone-safety-guardrails" },
+    { name = "flight-skill-library", editable = "packages/flight-skill-library" },
+    { name = "pydantic", specifier = ">=2.9,<3" },
 ]
 
 [[package]]
@@ -539,6 +560,25 @@ requires-dist = [
     { name = "drone-contracts", editable = "packages/drone-contracts" },
     { name = "pydantic", specifier = ">=2.9,<3" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
+]
+
+[[package]]
+name = "flight-skill-library"
+version = "1.0.0"
+source = { editable = "packages/flight-skill-library" }
+dependencies = [
+    { name = "drone-contracts" },
+    { name = "drone-failsafe-monitor" },
+    { name = "drone-safety-guardrails" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "drone-contracts", editable = "packages/drone-contracts" },
+    { name = "drone-failsafe-monitor", editable = "packages/drone-failsafe-monitor" },
+    { name = "drone-safety-guardrails", editable = "packages/drone-safety-guardrails" },
+    { name = "pydantic", specifier = ">=2.9,<3" },
 ]
 
 [[package]]

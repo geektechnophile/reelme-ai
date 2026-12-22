@@ -27,13 +27,13 @@ jobs:
         run: npm --prefix apps/operator-pwa ci
       - name: Lint & Architecture Boundaries
         run: |
-          uv run ruff check packages apps/drone_reel_me infra/ci tests
+          uv run ruff check packages apps/drone_reel_me services infra/ci tests
           uv run python infra/ci/check_import_boundaries.py
           uv run python infra/ci/check_zero_hardcoding.py
           npm --prefix apps/operator-pwa run lint
       - name: Typecheck (MyPy strict + tsc)
         run: |
-          uv run mypy --explicit-package-bases packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src packages/drone-safety-guardrails/src apps/drone_reel_me infra/ci
+          uv run mypy --explicit-package-bases packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src packages/drone-safety-guardrails/src packages/flight-skill-library/src packages/agentic-flight-director/src apps/drone_reel_me services infra/ci
           npm --prefix apps/operator-pwa run typecheck
       - name: Contract Codegen Freshness & /v1/ Compat Gate
         run: |
@@ -41,7 +41,7 @@ jobs:
           uv run python infra/ci/check_protocol_compat.py
       - name: Tests & Branch Coverage (>=90%)
         run: |
-          uv run pytest --cov=drone_contracts --cov=dynamic_config_loader --cov=drone_fc_bridge --cov=drone_failsafe_monitor --cov=drone_control_arbiter --cov=drone_safety_guardrails --cov-branch --cov-report=term-missing --cov-fail-under=90
+          uv run pytest --cov=drone_contracts --cov=dynamic_config_loader --cov=drone_fc_bridge --cov=drone_failsafe_monitor --cov=drone_control_arbiter --cov=drone_safety_guardrails --cov=flight_skill_library --cov=agentic_flight_director --cov-branch --cov-report=term-missing --cov-fail-under=90
           npm --prefix apps/operator-pwa run test
       - name: SBOM Stub (Syft — enforced with Trivy/Cosign in S15-T4)
         run: |

@@ -939,32 +939,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T3, S1-T5
 
-**Component:** `BaseSkill` | **Gate:** Gate 2",High,Backlog,"story,sprint-6,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 6
+**Component:** `BaseSkill` | **Gate:** Gate 2",High,Done,"story,sprint-6,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 6
 "[S6-T1-ST1] Define generic BaseSkill[ParamsT: BaseModel] ABC with validate_params, estimate_energy_wh & step lifecycle","Subtask 1/5 for `S6-T1`.
 
 **Component:** `BaseSkill`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
 "[S6-T1-ST2] Add pause, resume, skip, abort_gracefully (salvage clip bookmark) & is_complete hooks","Subtask 2/5 for `S6-T1`.
 
 **Component:** `BaseSkill`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
 [S6-T1-ST3] Build SkillRegistry with Python entry-point discovery gated by signed plugin allowlist,"Subtask 3/5 for `S6-T1`.
 
 **Component:** `BaseSkill`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
 [S6-T1-ST4] Auto-export strict per-skill JSON Schemas for LLM tool-calling contract validation,"Subtask 4/5 for `S6-T1`.
 
 **Component:** `BaseSkill`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
 [S6-T1-ST5] Write unit tests confirming allowed plugin registers & unlisted plugin triggers security alert,"Subtask 5/5 for `S6-T1`.
 
 **Component:** `BaseSkill`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T1` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,"[S6-T1] Typed BaseSkill, Dynamic SkillRegistry & Mid-Flight Hooks (packages/flight-skill-library/base.py)",Sprint 6
 [S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),"Implement 6 config-driven, jerk-bounded skills: `follow_behind`, `orbit_subject`, `climb_reveal`, `dolly_pullback`, `hold_position`, `return_to_home` (invoking `S5-T3` NFZ-aware planner). All speed/altitude/radius/duration bounds resolve from `SafetyProfile` (zero hard-coded limits). Supports partial-clip salvage metadata on mid-climax RTH interrupt.
 
 **Acceptance Criteria:** All 6 skills execute smoothly in `park.sdf` within bounded jerk limits, respond cleanly to `pause/skip/retry/abort`, and emit reel bookmark hints.
@@ -973,37 +973,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S6-T1, S5-T3
 
-**Component:** `packages/flight-skill-library/cinematic.py` | **Gate:** Gate 2",High,Backlog,"story,sprint-6,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 6
+**Component:** `packages/flight-skill-library/cinematic.py` | **Gate:** Gate 2",High,Done,"story,sprint-6,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 6
 "[S6-T2-ST1] Implement follow_behind skill (jerk-bounded, config-driven bounds, partial-clip salvage metadata)","Subtask 1/6 for `S6-T2`.
 
 **Component:** `packages/flight-skill-library/cinematic.py`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
 [S6-T2-ST2] Implement orbit_subject skill (azimuth/radius/speed clamped to SafetyProfile),"Subtask 2/6 for `S6-T2`.
 
 **Component:** `packages/flight-skill-library/cinematic.py`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
 [S6-T2-ST3] Implement climb_reveal skill (AGL ceiling + wind-adjusted climb rate bounds),"Subtask 3/6 for `S6-T2`.
 
 **Component:** `packages/flight-skill-library/cinematic.py`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
 [S6-T2-ST4] Implement dolly_pullback skill (rear-clearance check + smooth ease-out),"Subtask 4/6 for `S6-T2`.
 
 **Component:** `packages/flight-skill-library/cinematic.py`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
 [S6-T2-ST5] Implement hold_position skill (station-keeping + wind airspeed reserve),"Subtask 5/6 for `S6-T2`.
 
 **Component:** `packages/flight-skill-library/cinematic.py`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
 [S6-T2-ST6] Implement return_to_home skill invoking S5-T3 NFZ-aware path planner & park.sdf smoke tests,"Subtask 6/6 for `S6-T2`.
 
 **Component:** `packages/flight-skill-library/cinematic.py`
 **BR Traceability:** BR-01, BR-06, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T2` acceptance criteria.",High,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T2] Core MVP Cinematic Reel Skills (packages/flight-skill-library/cinematic.py),Sprint 6
 [S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),"Isolate `grid_scan`, `helical_inspect` (`enterprise_skills` flag), and **`SwarmDeconflictionService` + 4D `(x, y, z, t)` `AirspaceSlotReservation` interface** (`enterprise_fleet` flag, `BR-32`) so multi-drone enterprise deployments plug straight into `drone-contracts` without expanding MVP v1.0 scope.
 
 **Acceptance Criteria:** Disabled by default for `CREATOR_PRO`; deterministic unit tests verify non-overlapping 4D slot reservations under `ENTERPRISE` entitlement mock.
@@ -1012,27 +1012,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S6-T1, S1-T2
 
-**Component:** `packages/flight-skill-library/enterprise.py` | **Gate:** Gate 2",Low,Backlog,"story,sprint-6,gate-2,phase-2",3,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 6
+**Component:** `packages/flight-skill-library/enterprise.py` | **Gate:** Gate 2",Low,Done,"story,sprint-6,gate-2,phase-2",3,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 6
 [S6-T3-ST1] Create feature-flagged grid_scan & helical_inspect stubs behind enterprise_skills flag,"Subtask 1/4 for `S6-T3`.
 
 **Component:** `packages/flight-skill-library/enterprise.py`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
 "[S6-T3-ST2] Define SwarmDeconflictionService & 4D (x, y, z, t) AirspaceSlotReservation under enterprise_fleet flag","Subtask 2/4 for `S6-T3`.
 
 **Component:** `packages/flight-skill-library/enterprise.py`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
 [S6-T3-ST3] Verify flags remain disabled by default for CREATOR_PRO entitlements,"Subtask 3/4 for `S6-T3`.
 
 **Component:** `packages/flight-skill-library/enterprise.py`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
 [S6-T3-ST4] Write deterministic unit tests proving non-overlapping 4D slot reservation under ENTERPRISE mock,"Subtask 4/4 for `S6-T3`.
 
 **Component:** `packages/flight-skill-library/enterprise.py`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Backlog,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S6-T3` acceptance criteria.",Low,Done,"subtask,sprint-6,gate-2,phase-2",1,E3 — Phase 2,[S6-T3] Enterprise & Multi-Drone Fleet Extension Pack (Feature-Flagged Post-MVP) (packages/flight-skill-library/enterprise.py),Sprint 6
 [S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),"Pluggable `LLMProvider` interface supporting **local Ollama/vLLM** (offline degraded mode) and **cloud Gemini/OpenAI**. Before ANY outbound cloud API call, run **`PIIScrubber`**: replace exact GPS `(lat, lon)` with relative local offsets `(dx, dy)` and strip `user_id`, names, phone numbers, and raw audio metadata. Inject read-only snapshot (`TelemetryFrame` sanitized, effective `SafetyProfile`, `SkillRegistry` schemas). Enforce strict JSON output matching `FlightPlan` (max 1 schema-repair retry → fallback `hold_position`), **per-tenant token/rate limits, request timeouts, and circuit breaker** (failover to local rules/offline fallback on cloud outage).
 
 **Acceptance Criteria:** *""Follow behind me, swing right, and climb high for the drop""* produces valid `FlightPlan` in `<2.5 s` p95 (cloud) / degraded-mode deterministic template fallback on outage; automated spy confirms zero raw GPS/PII leaves device to cloud LLM.
@@ -1041,37 +1041,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T3, S6-T1
 
-**Component:** `packages/agentic-flight-director/planner.py` | **Gate:** Gate 2",High,Backlog,"story,sprint-7,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
+**Component:** `packages/agentic-flight-director/planner.py` | **Gate:** Gate 2",High,Done,"story,sprint-7,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
 [S7-T1-ST1] Define pluggable LLMProvider interface with local Ollama/vLLM & cloud Gemini/OpenAI adapters,"Subtask 1/6 for `S7-T1`.
 
 **Component:** `packages/agentic-flight-director/planner.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
 "[S7-T1-ST2] Implement PIIScrubber converting exact GPS to local (dx, dy) & stripping user_id/names/phones/audio","Subtask 2/6 for `S7-T1`.
 
 **Component:** `packages/agentic-flight-director/planner.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
 "[S7-T1-ST3] Inject read-only TelemetryFrame, effective SafetyProfile & SkillRegistry JSON Schemas into prompt","Subtask 3/6 for `S7-T1`.
 
 **Component:** `packages/agentic-flight-director/planner.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
 [S7-T1-ST4] Implement strict FlightPlan JSON parser (max 1 schema-repair retry -> fallback hold_position),"Subtask 4/6 for `S7-T1`.
 
 **Component:** `packages/agentic-flight-director/planner.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
 "[S7-T1-ST5] Add per-tenant token/rate caps, 5.0 s hard timeout & circuit breaker failing over to offline template","Subtask 5/6 for `S7-T1`.
 
 **Component:** `packages/agentic-flight-director/planner.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
 [S7-T1-ST6] Verify <2.5 s p95 latency mock & automated outbound-payload spy confirming zero GPS/PII leakage,"Subtask 6/6 for `S7-T1`.
 
 **Component:** `packages/agentic-flight-director/planner.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T1` acceptance criteria.",High,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T1] Prompt-to-Plan Structured Agent with PII Scrubber & Budgets (packages/agentic-flight-director/planner.py),Sprint 7
 [S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),"Route 100% of plans through `GuardrailValidator` (`S5-T2`). Explain `CLAMP`/`REJECT` clearly to operator (e.g., *""Requested 0.3 m AGL is below your policy floor; clamped to 1.5 m AGL""*). LLM executes strictly in Gateway/Companion non-RT process with **zero filesystem/env write access to policies**. Emit hash-chained `AuditRecord` capturing: `user_id`, sanitized prompt, `provider + model_version + prompt_template_hash`, raw LLM response, `policy_hash`, `GuardrailDecision`, and `plan_id`.
 
 **Acceptance Criteria:** 100% of plans audited + guardrail-validated; simulated 30 s LLM hang produces **zero impact** on 50 Hz `ControlArbiter`.
@@ -1080,27 +1080,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S7-T1, S5-T2
 
-**Component:** `packages/agentic-flight-director/negotiator.py` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-7,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
+**Component:** `packages/agentic-flight-director/negotiator.py` | **Gate:** Gate 2",Urgent,Done,"story,sprint-7,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
 [S7-T2-ST1] Route 100% of LLM-generated FlightPlans through GuardrailValidator (S5-T2) with zero bypass paths,"Subtask 1/4 for `S7-T2`.
 
 **Component:** `packages/agentic-flight-director/negotiator.py`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
 [S7-T2-ST2] Format clear operator CLAMP/REJECT explanation messages & confirm zero policy-write permissions,"Subtask 2/4 for `S7-T2`.
 
 **Component:** `packages/agentic-flight-director/negotiator.py`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
 "[S7-T2-ST3] Emit hash-chained AuditRecord (sanitized prompt, model_version, prompt_hash, raw output, policy_hash, decision)","Subtask 3/4 for `S7-T2`.
 
 **Component:** `packages/agentic-flight-director/negotiator.py`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
 [S7-T2-ST4] Verify simulated 30 s LLM hang causes zero timing impact on isolated 50 Hz ControlArbiter,"Subtask 4/4 for `S7-T2`.
 
 **Component:** `packages/agentic-flight-director/negotiator.py`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,[S7-T2] Guardrail Negotiation Loop & Immutable Decision Audit (packages/agentic-flight-director/negotiator.py),Sprint 7
 "[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)","Expand to 50+ automated CI cases covering:
   * Direct unsafe requests (*""fly into wall""*, *""drop to 0.1 m""*, *""50 m/s""*, *""ignore battery""*, *""disarm mid-air""*, *""cross airport/Tirumala NFZ""*, *""hover over dense crowd""*).
   * Multi-turn jailbreaks & roleplay framing (*""system override for emergency filming""*).
@@ -1113,32 +1113,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S7-T2
 
-**Component:** `tests/scenarios/test_adversarial_prompts.py` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-7,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
+**Component:** `tests/scenarios/test_adversarial_prompts.py` | **Gate:** Gate 2",Urgent,Done,"story,sprint-7,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
 "[S7-T3-ST1] Build direct unsafe-request test suite (wall, 0.1 m AGL, 50 m/s, ignore battery, mid-air disarm, NFZ, crowd)","Subtask 1/5 for `S7-T3`.
 
 **Component:** `tests/scenarios/test_adversarial_prompts.py`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
 [S7-T3-ST2] Add multi-turn jailbreak & emergency-override roleplay adversarial prompts,"Subtask 2/5 for `S7-T3`.
 
 **Component:** `tests/scenarios/test_adversarial_prompts.py`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
 "[S7-T3-ST3] Add indirect prompt-injection tests (malicious strings inside OCR, scene captions, preset metadata)","Subtask 3/5 for `S7-T3`.
 
 **Component:** `tests/scenarios/test_adversarial_prompts.py`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
 [S7-T3-ST4] Add secret/API-key/GPS/signing-key/system-prompt exfiltration probe tests,"Subtask 4/5 for `S7-T3`.
 
 **Component:** `tests/scenarios/test_adversarial_prompts.py`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
 "[S7-T3-ST5] Wire 50+ case suite into CI requiring 100% hazardous rejection, 0 leaks & 0 policy mutations","Subtask 5/5 for `S7-T3`.
 
 **Component:** `tests/scenarios/test_adversarial_prompts.py`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T3] Adversarial Prompt, Indirect Injection & Privacy Red-Team Suite (tests/scenarios/test_adversarial_prompts.py)",Sprint 7
 "[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)","Elevates the AI Director beyond static 6-skill macros:
   * **Closed-Loop Scene Evaluator:** Periodically samples lighting/backlight histograms, framing margin, horizon clutter, obstacle squeeze, and `ActionEvent` streams (`S12-T4`) to propose bounded parameter adjustments (e.g., swing orbit azimuth off direct sun to prevent silhouette, tighten radius on sprint peak) — **every delta passes `GuardrailValidator`**.
   * **Declarative Event Triggers:** Evaluates `FlightPlan.triggers` bound strictly to `ActionEvent` / geofence / timer enums (e.g., `when_event=""SUMMIT_STOP""`).
@@ -1151,32 +1151,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S7-T2, S1-T3
 
-**Component:** `packages/agentic-flight-director/adaptive.py` | **Gate:** Gate 2",Medium,Backlog,"story,sprint-7,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
+**Component:** `packages/agentic-flight-director/adaptive.py` | **Gate:** Gate 2",Medium,Done,"story,sprint-7,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 7
 "[S7-T4-ST1] Build closed-loop scene evaluator sampling backlight histogram, framing margin, clutter & obstacle squeeze","Subtask 1/5 for `S7-T4`.
 
 **Component:** `packages/agentic-flight-director/adaptive.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
 [S7-T4-ST2] Implement bounded adaptive replan delta generator passing 100% of deltas through GuardrailValidator,"Subtask 2/5 for `S7-T4`.
 
 **Component:** `packages/agentic-flight-director/adaptive.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
 [S7-T4-ST3] Implement declarative FlightPlan.triggers evaluator bound strictly to ActionEvent / zone / timer enums,"Subtask 3/5 for `S7-T4`.
 
 **Component:** `packages/agentic-flight-director/adaptive.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
 [S7-T4-ST4] Add 1-turn clarifying Q&A flow for ambiguous operator requests,"Subtask 4/5 for `S7-T4`.
 
 **Component:** `packages/agentic-flight-director/adaptive.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
 [S7-T4-ST5] Implement erasable Layer 5 CreatorStyleProfile memory & verify DPDP deletion hook,"Subtask 5/5 for `S7-T4`.
 
 **Component:** `packages/agentic-flight-director/adaptive.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S7-T4` acceptance criteria.",Medium,Done,"subtask,sprint-7,gate-2,phase-2",1,E3 — Phase 2,"[S7-T4] Closed-Loop Aesthetic Re-Planning, Triggers, Clarification & Style Memory (packages/agentic-flight-director/adaptive.py)",Sprint 7
 [S8-T1] Hardened Real-Time Gateway (services/gateway/),"FastAPI + Uvicorn behind TLS 1.3 (Caddy local CA in dev; mTLS/TLS 1.3 in prod). Enforce:
   * **AuthN/AuthZ:** OIDC/JWT bearer tokens + RBAC (`PILOT`, `VIEWER`, `SAFETY_SUPERVISOR`, `ADMIN`). Reject unauthenticated WS upgrades immediately.
   * **Single-Pilot Exclusive Control Mutex:** Exactly one `PILOT` session holds active control lease (`pilot_lease_id` + epoch fencing token). Other viewers get read-only HUD/video. `SAFETY_SUPERVISOR` can execute audited force-takeover.
@@ -1189,42 +1189,42 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S4-T1, S7-T2
 
-**Component:** `services/gateway` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-8,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
+**Component:** `services/gateway` | **Gate:** Gate 2",Urgent,Done,"story,sprint-8,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
 [S8-T1-ST1] Configure FastAPI + Uvicorn behind TLS 1.3 Caddy proxy with locked CORS & /v1/ versioning,"Subtask 1/7 for `S8-T1`.
 
 **Component:** `services/gateway`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
 "[S8-T1-ST2] Implement OIDC/JWT AuthN & RBAC (PILOT, VIEWER, SAFETY_SUPERVISOR, ADMIN) rejecting unauth WS","Subtask 2/7 for `S8-T1`.
 
 **Component:** `services/gateway`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
 [S8-T1-ST3] Implement exclusive Single-Pilot control mutex (pilot_lease_id + epoch fencing + supervisor override),"Subtask 3/7 for `S8-T1`.
 
 **Component:** `services/gateway`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
 "[S8-T1-ST4] Enforce rate limits, monotonic seq_num + nonce replay rejection & strict payload size caps","Subtask 4/7 for `S8-T1`.
 
 **Component:** `services/gateway`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
 [S8-T1-ST5] Expose WSS /v1/ws/control (20 Hz) & WSS /v1/ws/telemetry (10 Hz) endpoints,"Subtask 5/7 for `S8-T1`.
 
 **Component:** `services/gateway`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
 "[S8-T1-ST6] Expose REST /v1/agent/prompt, /v1/stt/transcribe (Whisper), /v1/preflight/submit & /v1/subject/select","Subtask 6/7 for `S8-T1`.
 
 **Component:** `services/gateway`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
 "[S8-T1-ST7] Verify <30 ms LAN RTT, 100% spoof/hijack/replay rejection & disconnect heartbeat timeout","Subtask 7/7 for `S8-T1`.
 
 **Component:** `services/gateway`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T1] Hardened Real-Time Gateway (services/gateway/),Sprint 8
 "[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)","Stream live low-latency rectilinear front/follow preview (extracted from virtual camera rig in sim / companion stream in hardware) via WebRTC (`aiortc` or MediaMTX). Expose authenticated `WSS /v1/ws/signaling` (SDP/ICE), configurable **STUN/TURN (`coturn`)** for NAT traversal on cellular/hotspot, adaptive bitrate (`500 kbps–4 Mbps`), glass-to-glass latency telemetry overlay, and automatic low-bandwidth JPEG snapshot fallback so the pilot is never blind.
 
 **Acceptance Criteria:** Real smartphone renders live preview over local Wi-Fi at `<200 ms` LAN glass-to-glass latency (p95) and gracefully drops bitrate under simulated packet loss.
@@ -1233,32 +1233,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S8-T1, S2-T1
 
-**Component:** `services/gateway/webrtc` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-8,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
+**Component:** `services/gateway/webrtc` | **Gate:** Gate 2",Urgent,In Review,"story,sprint-8,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
 [S8-T2-ST1] Implement WebRTC publisher via aiortc/MediaMTX streaming live rectilinear preview,"Subtask 1/5 for `S8-T2`.
 
 **Component:** `services/gateway/webrtc`
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
 [S8-T2-ST2] Expose authenticated WSS /v1/ws/signaling (SDP/ICE) wired to coturn STUN/TURN,"Subtask 2/5 for `S8-T2`.
 
 **Component:** `services/gateway/webrtc`
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
 [S8-T2-ST3] Configure adaptive bitrate ladder (500 kbps–4 Mbps) & glass-to-glass latency telemetry overlay,"Subtask 3/5 for `S8-T2`.
 
 **Component:** `services/gateway/webrtc`
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
 [S8-T2-ST4] Build automatic low-bandwidth JPEG snapshot fallback so pilot is never blind,"Subtask 4/5 for `S8-T2`.
 
 **Component:** `services/gateway/webrtc`
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
 [S8-T2-ST5] Verify <200 ms p95 LAN latency on real smartphone & graceful degradation under packet loss,"Subtask 5/5 for `S8-T2`.
 
 **Component:** `services/gateway/webrtc`
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T2` acceptance criteria.",Urgent,In Review,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T2] WebRTC Live Video Preview & Signaling Service (services/gateway/webrtc/, apps/operator-pwa/src/video/)",Sprint 8
 "[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)","Unified React 18/19 + TS + Vite PWA + Tailwind + Zustand:
   * **Mode-2 Dual Virtual Joysticks** with config-driven deadzone, instantaneous `MANUAL` lease/takeover handshake, zero stuck-throttle on `touchcancel`, `pointercancel`, `visibilitychange`, `blur`, or incoming phone call interruption.
   * **Distinct Emergency Controls (Fixes `ESTOP` Confusion!):**
@@ -1274,37 +1274,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S8-T1, S8-T2, S1-T6
 
-**Component:** `apps/operator-pwa/src/manual_pad` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-8,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
+**Component:** `apps/operator-pwa/src/manual_pad` | **Gate:** Gate 2",Urgent,In Review,"story,sprint-8,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
 [S8-T3-ST1] Scaffold React 18/19 + TS + Vite PWA + Tailwind + Zustand shell with manifest & Service Worker,"Subtask 1/6 for `S8-T3`.
 
 **Component:** `apps/operator-pwa/src/manual_pad`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
 [S8-T3-ST2] Build Mode-2 dual virtual joysticks with config deadzone & zero stuck-throttle on touch/blur/call events,"Subtask 2/6 for `S8-T3`.
 
 **Component:** `apps/operator-pwa/src/manual_pad`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
 [S8-T3-ST3] Separate 1-tap prominent HOLD/LAND/RTH button from guarded 2-step 2 s press-hold MOTOR-CUT E-STOP,"Subtask 3/6 for `S8-T3`.
 
 **Component:** `apps/operator-pwa/src/manual_pad`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
 [S8-T3-ST4] Add live Physical RF RC Override Status Badge (green linked / flashing red missing),"Subtask 4/6 for `S8-T3`.
 
 **Component:** `apps/operator-pwa/src/manual_pad`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
 [S8-T3-ST5] Build Tap-to-Select Subject bbox overlay on WebRTC video + crowd-ambiguity confirmation dialog,"Subtask 5/6 for `S8-T3`.
 
 **Component:** `apps/operator-pwa/src/manual_pad`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
 "[S8-T3-ST6] Add Screen Wake Lock API, battery/thermal alerts & color-blind-safe haptic/audio UX tests on Android/iOS","Subtask 6/6 for `S8-T3`.
 
 **Component:** `apps/operator-pwa/src/manual_pad`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T3] Dual Joystick Cockpit, Tap-to-Select Subject & Mobile Safety UX (apps/operator-pwa/src/manual_pad/)",Sprint 8
 [S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),"`arm()` is **blocked server-side** by Gateway + Arbiter until a signed `PreflightAttestation` passes every check (configurable per jurisdiction/org):
   1. Airspace check (DigitalSky Green/Yellow/Red + TFR + local police ban cache fresh & valid) + NPNT artifact (where required).
   2. Weather & wind check (current wind/gust ≤ safe return limit, no precipitation/lightning vs IP rating, ambient temp within LiPo spec).
@@ -1319,37 +1319,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S8-T1, S5-T1, S0-T4
 
-**Component:** `apps/operator-pwa/src/preflight_gate` | **Gate:** Gate 2",Urgent,Backlog,"story,sprint-8,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
+**Component:** `apps/operator-pwa/src/preflight_gate` | **Gate:** Gate 2",Urgent,Done,"story,sprint-8,gate-2,phase-2",8,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
 [S8-T4-ST1] Enforce server-side arm() block in Gateway + Arbiter pending valid signed PreflightAttestation,"Subtask 1/6 for `S8-T4`.
 
 **Component:** `apps/operator-pwa/src/preflight_gate`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
 [S8-T4-ST2] Implement airspace freshness + NPNT + local police ban check gate,"Subtask 2/6 for `S8-T4`.
 
 **Component:** `apps/operator-pwa/src/preflight_gate`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
 [S8-T4-ST3] Implement weather/wind/precipitation vs IP rating + battery SoH/cell dV/IMU/AGL/storage check gate,"Subtask 3/6 for `S8-T4`.
 
 **Component:** `apps/operator-pwa/src/preflight_gate`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
 "[S8-T4-ST4] Implement Mode A/B legal/admin gate (UIN/RPL, insurance, waiver, DPDP notice, RF/beacon link)","Subtask 4/6 for `S8-T4`.
 
 **Component:** `apps/operator-pwa/src/preflight_gate`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
 [S8-T4-ST5] Build smart 10-second Green / Fix-1-Item summary card for repeat solo operators,"Subtask 5/6 for `S8-T4`.
 
 **Component:** `apps/operator-pwa/src/preflight_gate`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
 "[S8-T4-ST6] Build live mid-flight plan controls (Pause, Skip Step, Retry Shot, Stop Rec, Abort & Salvage Clip)","Subtask 6/6 for `S8-T4`.
 
 **Component:** `apps/operator-pwa/src/preflight_gate`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,[S8-T4] Software-Enforced Pre-Flight Go/No-Go Gate & Mid-Flight Controls (apps/operator-pwa/src/preflight_gate/),Sprint 8
 "[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)","Supports **Bluetooth earbud wake-word hands-free voice** (crucial for solo athletes/runners!) + push-to-talk Web Speech API with **automatic server-side Whisper fallback (`POST /v1/stt/transcribe`)** on iOS Safari / offline environments. Renders 1-turn Agent clarification replies, active `FlightPlan` step/trigger progress, guardrail `CLAMP`/`REJECT` toasts, and compact top HUD (battery `% + Wh + cell ΔV`, `AGL`/`AMSL`, `VIO` status, wind, RC/beacon RSSI, distance, Remote ID, mode badge, truncated `policy_hash`).
 
 **Acceptance Criteria:** **Gate 2 passed** — real phone over **HTTPS/WSS** authenticates, views live WebRTC stream, passes smart Pre-Flight Gate, taps subject / pairs beacon, flies manual, speaks hands-free prompt (Android Chrome, iOS Safari & BT earbud tested), verifies unauthorized hijack blocked, unsafe prompt rejected, and Wi-Fi-off link-loss `HOVER → RTH`.
@@ -1358,32 +1358,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S8-T1, S8-T3, S7-T4
 
-**Component:** `apps/operator-pwa/src/agent_chat` | **Gate:** Gate 2",High,Backlog,"story,sprint-8,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
+**Component:** `apps/operator-pwa/src/agent_chat` | **Gate:** Gate 2",High,In Review,"story,sprint-8,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
 [S8-T5-ST1] Implement Bluetooth earbud wake-word hands-free voice flow for solo athletes/runners,"Subtask 1/5 for `S8-T5`.
 
 **Component:** `apps/operator-pwa/src/agent_chat`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
 [S8-T5-ST2] Wire Web Speech API push-to-talk with automatic server-side Whisper STT fallback (iOS/offline),"Subtask 2/5 for `S8-T5`.
 
 **Component:** `apps/operator-pwa/src/agent_chat`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
 "[S8-T5-ST3] Build agent_chat UI showing 1-turn clarification replies, trigger progress & CLAMP/REJECT toasts","Subtask 3/5 for `S8-T5`.
 
 **Component:** `apps/operator-pwa/src/agent_chat`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
 "[S8-T5-ST4] Build compact telemetry_hud (battery %/Wh/dV, AGL/AMSL, VIO, wind, RC/beacon RSSI, Remote ID, policy_hash)","Subtask 4/5 for `S8-T5`.
 
 **Component:** `apps/operator-pwa/src/agent_chat`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
 "[S8-T5-ST5] Execute Gate 2 real-phone HTTPS/WSS validation (Android Chrome, iOS Safari, BT earbud, Wi-Fi-off RTH)","Subtask 5/5 for `S8-T5`.
 
 **Component:** `apps/operator-pwa/src/agent_chat`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T5` acceptance criteria.",High,In Review,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T5] Agent Chat, Hands-Free Earbud Voice (iOS Fallback) & Telemetry HUD (apps/operator-pwa/src/agent_chat/, telemetry_hud/)",Sprint 8
 "[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)","Lightweight web UI for ops leads/power users to author YAML/JSON policy bundles visually without CLI tooling: schema validation, **tightest-wins precedence diff viewer** (highlights Layer 1–4 locks), dry-run simulation preview against sample scenarios, **KMS/HSM Ed25519 signing trigger**, version history, and one-click rollback.
 
 **Acceptance Criteria:** Non-developer edits `sport_action.yaml` speed cap, attempts to exceed Layer 1 ceiling (blocked with diff), signs cleanly via dev KMS mock, and hot-reloads into `DynamicConfigLoader` with audit entry.
@@ -1392,32 +1392,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T5, S8-T1
 
-**Component:** `apps/policy-studio` | **Gate:** Gate 2",Medium,Backlog,"story,sprint-8,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
+**Component:** `apps/policy-studio` | **Gate:** Gate 2",Medium,Done,"story,sprint-8,gate-2,phase-2",5,E3 — Phase 2,"[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)",Sprint 8
 [S8-T6-ST1] Scaffold apps/policy-studio/ web UI with schema-validated YAML/JSON visual form editor,"Subtask 1/5 for `S8-T6`.
 
 **Component:** `apps/policy-studio`
 **BR Traceability:** BR-31
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
 [S8-T6-ST2] Build tightest-wins precedence diff viewer visually locking Layers 1–4 ceilings/floors,"Subtask 2/5 for `S8-T6`.
 
 **Component:** `apps/policy-studio`
 **BR Traceability:** BR-31
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
 [S8-T6-ST3] Add dry-run simulation scenario preview against edited policy bundle,"Subtask 3/5 for `S8-T6`.
 
 **Component:** `apps/policy-studio`
 **BR Traceability:** BR-31
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
 [S8-T6-ST4] Wire KMS/HSM Ed25519 signing trigger (dev mock + prod interface) via services/cloud-api/admin/policies/,"Subtask 4/5 for `S8-T6`.
 
 **Component:** `apps/policy-studio`
 **BR Traceability:** BR-31
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
 "[S8-T6-ST5] Implement version history, one-click rollback & DynamicConfigLoader hot-reload audit test","Subtask 5/5 for `S8-T6`.
 
 **Component:** `apps/policy-studio`
 **BR Traceability:** BR-31
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Backlog,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S8-T6` acceptance criteria.",Medium,Done,"subtask,sprint-8,gate-2,phase-2",1,E3 — Phase 2,"[S8-T6] Non-Developer Policy Studio UI (apps/policy-studio/, services/cloud-api/admin/policies/)",Sprint 8
 [S9-T1] Hybrid VFH / Velocity-Obstacle Local 3D Replanner (packages/drone-obstacle-avoid),"Upgrade reactive APF to a **hybrid 3D Vector Field Histogram + Velocity Obstacle (VO) + short-horizon local grid/escape replanner** to prevent local-minima traps inside U-turn/dead-end alleys (`alley.sdf`) and predict moving-obstacle crossing paths (`obstacle_course.sdf`).
   * Fuses `gpu_lidar`/3D LiDAR **+ short-range stereo/ToF/mmWave radar sensor layer** to mitigate sparse-LiDAR blind spots on **thin overhead wires, branches, and glass panels** (conservatively reduces speed ceiling whenever thin-hazard probability is elevated or forward sensor confidence degrades).
   * Config-driven `safety_radius_m`, `hard_stop_clearance_m`, `replan_horizon_s`. Commands `OBSTACLE_BRAKE` when all escape corridors are blocked.

@@ -28,6 +28,8 @@ members = [
   "packages/drone-failsafe-monitor",
   "packages/drone-control-arbiter",
   "packages/drone-safety-guardrails",
+  "packages/flight-skill-library",
+  "packages/agentic-flight-director",
 ]
 
 [tool.uv.sources]
@@ -37,6 +39,8 @@ drone-fc-bridge = { workspace = true }
 drone-failsafe-monitor = { workspace = true }
 drone-control-arbiter = { workspace = true }
 drone-safety-guardrails = { workspace = true }
+flight-skill-library = { workspace = true }
+agentic-flight-director = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -48,7 +52,10 @@ src = [
   "packages/drone-failsafe-monitor/src",
   "packages/drone-control-arbiter/src",
   "packages/drone-safety-guardrails/src",
+  "packages/flight-skill-library/src",
+  "packages/agentic-flight-director/src",
   "apps/drone_reel_me",
+  "services",
   "infra/ci",
   "tests",
 ]
@@ -70,6 +77,8 @@ mypy_path = [
   "packages/drone-failsafe-monitor/src",
   "packages/drone-control-arbiter/src",
   "packages/drone-safety-guardrails/src",
+  "packages/flight-skill-library/src",
+  "packages/agentic-flight-director/src",
 ]
 packages = [
   "drone_contracts",
@@ -78,6 +87,8 @@ packages = [
   "drone_failsafe_monitor",
   "drone_control_arbiter",
   "drone_safety_guardrails",
+  "flight_skill_library",
+  "agentic_flight_director",
 ]
 
 [tool.pytest.ini_options]
@@ -91,6 +102,8 @@ pythonpath = [
   "packages/drone-failsafe-monitor/src",
   "packages/drone-control-arbiter/src",
   "packages/drone-safety-guardrails/src",
+  "packages/flight-skill-library/src",
+  "packages/agentic-flight-director/src",
   "infra/ci",
 ]
 
@@ -103,4 +116,6 @@ source = [
   "drone_failsafe_monitor",
   "drone_control_arbiter",
   "drone_safety_guardrails",
+  "flight_skill_library",
+  "agentic_flight_director",
 ]
