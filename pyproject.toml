@@ -34,6 +34,10 @@ members = [
   "packages/scene-env-classifier",
   "packages/video-360-stitcher",
   "packages/mission-bundle-sdk",
+  "packages/vision-subject-tracker",
+  "packages/media-beat-director",
+  "packages/privacy-compliance",
+  "packages/ai-reframe-engine",
 ]
 
 [tool.uv.sources]
@@ -49,6 +53,10 @@ drone-obstacle-avoid = { workspace = true }
 scene-env-classifier = { workspace = true }
 video-360-stitcher = { workspace = true }
 mission-bundle-sdk = { workspace = true }
+vision-subject-tracker = { workspace = true }
+media-beat-director = { workspace = true }
+privacy-compliance = { workspace = true }
+ai-reframe-engine = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -66,9 +74,14 @@ src = [
   "packages/scene-env-classifier/src",
   "packages/video-360-stitcher/src",
   "packages/mission-bundle-sdk/src",
+  "packages/vision-subject-tracker/src",
+  "packages/media-beat-director/src",
+  "packages/privacy-compliance/src",
+  "packages/ai-reframe-engine/src",
   "apps/drone_reel_me",
   "services",
   "infra/ci",
+  "infra/observability",
   "tests",
 ]
 
@@ -95,6 +108,10 @@ mypy_path = [
   "packages/scene-env-classifier/src",
   "packages/video-360-stitcher/src",
   "packages/mission-bundle-sdk/src",
+  "packages/vision-subject-tracker/src",
+  "packages/media-beat-director/src",
+  "packages/privacy-compliance/src",
+  "packages/ai-reframe-engine/src",
 ]
 packages = [
   "drone_contracts",
@@ -109,6 +126,10 @@ packages = [
   "scene_env_classifier",
   "video_360_stitcher",
   "mission_bundle_sdk",
+  "vision_subject_tracker",
+  "media_beat_director",
+  "privacy_compliance",
+  "ai_reframe_engine",
 ]
 
 [tool.pytest.ini_options]
@@ -128,6 +149,10 @@ pythonpath = [
   "packages/scene-env-classifier/src",
   "packages/video-360-stitcher/src",
   "packages/mission-bundle-sdk/src",
+  "packages/vision-subject-tracker/src",
+  "packages/media-beat-director/src",
+  "packages/privacy-compliance/src",
+  "packages/ai-reframe-engine/src",
   "infra/ci",
 ]
 
@@ -146,4 +171,8 @@ source = [
   "scene_env_classifier",
   "video_360_stitcher",
   "mission_bundle_sdk",
+  "vision_subject_tracker",
+  "media_beat_director",
+  "privacy_compliance",
+  "ai_reframe_engine",
 ]

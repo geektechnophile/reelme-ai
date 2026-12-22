@@ -81,3 +81,27 @@ describe("Operator PWA Cockpit Safety & UX (Sprint 8)", () => {
     expect(badges[0]?.iconShape).toBe("stop_octagon");
   });
 });
+
+import { applyDraftEdit, publishReelDraft } from "./review_export/reviewExport";
+
+describe("Post-flight review & explicit publish (S14-T1)", () => {
+  it("blocks publish until both bystander blur AND explicit confirmation are approved", () => {
+    const base = {
+      reelId: "reel_1",
+      presetId: "horizon_flip",
+      lutName: "cinematic",
+      hookTitle: "Wait for it",
+      trimStartS: 0,
+      trimEndS: 15,
+      coverFrameIndex: 3,
+      bystanderBlurApproved: false,
+      explicitPublishConfirmed: false,
+    };
+    expect(publishReelDraft(base, "instagram_reels", "oauth_draft").reason).toBe("BLUR_APPROVAL_REQUIRED");
+    const blurOk = applyDraftEdit(base, { bystanderBlurApproved: true, presetId: "beat_sync_cuts" });
+    expect(publishReelDraft(blurOk, "youtube_shorts", "native_share_sheet").reason).toBe("EXPLICIT_CONFIRMATION_REQUIRED");
+    const ready = applyDraftEdit(blurOk, { explicitPublishConfirmed: true });
+    expect(publishReelDraft(ready, "tiktok", "oauth_draft").dispatched).toBe(true);
+    expect(() => applyDraftEdit(ready, { trimStartS: 20, trimEndS: 10 })).toThrow();
+  });
+});

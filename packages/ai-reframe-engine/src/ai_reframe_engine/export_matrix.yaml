@@ -1,0 +1,40 @@
+platforms:
+  instagram_reels:
+    platform_id: instagram_reels
+    width: 1080
+    height: 1920
+    fps: 30
+    max_duration_s: 90
+    video_bitrate_mbps: 12.0
+    colorspace: bt709
+    target_lufs: -14.0
+    true_peak_dbtp: -1.0
+    safe_top_norm: 0.14
+    safe_bottom_norm: 0.80
+    watermark_free_tier: true
+  youtube_shorts:
+    platform_id: youtube_shorts
+    width: 1080
+    height: 1920
+    fps: 30
+    max_duration_s: 60
+    video_bitrate_mbps: 14.0
+    colorspace: bt709
+    target_lufs: -14.0
+    true_peak_dbtp: -1.0
+    safe_top_norm: 0.12
+    safe_bottom_norm: 0.82
+    watermark_free_tier: true
+  tiktok:
+    platform_id: tiktok
+    width: 1080
+    height: 1920
+    fps: 30
+    max_duration_s: 180
+    video_bitrate_mbps: 12.0
+    colorspace: bt709
+    target_lufs: -14.0
+    true_peak_dbtp: -1.0
+    safe_top_norm: 0.13
+    safe_bottom_norm: 0.78
+    watermark_free_tier: true

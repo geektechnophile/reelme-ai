@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "media-beat-director"
+version = "1.0.0"
+description = "Copyright-safe beat-sync director supporting LICENSED_CATALOG and BYO_CUE_HANDOFF with non-overlapping cut plans."
+requires-python = ">=3.11"
+dependencies = [
+  "drone-contracts",
+  "numpy>=1.26",
+  "pydantic>=2.7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/media_beat_director"]

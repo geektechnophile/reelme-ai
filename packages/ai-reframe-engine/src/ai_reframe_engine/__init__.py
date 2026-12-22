@@ -1,0 +1,61 @@
+"""Public API for ai-reframe-engine (Sprints 13-14)."""
+
+from ai_reframe_engine.exporter import (
+    SIGNATURE_PRESET_IDS,
+    C2paProvenanceManifest,
+    ExportRenderJob,
+    PlatformExportSpec,
+    ReelPreset,
+    build_export_job,
+    compute_job_idempotency_key,
+    load_all_presets,
+    load_export_matrix,
+    load_preset,
+    verify_export_probe,
+)
+from ai_reframe_engine.polish import (
+    CaptionPlacement,
+    CoverScore,
+    LutName,
+    PolishConfig,
+    TransitionName,
+    apply_lut_grade,
+    apply_transition_effect,
+    build_speed_ramp_schedule,
+    pick_best_cover_frame,
+    place_safe_zone_caption,
+)
+from ai_reframe_engine.reframer import (
+    MountType,
+    ReframeKeyframe,
+    interpolate_keyframes,
+    reframe_equirect_to_9x16,
+)
+
+__all__ = [
+    "SIGNATURE_PRESET_IDS",
+    "C2paProvenanceManifest",
+    "CaptionPlacement",
+    "CoverScore",
+    "ExportRenderJob",
+    "LutName",
+    "MountType",
+    "PlatformExportSpec",
+    "PolishConfig",
+    "ReelPreset",
+    "ReframeKeyframe",
+    "TransitionName",
+    "apply_lut_grade",
+    "apply_transition_effect",
+    "build_export_job",
+    "build_speed_ramp_schedule",
+    "compute_job_idempotency_key",
+    "interpolate_keyframes",
+    "load_all_presets",
+    "load_export_matrix",
+    "load_preset",
+    "pick_best_cover_frame",
+    "place_safe_zone_caption",
+    "reframe_equirect_to_9x16",
+    "verify_export_probe",
+]

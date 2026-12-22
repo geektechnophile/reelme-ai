@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vision-subject-tracker"
+version = "1.0.0"
+description = "Wrap-safe 360° multi-class ByteTrack, ephemeral session-scoped Re-ID, live vision+beacon TargetPoseProvider, and ActionEvent detector."
+requires-python = ">=3.11"
+dependencies = [
+  "drone-contracts",
+  "numpy>=1.26",
+  "pydantic>=2.7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vision_subject_tracker"]

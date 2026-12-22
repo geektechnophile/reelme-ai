@@ -1667,27 +1667,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S10-T2
 
-**Component:** `packages/vision-subject-tracker/tracker360.py` | **Gate:** Gate 4",High,Backlog,"story,sprint-12,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
+**Component:** `packages/vision-subject-tracker/tracker360.py` | **Gate:** Gate 4",High,Done,"story,sprint-12,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
 [S12-T1-ST1] Build horizontally seam-padded/tiled equirectangular YOLO inference wrapper (config weights),"Subtask 1/4 for `S12-T1`.
 
 **Component:** `packages/vision-subject-tracker/tracker360.py`
 **BR Traceability:** BR-01, BR-03, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
 [S12-T1-ST2] Add multi-class schema support (person MVP + group/vehicle/pet ready),"Subtask 2/4 for `S12-T1`.
 
 **Component:** `packages/vision-subject-tracker/tracker360.py`
 **BR Traceability:** BR-01, BR-03, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
 "[S12-T1-ST3] Convert bbox centroids to spherical (yaw, pitch) with angular wrap-safe ByteTrack + Kalman filter","Subtask 3/4 for `S12-T1`.
 
 **Component:** `packages/vision-subject-tracker/tracker360.py`
 **BR Traceability:** BR-01, BR-03, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
 [S12-T1-ST4] Verify persistent track ID across ±180° rear seam crossing respecting SubjectSelection ID,"Subtask 4/4 for `S12-T1`.
 
 **Component:** `packages/vision-subject-tracker/tracker360.py`
 **BR Traceability:** BR-01, BR-03, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T1` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T1] Wrap-Around 360° Multi-Class Detection & ByteTrack (packages/vision-subject-tracker/tracker360.py),Sprint 12
 "[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)","Extracts appearance embeddings (OSNet / color descriptor) **in-memory/encrypted ephemeral store strictly scoped to `session_id`** (deleted immediately on session close or withdrawal — minimizes biometric data retention!). On occlusion, runs hold-and-search gated by kinematic prediction. **If ≥2 candidates fall within ambiguity margin** (crowd crossing), pauses chase, holds hover, and prompts pilot via `apps/operator-pwa` instead of silently switching lock to a bystander.
 
 **Acceptance Criteria:** Re-lock succeeds in **≤2.0 s** after 3 s full occlusion in `occlusion_behind_pillar`; `crowd_crossing_ambiguity` triggers ambiguity prompt rather than wrong-person follow; embeddings purged on session end.
@@ -1696,32 +1696,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S12-T1, S8-T3
 
-**Component:** `packages/vision-subject-tracker/reid.py` | **Gate:** Gate 4",High,Backlog,"story,sprint-12,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
+**Component:** `packages/vision-subject-tracker/reid.py` | **Gate:** Gate 4",High,Done,"story,sprint-12,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
 [S12-T2-ST1] Integrate OSNet/color appearance embeddings inside encrypted ephemeral session_id-scoped store,"Subtask 1/5 for `S12-T2`.
 
 **Component:** `packages/vision-subject-tracker/reid.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
 [S12-T2-ST2] Implement hold-and-search occlusion recovery gated by kinematic motion prediction,"Subtask 2/5 for `S12-T2`.
 
 **Component:** `packages/vision-subject-tracker/reid.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
 [S12-T2-ST3] Build crowd-ambiguity detector pausing chase & prompting pilot via PWA when >=2 candidates match,"Subtask 3/5 for `S12-T2`.
 
 **Component:** `packages/vision-subject-tracker/reid.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
 [S12-T2-ST4] Enforce automatic embedding purge on session close or consent withdrawal (DPDP data minimization),"Subtask 4/5 for `S12-T2`.
 
 **Component:** `packages/vision-subject-tracker/reid.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
 [S12-T2-ST5] Verify <=2.0 s re-lock after 3 s full occlusion in occlusion_behind_pillar & prompt on crowd crossing,"Subtask 5/5 for `S12-T2`.
 
 **Component:** `packages/vision-subject-tracker/reid.py`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T2` acceptance criteria.",High,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T2] Ephemeral Re-ID, Biometric Privacy & Crowd Ambiguity (packages/vision-subject-tracker/reid.py)",Sprint 12
 [S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),"Implements Sprint 4's `TargetPoseProvider` interface, **replacing `/sim/subject_gt` in real `AUTO_FOLLOW`!** Fuses spherical `(yaw, pitch)` + depth/LiDAR range (or calibrated monocular fallback w/ uncertainty σ) **with optional wearable BLE/UWB/GPS `BeaconPoseProvider`** (solving dense foliage occlusion, `15 m/s` sprint lag & crowd disambiguation!), applies camera-to-body extrinsic transform, and forward-predicts by measured inference latency. Fails back to `HOVER` if both vision & beacon drop below confidence floor.
 
 **Acceptance Criteria:** 5-min SITL `AUTO_FOLLOW` runs **solely from 360° vision + beacon fusion** (zero `/sim/subject_gt`!) across foliage/sprint scenarios with zero unsafe divergence.
@@ -1730,32 +1730,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S12-T1, S12-T2, S4-T2
 
-**Component:** `packages/vision-subject-tracker/live_pose_provider.py` | **Gate:** Gate 4",Urgent,Backlog,"story,sprint-12,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
+**Component:** `packages/vision-subject-tracker/live_pose_provider.py` | **Gate:** Gate 4",Urgent,In Review,"story,sprint-12,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
 [S12-T3-ST1] Implement LiveVisionPoseProvider conforming to Sprint 4 TargetPoseProvider ABC,"Subtask 1/5 for `S12-T3`.
 
 **Component:** `packages/vision-subject-tracker/live_pose_provider.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
 "[S12-T3-ST2] Fuse spherical (yaw, pitch) + depth/LiDAR range (calibrated monocular fallback w/ sigma)","Subtask 2/5 for `S12-T3`.
 
 **Component:** `packages/vision-subject-tracker/live_pose_provider.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
 [S12-T3-ST3] Fuse optional wearable BLE/UWB/GPS BeaconPoseProvider for foliage occlusion & 15 m/s sprint lock,"Subtask 3/5 for `S12-T3`.
 
 **Component:** `packages/vision-subject-tracker/live_pose_provider.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
 [S12-T3-ST4] Apply camera-to-body extrinsics & measured-latency forward prediction; fallback HOVER on dual loss,"Subtask 4/5 for `S12-T3`.
 
 **Component:** `packages/vision-subject-tracker/live_pose_provider.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
 [S12-T3-ST5] Run 5-min SITL AUTO_FOLLOW purely on live 360° vision + beacon (zero /sim/subject_gt),"Subtask 5/5 for `S12-T3`.
 
 **Component:** `packages/vision-subject-tracker/live_pose_provider.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,[S12-T3] Live Closed-Loop Vision + Wearable Beacon Bridge (packages/vision-subject-tracker/live_pose_provider.py),Sprint 12
 "[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)","Lightweight keypoint/pose & velocity-spike detector emitting timestamped `ActionEvent` tags (`JUMP`, `SPRINT_PEAK`, `HARD_TURN`, `SUMMIT_STOP`, `ARM_WAVE`) into `follow_controller` (dynamic framing), `agentic-flight-director` (`FlightPlan.triggers`), and `MissionBundleManifest` (`reel_hint` & slow-mo speed-ramp markers).
 
 **Acceptance Criteria:** Accurately fires `JUMP`, `SUMMIT_STOP`, and `SPRINT_PEAK` on `jump_and_wave` / `summit_stop_pose` / `sprint_bike_15mps` test trajectories with low false-positive rate.
@@ -1764,27 +1764,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S12-T1, S7-T4
 
-**Component:** `packages/vision-subject-tracker/action_events.py` | **Gate:** Gate 4",Medium,Backlog,"story,sprint-12,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
+**Component:** `packages/vision-subject-tracker/action_events.py` | **Gate:** Gate 4",Medium,Done,"story,sprint-12,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 12
 [S12-T4-ST1] Implement lightweight keypoint/pose & velocity-spike detector in action_events.py,"Subtask 1/4 for `S12-T4`.
 
 **Component:** `packages/vision-subject-tracker/action_events.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
 "[S12-T4-ST2] Classify JUMP, SPRINT_PEAK, HARD_TURN, SUMMIT_STOP & ARM_WAVE events with timestamps","Subtask 2/4 for `S12-T4`.
 
 **Component:** `packages/vision-subject-tracker/action_events.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
 "[S12-T4-ST3] Publish ActionEvent stream to follow_controller, AI Director triggers & MissionBundleManifest","Subtask 3/4 for `S12-T4`.
 
 **Component:** `packages/vision-subject-tracker/action_events.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
 "[S12-T4-ST4] Validate precision/recall on jump_and_wave, summit_stop_pose & sprint_bike_15mps trajectories","Subtask 4/4 for `S12-T4`.
 
 **Component:** `packages/vision-subject-tracker/action_events.py`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S12-T4` acceptance criteria.",Medium,Done,"subtask,sprint-12,gate-4,phase-4",1,E5 — Phase 4,"[S12-T4] Action, Pose & Motion-Peak Detector (packages/vision-subject-tracker/action_events.py)",Sprint 12
 [S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),"**Removes copyrighted ""trending test track"" bundling risk.** Supports two legal modes:
   1. **`LICENSED_CATALOG`:** Queries tenant-entitled, royalty-free cleared audio library (stores `license_id`, territory, expiry, attribution inside `cut_plan.json` & manifest).
   2. **`BYO_CUE_HANDOFF`:** Generates beat-cue markers from user-supplied/uploaded tempo or silent beat-grid template so creators attach copyrighted trending tracks natively inside Instagram/YouTube/TikTok.
@@ -1796,27 +1796,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T3, S12-T4
 
-**Component:** `packages/media-beat-director` | **Gate:** Gate 4",High,Backlog,"story,sprint-13,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
+**Component:** `packages/media-beat-director` | **Gate:** Gate 4",High,Done,"story,sprint-13,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
 "[S13-T1-ST1] Implement LICENSED_CATALOG adapter storing license_id, territory, expiry & attribution in cut_plan","Subtask 1/4 for `S13-T1`.
 
 **Component:** `packages/media-beat-director`
 **BR Traceability:** BR-25
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
 [S13-T1-ST2] Implement BYO_CUE_HANDOFF beat-grid template generator avoiding copyrighted audio bundling,"Subtask 2/4 for `S13-T1`.
 
 **Component:** `packages/media-beat-director`
 **BR Traceability:** BR-25
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
 [S13-T1-ST3] Integrate librosa BPM/beat/bass-drop onset detector fused with ActionEvent & partial-clip hints,"Subtask 3/4 for `S13-T1`.
 
 **Component:** `packages/media-beat-director`
 **BR Traceability:** BR-25
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
 [S13-T1-ST4] Emit validated non-overlapping cut_plan.json aligning cuts within ±50 ms & block unlicensed commercial export,"Subtask 4/4 for `S13-T1`.
 
 **Component:** `packages/media-beat-director`
 **BR Traceability:** BR-25
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T1` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T1] Copyright-Safe Beat-Sync Director (packages/media-beat-director),Sprint 13
 [S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),"Operationalizes **India DPDP Act 2023 & Rules 2025** (core obligations commencing May 2027) and privacy-by-design:
   * **Automated Bystander Blur:** Detects & blurs faces + vehicle license plates for **all individuals EXCEPT explicitly consented/selected subject(s)** prior to final reel export (configurable strength & mask padding).
   * **No-Capture / No-Retention Masking:** Masks configured sensitive polygons (schools, private residences, temple sanctums).
@@ -1829,37 +1829,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S0-T4, S11-T1, S12-T2
 
-**Component:** `packages/privacy-compliance` | **Gate:** Gate 4",Urgent,Backlog,"story,sprint-13,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
+**Component:** `packages/privacy-compliance` | **Gate:** Gate 4",Urgent,Done,"story,sprint-13,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
 [S13-T2-ST1] Build face + vehicle license-plate detector & Gaussian/mask blur pipeline (excluding consented subject),"Subtask 1/6 for `S13-T2`.
 
 **Component:** `packages/privacy-compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
 "[S13-T2-ST2] Implement configurable no-capture / no-retention polygon masking (schools, homes, sanctums)","Subtask 2/6 for `S13-T2`.
 
 **Component:** `packages/privacy-compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
 [S13-T2-ST3] Strip raw ambient bystander speech by default unless explicit audio-consent flag present,"Subtask 3/6 for `S13-T2`.
 
 **Component:** `packages/privacy-compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
 "[S13-T2-ST4] Build consent ledger recording notice version, purpose & minor/guardian consent flag","Subtask 4/6 for `S13-T2`.
 
 **Component:** `packages/privacy-compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
 "[S13-T2-ST5] Build cascading DPDP erasure job deleting raw S3 segments, reels, thumbnails, CDN cache & embeddings","Subtask 5/6 for `S13-T2`.
 
 **Component:** `packages/privacy-compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
 [S13-T2-ST6] Verify >=98% bystander face & plate blur on crowd_crossing_ambiguity test footage + erasure SLA,"Subtask 6/6 for `S13-T2`.
 
 **Component:** `packages/privacy-compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T2] DPDP Privacy Redaction & Consent Pipeline (packages/privacy-compliance),Sprint 13
 [S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),"Projects spherical equirectangular frames → rectilinear 9:16 via PyTorch CUDA `grid_sample` (with OpenCV/CPU fallback). Uses **camera `imu_track` quaternion** for horizon-leveling stabilization (falls back to FC `roll/pitch` *only* when `mount=""RIGID""`). Targets `BT.709` (optional HDR tone-map), cubic spline keyframe easing, smooth seam-crossing interpolation, and `EncoderAdapter` output (`h264_nvenc` / cloud GPU).
 
 **Acceptance Criteria:** Smooth jitter-free 9:16 clip verified under simulated gimbal vibration & ±180° yaw pan with zero seam tearing or horizon tilt.
@@ -1868,27 +1868,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S10-T2, S11-T2
 
-**Component:** `packages/ai-reframe-engine` | **Gate:** Gate 4",High,Backlog,"story,sprint-13,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
+**Component:** `packages/ai-reframe-engine` | **Gate:** Gate 4",High,Done,"story,sprint-13,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
 [S13-T3-ST1] Implement spherical-to-rectilinear 9:16 projection via PyTorch CUDA grid_sample + OpenCV CPU fallback,"Subtask 1/4 for `S13-T3`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-03, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
 [S13-T3-ST2] Wire camera imu_track quaternion horizon leveling (FC roll/pitch fallback only if mount=RIGID),"Subtask 2/4 for `S13-T3`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-03, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
 "[S13-T3-ST3] Implement cubic-spline keyframe easing, seam-crossing interpolation & BT.709 color output","Subtask 3/4 for `S13-T3`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-03, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
 [S13-T3-ST4] Connect EncoderAdapter output & verify jitter-free clip under gimbal vibration & ±180° yaw pan,"Subtask 4/4 for `S13-T3`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-03, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T3` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T3] Gimbal-IMU Horizon-Leveled CUDA/Cloud Reframer (packages/ai-reframe-engine),Sprint 13
 [S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),"Config-driven YAML pipeline transforming clean reframed clips into scroll-stopping social reels with zero manual editing:
   * **LUT / Color Grading Library** (cinematic, golden-hour, crisp sport, night-boost `.cube` LUTs).
   * **Speed-Ramps & Optical-Flow Slow-Mo** timed to `ActionEvent` peaks (`JUMP`, `SPRINT_PEAK`) & audio drops.
@@ -1902,37 +1902,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S13-T1, S13-T3, S12-T4
 
-**Component:** `packages/ai-reframe-engine/polish` | **Gate:** Gate 4",High,Backlog,"story,sprint-13,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
+**Component:** `packages/ai-reframe-engine/polish` | **Gate:** Gate 4",High,In Review,"story,sprint-13,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 13
 "[S13-T4-ST1] Build YAML-driven LUT / color-grading stage (cinematic, golden-hour, crisp sport, night-boost .cube)","Subtask 1/6 for `S13-T4`.
 
 **Component:** `packages/ai-reframe-engine/polish`
 **BR Traceability:** BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
 [S13-T4-ST2] Implement optical-flow slow-mo & speed-ramps synced to ActionEvent peaks & beat drops,"Subtask 2/6 for `S13-T4`.
 
 **Component:** `packages/ai-reframe-engine/polish`
 **BR Traceability:** BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
 "[S13-T4-ST3] Implement transition pack (whip-pan blur, match-cut, speed-zoom, seamless mask wipe)","Subtask 3/6 for `S13-T4`.
 
 **Component:** `packages/ai-reframe-engine/polish`
 **BR Traceability:** BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
 "[S13-T4-ST4] Implement auto-captions & hook title overlays (Whisper voiceover, platform safe-zone positioned)","Subtask 4/6 for `S13-T4`.
 
 **Component:** `packages/ai-reframe-engine/polish`
 **BR Traceability:** BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
 "[S13-T4-ST5] Implement AI cover thumbnail picker scoring sharpness, centering & peak action","Subtask 5/6 for `S13-T4`.
 
 **Component:** `packages/ai-reframe-engine/polish`
 **BR Traceability:** BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Done,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
 [S13-T4-ST6] Verify all 5 polish stages toggle independently via YAML within <60 s/reel GPU render budget,"Subtask 6/6 for `S13-T4`.
 
 **Component:** `packages/ai-reframe-engine/polish`
 **BR Traceability:** BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,Backlog,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S13-T4` acceptance criteria.",High,In Review,"subtask,sprint-13,gate-4,phase-4",1,E5 — Phase 4,[S13-T4] Trendy Post-Production Polish Engine (packages/ai-reframe-engine/polish/),Sprint 13
 "[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)","* **6 YAML + shader presets** (restores **`horizon_flip.yaml`** alongside `beat_sync_cuts`, `negative_space_hero`, `fake_fpv_dive`, `split_reality_dual`, `world_anchored_loop`), all config-driven and wired to `S13-T4` polish stages.
   * **Per-Platform Export Matrix (YAML):** Parameterizes **Instagram Reels**, **YouTube Shorts**, and **TikTok** independently — distinct safe-zone polygons, max durations, resolution, FPS, bitrate, `BT.709`, audio loudness (**`-14 LUFS`, `-1 dBTP`**), **C2PA / AI-edit metadata**, and entitlement-gated watermark.
   * **Post-Flight Review & Direct Social Publish:** Preview draft → re-trim → switch preset/LUT/caption/cover frame → approve blur → **native mobile share-sheet** OR **explicit user-confirmed OAuth draft publish** (Meta Instagram Reels / YouTube Shorts / TikTok APIs — never silent auto-post!).
@@ -1943,37 +1943,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S13-T2, S13-T4
 
-**Component:** `packages/ai-reframe-engine` | **Gate:** Gate 4",High,Backlog,"story,sprint-14,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
+**Component:** `packages/ai-reframe-engine` | **Gate:** Gate 4",High,In Review,"story,sprint-14,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
 "[S14-T1-ST1] Author all 6 YAML + shader presets (incl. restored horizon_flip, beat_sync_cuts, negative_space_hero, fake_fpv_dive, split_reality_dual, world_anchored_loop)","Subtask 1/6 for `S14-T1`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-25, BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
 "[S14-T1-ST2] Define YAML per-platform export matrix (IG Reels, YT Shorts, TikTok safe zones, fps, bitrate, BT.709)","Subtask 2/6 for `S14-T1`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-25, BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
 "[S14-T1-ST3] Enforce -14 LUFS / -1 dBTP loudness normalization, C2PA AI-edit metadata & entitlement watermark","Subtask 3/6 for `S14-T1`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-25, BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
 "[S14-T1-ST4] Build apps/operator-pwa/src/review_export/ UX (preview, re-trim, switch preset/LUT/caption/cover, blur approval)","Subtask 4/6 for `S14-T1`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-25, BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
 [S14-T1-ST5] Implement native mobile share-sheet + user-confirmed OAuth draft publish adapters (never silent auto-post),"Subtask 5/6 for `S14-T1`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-25, BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
 "[S14-T1-ST6] Verify all 3 platforms x 6 presets pass automated ffprobe codec, loudness & C2PA checks","Subtask 6/6 for `S14-T1`.
 
 **Component:** `packages/ai-reframe-engine`
 **BR Traceability:** BR-25, BR-30
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T1` acceptance criteria.",High,In Review,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T1] 6 Signature Presets, Platform Export Matrix, Review UX & Direct Publish (packages/ai-reframe-engine, apps/operator-pwa/src/review_export/)",Sprint 14
 "[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)","* **PostgreSQL + PostGIS Schema (versioned Alembic migrations):** `tenants`, `orgs`, `users`, `roles`, `drones` (UIN, weight class, `IP54+`, firmware, maintenance counters), `creator_style_profiles` (erasable Layer 5 prefs), `missions`, `bundles`, `segments`, `reels`, `consent_ledger`, `audit_ledger` (append-only, hash-chained), `entitlements`, `usage_events`, `billing_invoices`, `refund_credits`, and feature-flagged `fleet_assignments` + `airspace_slot_reservations` (`enterprise_fleet`). Automated daily backups, PITR, tested restore runbook.
   * **S3-Compatible Object Storage + CDN:** Prefix-isolated per `tenant_id`, SSE encryption (KMS), presigned multipart upload/download, lifecycle rules (raw 360° cold-tier → auto-expire per retention TTL).
   * **Async GPU Render Queue (Redis/SQS + `services/render-worker`):** Idempotency keys (`bundle_id + preset_id + platform + cut_plan_hash`), retry backoff, **Dead-Letter Queue (DLQ)**, KEDA/HPA GPU autoscaling, per-job GPU cost/duration telemetry, auto-refund trigger on terminal system failure.
@@ -1984,42 +1984,42 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T2, S11-T2, S14-T1
 
-**Component:** `services/cloud-api` | **Gate:** Gate 4",Urgent,Backlog,"story,sprint-14,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
+**Component:** `services/cloud-api` | **Gate:** Gate 4",Urgent,In Review,"story,sprint-14,gate-4,phase-4",8,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
 "[S14-T2-ST1] Write Alembic migrations for multi-tenant Postgres/PostGIS schema (tenants, orgs, users, drones, missions, bundles, reels, style_profiles)","Subtask 1/7 for `S14-T2`.
 
 **Component:** `services/cloud-api`
 **BR Traceability:** BR-22, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
 "[S14-T2-ST2] Add consent_ledger, append-only hash-chained audit_ledger, entitlements, usage_events, billing & refund tables","Subtask 2/7 for `S14-T2`.
 
 **Component:** `services/cloud-api`
 **BR Traceability:** BR-22, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
 [S14-T2-ST3] Add feature-flagged fleet_assignments & airspace_slot_reservations tables (enterprise_fleet),"Subtask 3/7 for `S14-T2`.
 
 **Component:** `services/cloud-api`
 **BR Traceability:** BR-22, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
 "[S14-T2-ST4] Configure S3 prefix isolation, KMS SSE encryption, presigned multipart URLs & TTL lifecycle expiry","Subtask 4/7 for `S14-T2`.
 
 **Component:** `services/cloud-api`
 **BR Traceability:** BR-22, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
 "[S14-T2-ST5] Build services/render-worker async queue (Redis/SQS, idempotency keys, retries, DLQ, auto-refund)","Subtask 5/7 for `S14-T2`.
 
 **Component:** `services/cloud-api`
 **BR Traceability:** BR-22, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
 "[S14-T2-ST6] Configure KEDA/HPA GPU autoscaling, daily backups, PITR (RPO<=15m/RTO<=60m) & tested restore runbook","Subtask 6/7 for `S14-T2`.
 
 **Component:** `services/cloud-api`
 **BR Traceability:** BR-22, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,In Review,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
 "[S14-T2-ST7] Run multi-tenant isolation, duplicate-submit idempotency & worker-crash retry integration tests","Subtask 7/7 for `S14-T2`.
 
 **Component:** `services/cloud-api`
 **BR Traceability:** BR-22, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T2] Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (services/cloud-api/, services/render-worker/, infra/)",Sprint 14
 "[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)","OpenTelemetry SDK across Gateway, Cloud API, Render Workers, and Companion (`correlation_id` + `mission_id` propagated end-to-end). Structured JSON logging (PII-scrubbed!), Prometheus metrics, Grafana dashboards (flight safety, gateway latency, WebRTC packet loss, GPU queue depth/cost, error budgets), PagerDuty/alert rules, and incident runbooks. **Immutable Flight Black-Box Ledger:** append-only, SHA-256 hash-chained record linking `pilot_id → preflight_attestation → voice/prompt → LLM model/version → policy_hash → GuardrailDecision → velocity commands → FC acks → telemetry snapshots → export metadata` for aviation insurance & incident reconstruction.
 
 **Acceptance Criteria:** Simulated incident drill reconstructs complete timeline in `<5 min`; tampering with any ledger row breaks hash-chain verifier alert.
@@ -2028,32 +2028,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S8-T1, S14-T2
 
-**Component:** `infra/observability` | **Gate:** Gate 4",Urgent,Backlog,"story,sprint-14,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
+**Component:** `infra/observability` | **Gate:** Gate 4",Urgent,Done,"story,sprint-14,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
 "[S14-T3-ST1] Instrument Gateway, Cloud API, Render Workers & Companion with OpenTelemetry (correlation_id/mission_id)","Subtask 1/5 for `S14-T3`.
 
 **Component:** `infra/observability`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
 [S14-T3-ST2] Configure PII-scrubbed structured JSON logging & Prometheus metrics exporters,"Subtask 2/5 for `S14-T3`.
 
 **Component:** `infra/observability`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
 "[S14-T3-ST3] Build Grafana dashboards (safety, gateway RTT, WebRTC loss, GPU queue/cost, SLO error budgets)","Subtask 3/5 for `S14-T3`.
 
 **Component:** `infra/observability`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
 [S14-T3-ST4] Build hash-chained Flight Black-Box Ledger linker (pilot -> preflight -> LLM -> policy -> FC -> export),"Subtask 4/5 for `S14-T3`.
 
 **Component:** `infra/observability`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
 [S14-T3-ST5] Configure PagerDuty alerts & run <5 min incident reconstruction + ledger tamper-detection drill,"Subtask 5/5 for `S14-T3`.
 
 **Component:** `infra/observability`
 **BR Traceability:** BR-23
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T3] Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (infra/observability/)",Sprint 14
 "[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)","Re-runs YOLO on rendered reels verifying **≥95% safe-zone compliance** per platform matrix, **<60 s/30 s reel** GPU target, **concurrent gateway load test** (50 simulated viewers + 5 pilots), p95/p99 latency budgets (§5), and **24-hour memory/VRAM soak test** checking zero leaks/fragmentation growth.
 
 **Acceptance Criteria:** **Gate 4 passed** — safe zone ≥95%, render `<60 s`, DPDP blur ≥98%, multi-tenant & ledger checks green, load/soak within §5 budgets.
@@ -2062,32 +2062,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S14-T1, S14-T2, S14-T3
 
-**Component:** `tests/metrics/test_gate4_reels.py` | **Gate:** Gate 4",Urgent,Backlog,"story,sprint-14,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
+**Component:** `tests/metrics/test_gate4_reels.py` | **Gate:** Gate 4",Urgent,In Review,"story,sprint-14,gate-4,phase-4",5,E5 — Phase 4,"[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)",Sprint 14
 [S14-T4-ST1] Build automated YOLO safe-zone auditor asserting >=95% compliance across 3 platforms,"Subtask 1/5 for `S14-T4`.
 
 **Component:** `tests/metrics/test_gate4_reels.py`
 **BR Traceability:** BR-03, BR-04, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
 [S14-T4-ST2] Benchmark 30 s 9:16 1080x1920 reel render p95 <60 s on Profile A/C GPU,"Subtask 2/5 for `S14-T4`.
 
 **Component:** `tests/metrics/test_gate4_reels.py`
 **BR Traceability:** BR-03, BR-04, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,In Review,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
 [S14-T4-ST3] Run gateway concurrent load test (50 viewers + 5 pilots) asserting §5 p95/p99 latency budgets,"Subtask 3/5 for `S14-T4`.
 
 **Component:** `tests/metrics/test_gate4_reels.py`
 **BR Traceability:** BR-03, BR-04, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,In Review,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
 [S14-T4-ST4] Run 24-hour memory/VRAM soak harness asserting zero OOM & <5% drift,"Subtask 4/5 for `S14-T4`.
 
 **Component:** `tests/metrics/test_gate4_reels.py`
 **BR Traceability:** BR-03, BR-04, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,In Review,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
 "[S14-T4-ST5] Generate Gate 4 consolidated KPI dossier (safe zone, render time, DPDP blur, load, soak)","Subtask 5/5 for `S14-T4`.
 
 **Component:** `tests/metrics/test_gate4_reels.py`
 **BR Traceability:** BR-03, BR-04, BR-08, BR-13, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S14-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-14,gate-4,phase-4",1,E5 — Phase 4,"[S14-T4] Safe-Zone Auditor, Load Test & 24 h Soak Benchmark (tests/metrics/test_gate4_reels.py)",Sprint 14
 [S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),"Automates simultaneous adversarial fault injection across **two domains**:
   * **Flight & Physical Domain:** `8–12 m/s` lateral/headwind gusts, **`15 m/s` athlete sprint chase**, `3 m/s` crossing moving obstacles, thin overhead wire encounter, **GPS-denied `forest_canopy` pocket (validating `VIO_LOCAL_NAV` + breadcrumb backtrack & dual GPS+VIO failure)**, **wearable beacon dropout**, 3 s GPS spoof/multipath EKF drift, rapid battery sag (`35% → 18%` + single-cell imbalance), **`backlit_golden_hour` glare/lens occlusion**, companion `SIGKILL` crash, phone Wi-Fi/cellular disconnect, RF jitter/20% packet loss, adversarial mid-flight prompts.
   * **Cloud & Platform Domain:** LLM provider 503/timeout outage, Postgres primary failover, S3 multipart upload timeout, corrupted trailing video segment, Redis queue redelivery, Jetson thermal-throttle simulation.
