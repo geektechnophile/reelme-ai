@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "video-360-stitcher"
+version = "1.0.0"
+description = "6-face c6x1 cubemap compositor, seam feathering, equirectangular projection, dual-fisheye adapter, and EncoderAdapter."
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "pydantic>=2.7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/video_360_stitcher"]

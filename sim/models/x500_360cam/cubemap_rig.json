@@ -1,0 +1,35 @@
+{
+  "rig_id": "x500_360cam_c6x1_v1",
+  "mount_type": "GIMBAL_DAMPED",
+  "resolution_px": 1024,
+  "configurable_resolutions_px": [1024, 1280],
+  "fov_deg": 90.0,
+  "fps": 30,
+  "common_trigger_enabled": true,
+  "max_clock_skew_ms": 1.0,
+  "exposure_lock": {
+    "ae_locked": true,
+    "awb_locked": true,
+    "iso": 200,
+    "shutter_us": 4000,
+    "white_balance_k": 5600
+  },
+  "realism_plugins": {
+    "glare_enabled": false,
+    "motion_blur_enabled": false,
+    "rolling_shutter_enabled": false,
+    "rolling_shutter_readout_ms": 12.0
+  },
+  "faces": {
+    "front": {"index": 0, "extrinsic_xyz_m": [0.05, 0.0, 0.08], "extrinsic_rpy_deg": [0.0, 0.0, 0.0]},
+    "right": {"index": 1, "extrinsic_xyz_m": [0.0, -0.05, 0.08], "extrinsic_rpy_deg": [0.0, 0.0, -90.0]},
+    "back":  {"index": 2, "extrinsic_xyz_m": [-0.05, 0.0, 0.08], "extrinsic_rpy_deg": [0.0, 0.0, 180.0]},
+    "left":  {"index": 3, "extrinsic_xyz_m": [0.0, 0.05, 0.08], "extrinsic_rpy_deg": [0.0, 0.0, 90.0]},
+    "up":    {"index": 4, "extrinsic_xyz_m": [0.0, 0.0, 0.13], "extrinsic_rpy_deg": [0.0, -90.0, 0.0]},
+    "down":  {"index": 5, "extrinsic_xyz_m": [0.0, 0.0, 0.03], "extrinsic_rpy_deg": [0.0, 90.0, 0.0]}
+  },
+  "gimbal_imu": {
+    "update_rate_hz": 200,
+    "quaternion_frame": "WORLD_ENU"
+  }
+}
