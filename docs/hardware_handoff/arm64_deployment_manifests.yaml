@@ -1,0 +1,29 @@
+# Accurate ARM64 Deployment Manifests (S15-T5-ST2)
+# CRITICAL: NVIDIA Jetson Orin Nano lacks hardware NVENC silicon; NEVER assign h264_nvenc/hevc_nvenc to Orin Nano!
+profiles:
+  profile_b1_backpack_cloud_offload:
+    hardware: "Raspberry Pi 5 (8GB) / Jetson Orin Nano Super"
+    arch: "arm64"
+    nvenc_available: false
+    encoder_adapter: "CloudOffloadEncoderAdapter"
+    local_preview_fallback: "libx264_ultrafast_lowres"
+    stitching_target: "services/render-worker (Profile C Cloud GPU)"
+    excluded_encoders:
+      - h264_nvenc
+      - hevc_nvenc
+
+  profile_b2_pro_edge_nvenc:
+    hardware: "Jetson Orin NX (16GB) / Jetson AGX Orin"
+    arch: "arm64"
+    nvenc_available: true
+    encoder_adapter: "NvencEncoderAdapter"
+    preferred_codec: "hevc_nvenc"
+    cloud_offload_supported: true
+    ota_engine: "mender_rauc_ab_signed"
+
+  profile_a_workstation_sim:
+    hardware: "x86_64 Workstation + RTX 4070+"
+    arch: "amd64"
+    nvenc_available: true
+    encoder_adapter: "NvencEncoderAdapter"
+    preferred_codec: "hevc_nvenc"

@@ -3,42 +3,42 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **BR Traceability:** BR-09, BR-12, BR-18, BR-20, BR-21, BR-24, BR-27
 **Gate / Phase:** Gate 0 (Phase 0)
-**Acceptance Criteria:** Gate 0 signed off by Tech Lead, Safety Officer, Product Lead, and Legal/Compliance; zero unresolved TBDs across BR-01..BR-32.",Urgent,In Progress,"epic,phase-0,gate-0,architecture,compliance,safety",,E1 — Phase 0,,Sprint 0
+**Acceptance Criteria:** Gate 0 signed off by Tech Lead, Safety Officer, Product Lead, and Legal/Compliance; zero unresolved TBDs across BR-01..BR-32.",Urgent,In Review,"epic,phase-0,gate-0,architecture,compliance,safety",,E1 — Phase 0,,Sprint 0
 "[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)","Deliver monorepo CI/CD skeleton, frozen frame-safe contracts + TS codegen, Ed25519 DynamicConfigLoader, PX4 SITL + Gazebo Harmonic digital twin (VIO/beacon/sport/backlit), MAVLink2 signed FC adapters + conformance suite, dynamic Wh FailsafeMonitor, isolated 50 Hz 11-state ControlArbiter, and Follow-Me controller.
 
 **BR Traceability:** BR-01, BR-07, BR-09, BR-10, BR-13, BR-15, BR-18, BR-19, BR-22, BR-24, BR-27, BR-28, BR-32
 **Gate / Phase:** Gate 1 (Phase 1)
-**Acceptance Criteria:** Gate 1 passed: 5-min SITL follow, <=±0.8 m radial error p95, <20 ms internal / <150 ms E2E override, <5 ms loop jitter p99, VIO_LOCAL_NAV & ESTOP latch verified.",Urgent,In Progress,"epic,phase-1,gate-1,foundation,sim,safety-kernel,robotics",,E2 — Phase 1,,Sprints 1–4
+**Acceptance Criteria:** Gate 1 passed: 5-min SITL follow, <=±0.8 m radial error p95, <20 ms internal / <150 ms E2E override, <5 ms loop jitter p99, VIO_LOCAL_NAV & ESTOP latch verified.",Urgent,In Review,"epic,phase-1,gate-1,foundation,sim,safety-kernel,robotics",,E2 — Phase 1,,Sprints 1–4
 "[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)","Implement projected 3D ENU geofencing, DigitalSky/TFR/police-ban airspace feed, AGL & wind braking guardrails, NFZ-aware RTH planner, typed BaseSkill library, adaptive closed-loop AI Director (triggers, style memory, PII scrub, red-team suite), hardened TLS 1.3 Gateway, WebRTC preview, mobile PWA cockpit, 10 s Pre-Flight Gate, earbud voice, and non-dev Policy Studio UI.
 
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-11, BR-15, BR-16, BR-18, BR-19, BR-20, BR-21, BR-23, BR-24, BR-27, BR-28, BR-29, BR-31, BR-32
 **Gate / Phase:** Gate 2 (Phase 2)
-**Acceptance Criteria:** Gate 2 passed: real phone HTTPS/WSS + live WebRTC (<200 ms LAN), AuthN/RBAC/pilot mutex enforced, 100% adversarial prompts blocked, Policy Studio signed reload verified.",Urgent,In Progress,"epic,phase-2,gate-2,guardrails,agentic-ai,pwa,webrtc,policy-studio,security",,E3 — Phase 2,,Sprints 5–8
+**Acceptance Criteria:** Gate 2 passed: real phone HTTPS/WSS + live WebRTC (<200 ms LAN), AuthN/RBAC/pilot mutex enforced, 100% adversarial prompts blocked, Policy Studio signed reload verified.",Urgent,In Review,"epic,phase-2,gate-2,guardrails,agentic-ai,pwa,webrtc,policy-studio,security",,E3 — Phase 2,,Sprints 5–8
 "[E4] Phase 3: Avoidance, VIO & Crash-Safe 360° Pipeline (Gate 3)","Build hybrid 3D VFH/VO obstacle avoidance with thin-wire fusion, scene/weather/acoustic hazard classifier, GPS-denied VIO breadcrumb backtrack, exposure-locked 6-face 360° rig + dual-fisheye/encoder abstraction, crash-safe fMP4/WAL segmented recorder, and resumable offline-first S3 multipart uploader.
 
 **BR Traceability:** BR-02, BR-04, BR-13, BR-14, BR-15, BR-16, BR-18, BR-21, BR-22, BR-28
 **Gate / Phase:** Gate 3 (Phase 3)
-**Acceptance Criteria:** Gate 3 passed: zero alley/course/canopy collisions, <30 ms sync drift, SIGKILL recovers >=97% segments, resumable multipart upload verified.",High,Backlog,"epic,phase-3,gate-3,avoidance,vio,360-video,storage",,E4 — Phase 3,,Sprints 9–11
+**Acceptance Criteria:** Gate 3 passed: zero alley/course/canopy collisions, <30 ms sync drift, SIGKILL recovers >=97% segments, resumable multipart upload verified.",High,In Review,"epic,phase-3,gate-3,avoidance,vio,360-video,storage",,E4 — Phase 3,,Sprints 9–11
 "[E5] Phase 4: Vision, DPDP Privacy, Reel Polish & Cloud SaaS (Gate 4)","Deliver ±180° wrap-safe ByteTrack + ephemeral Re-ID, live closed-loop vision + wearable beacon pose bridge, ActionEvent peak detector, copyright-safe Beat Director, DPDP bystander blur & erasure API, IMU-leveled 9:16 reframer + 5-stage polish engine, 6 signature presets incl. horizon_flip, social export/OAuth publish, Postgres/PostGIS + S3 + GPU queue, OTel + hash-chained black-box ledger, and 24 h soak.
 
 **BR Traceability:** BR-01, BR-03, BR-04, BR-08, BR-13, BR-20, BR-22, BR-23, BR-25, BR-27, BR-29, BR-30, BR-32
 **Gate / Phase:** Gate 4 (Phase 4)
-**Acceptance Criteria:** Gate 4 passed: >=95% safe-zone compliance, <60 s/30 s reel render, >=98% DPDP face/plate blur, multi-tenant isolation & hash-chain ledger verified, 24 h soak green.",High,Backlog,"epic,phase-4,gate-4,vision,dpdp-privacy,reels,cloud-saas,observability",,E5 — Phase 4,,Sprints 12–14
+**Acceptance Criteria:** Gate 4 passed: >=95% safe-zone compliance, <60 s/30 s reel render, >=98% DPDP face/plate blur, multi-tenant isolation & hash-chain ledger verified, 24 h soak green.",High,In Review,"epic,phase-4,gate-4,vision,dpdp-privacy,reels,cloud-saas,observability",,E5 — Phase 4,,Sprints 12–14
 [E6] Phase 5: Multi-Layer Chaos & Statistical Sim Certification (Gate 5),"Automate simultaneous physical/flight and cloud/backend chaos fault injection and execute deterministic STPA hazard matrix plus N>=100 stratified Monte Carlo simulation runs with objective collision/NFZ/override scoring and 24 h endurance soak.
 
 **BR Traceability:** BR-09, BR-10, BR-14, BR-17, BR-28
 **Gate / Phase:** Gate 5 (Phase 5)
-**Acceptance Criteria:** Gate 5 passed: 100% deterministic STPA matrix pass, 0/100+ objective Monte Carlo failures (95% confidence <3% catastrophic rate), soak green.",Urgent,Backlog,"epic,phase-5,gate-5,chaos,certification,monte-carlo",,E6 — Phase 5,,Sprint 15
+**Acceptance Criteria:** Gate 5 passed: 100% deterministic STPA matrix pass, 0/100+ objective Monte Carlo failures (95% confidence <3% catastrophic rate), soak green.",Urgent,In Review,"epic,phase-5,gate-5,chaos,certification,monte-carlo",,E6 — Phase 5,,Sprint 15
 [E7] Phase 5B: HIL & 4-Stage Progressive Field Trials (Gate 5B),"Validate real Pixhawk + Orin NX/AGX + hardware motor-cut relay + ELRS/Herelink RF TX on HIL rig, then execute 4-stage progressive physical flight trials (Tethered → Net-Enclosed → Open-Field Green Zone VLOS → Limited Controlled Beta) with written sign-offs between stages.
 
 **BR Traceability:** BR-07, BR-10, BR-24
 **Gate / Phase:** Gate 5B (Phase 5B)
-**Acceptance Criteria:** Gate 5B passed: HIL (<50 ms hardware kill-switch) and Stages 1–3 signed off by Safety Officer, Licensed PIC, and Head of Engineering.",Urgent,Backlog,"epic,phase-5b,gate-5b,hil,field-trials,hardware,safety",,E7 — Phase 5B,,Sprint 15
+**Acceptance Criteria:** Gate 5B passed: HIL (<50 ms hardware kill-switch) and Stages 1–3 signed off by Safety Officer, Licensed PIC, and Head of Engineering.",Urgent,In Review,"epic,phase-5b,gate-5b,hil,field-trials,hardware,safety",,E7 — Phase 5B,,Sprint 15
 "[E8] Phase 6: CI/CD Supply Chain, OTA & Launch Compliance Pack (Gate 6)","Harden CI/CD promotion pipeline (Syft SBOM, Trivy CVEs, Cosign signing, KMS secrets), signed A/B OTA updates (Mender/RAUC) with airborne block, fleet support & component lifecycle console, and finalized Hardware BOM, PX4 params, India Drone Rules 2021 & DPDP Act 2023/Rules 2025 commercial launch dossier.
 
 **BR Traceability:** BR-12, BR-19, BR-20, BR-21, BR-26
 **Gate / Phase:** Gate 6 (Phase 6)
-**Acceptance Criteria:** Gate 6 passed: tagged v1.0-prod-launch-ready; bad OTA auto-rollback & lifecycle lock verified; Exec, Legal, Security, and Safety sign-offs complete.",Urgent,Backlog,"epic,phase-6,gate-6,supply-chain,ota,dgca,dpdp,launch",,E8 — Phase 6,,Sprint 15
+**Acceptance Criteria:** Gate 6 passed: tagged v1.0-prod-launch-ready; bad OTA auto-rollback & lifecycle lock verified; Exec, Legal, Security, and Safety sign-offs complete.",Urgent,In Review,"epic,phase-6,gate-6,supply-chain,ota,dgca,dpdp,launch",,E8 — Phase 6,,Sprint 15
 [S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),"Reconcile and baseline standalone **`docs/drone_reel_me_brd.md` (v2.1)** and **`docs/drone_reel_me_hld.md` (v2.1)** (`BR-01`–`BR-32`) and publish ADRs covering: (a) Python v1.0 isolated Safety Kernel vs Rust/C++ roadmap, (b) Profile B1 backpackable cloud-offload vs Profile B2 Orin NX/AGX onboard NVENC, (c) MAVLink2 + ROS 2 IPC architecture, (d) Mode A Solo Recreational vs Mode B Supervised DaaS.
 
 **Acceptance Criteria:** Zero unresolved `""TBD""` references across `BR-01`–`BR-32`; Architecture Review signed off.
@@ -2098,37 +2098,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S4-T3, S8-T5, S9-T3, S11-T2, S14-T4
 
-**Component:** `sim/chaos-fault-injector` | **Gate:** Gate 5",Urgent,Backlog,"story,sprint-15,gate-5,phase-5",8,E6 — Phase 5,[E6] Phase 5: Multi-Layer Chaos & Statistical Sim Certification (Gate 5),Sprint 15
+**Component:** `sim/chaos-fault-injector` | **Gate:** Gate 5",Urgent,Done,"story,sprint-15,gate-5,phase-5",8,E6 — Phase 5,[E6] Phase 5: Multi-Layer Chaos & Statistical Sim Certification (Gate 5),Sprint 15
 "[S15-T1-ST1] Build flight chaos injectors (8–12 m/s gusts, 15 m/s sprint, 3 m/s crossing boxes, thin wires)","Subtask 1/6 for `S15-T1`.
 
 **Component:** `sim/chaos-fault-injector`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
 [S15-T1-ST2] Build GPS-denied forest_canopy + dual GPS/VIO fail + beacon dropout + GPS spoof/multipath injectors,"Subtask 2/6 for `S15-T1`.
 
 **Component:** `sim/chaos-fault-injector`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
 "[S15-T1-ST3] Build battery sag (35%->18% + cell imbalance), backlit glare/lens occlusion & adversarial prompt injectors","Subtask 3/6 for `S15-T1`.
 
 **Component:** `sim/chaos-fault-injector`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
 "[S15-T1-ST4] Build companion SIGKILL, Wi-Fi/cellular drop & 20% RF packet-loss injectors","Subtask 4/6 for `S15-T1`.
 
 **Component:** `sim/chaos-fault-injector`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
 "[S15-T1-ST5] Build cloud chaos injectors (LLM 503, Postgres failover, S3 timeout, corrupt segment, queue redelivery, thermal throttle)","Subtask 5/6 for `S15-T1`.
 
 **Component:** `sim/chaos-fault-injector`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
 [S15-T1-ST6] Emit signed HTML/JSON fault-injection scorecard with deterministic replay seeds,"Subtask 6/6 for `S15-T1`.
 
 **Component:** `sim/chaos-fault-injector`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T1] Multi-Layer Chaos Fault Injector (sim/chaos-fault-injector/),Sprint 15
 [S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),"**Replaces weak `0/20` run threshold!** Executes:
   1. **Deterministic Edge-Case Matrix:** 100% pass across all mandatory STPA hazard scenarios (`S0-T3`) in all 4 worlds.
   2. **Stratified Monte Carlo Chaos Runs:** **`N ≥ 100` randomized fault-combination runs** across worlds/profiles/wind seeds. By the Rule of Three (`3/N`), `0` collisions in `100` runs yields 95% confidence of `<3%` catastrophic scenario rate (target `N ≥ 300` nightly soak pre-commercial launch for `<1%`).
@@ -2141,32 +2141,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S15-T1, S0-T3
 
-**Component:** `tests/scenarios/test_gate5_certification.py` | **Gate:** Gate 5",Urgent,Backlog,"story,sprint-15,gate-5,phase-5",8,E6 — Phase 5,[E6] Phase 5: Multi-Layer Chaos & Statistical Sim Certification (Gate 5),Sprint 15
+**Component:** `tests/scenarios/test_gate5_certification.py` | **Gate:** Gate 5",Urgent,In Review,"story,sprint-15,gate-5,phase-5",8,E6 — Phase 5,[E6] Phase 5: Multi-Layer Chaos & Statistical Sim Certification (Gate 5),Sprint 15
 [S15-T2-ST1] Execute 100% deterministic STPA edge-case hazard matrix across all 4 worlds,"Subtask 1/5 for `S15-T2`.
 
 **Component:** `tests/scenarios/test_gate5_certification.py`
 **BR Traceability:** BR-09, BR-10, BR-12, BR-14, BR-17
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
 [S15-T2-ST2] Execute stratified Monte Carlo chaos suite (N>=100 randomized seeds; Rule of Three <3% @ 95% CI),"Subtask 2/5 for `S15-T2`.
 
 **Component:** `tests/scenarios/test_gate5_certification.py`
 **BR Traceability:** BR-09, BR-10, BR-12, BR-14, BR-17
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
 "[S15-T2-ST3] Enforce objective failure predicates (force>0.1 N contact, NFZ breach, AGL<floor, disarm, override>150 ms)","Subtask 3/5 for `S15-T2`.
 
 **Component:** `tests/scenarios/test_gate5_certification.py`
 **BR Traceability:** BR-09, BR-10, BR-12, BR-14, BR-17
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
 [S15-T2-ST4] Run 24-hour endurance/VRAM/thermal soak verifying zero degradation,"Subtask 4/5 for `S15-T2`.
 
 **Component:** `tests/scenarios/test_gate5_certification.py`
 **BR Traceability:** BR-09, BR-10, BR-12, BR-14, BR-17
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,In Review,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
 [S15-T2-ST5] Publish signed Gate 5 certification report & configure N>=300 nightly pre-launch soak target,"Subtask 5/5 for `S15-T2`.
 
 **Component:** `tests/scenarios/test_gate5_certification.py`
 **BR Traceability:** BR-09, BR-10, BR-12, BR-14, BR-17
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5,phase-5",1,E6 — Phase 5,[S15-T2] Risk-Based Statistical Gate 5 Certification (tests/scenarios/test_gate5_certification.py),Sprint 15
 [S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),"Strictly blocks uncontrolled outdoor jumps after SITL!
   * **HIL Rig:** Real Pixhawk FC + real Jetson Orin NX/AGX + real hardware motor-cut relay + real ELRS/Herelink RF TX override running closed-loop against Gazebo sensor injection. Verify thermal stability under sustained load, real MAVLink2 signing throughput, and hardware kill-switch latency (`<50 ms`).
   * **4-Stage Physical Flight Gate (written sign-off required between stages):**
@@ -2181,37 +2181,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S15-T2, S0-T2
 
-**Component:** `docs` | **Gate:** Gate 5B",Urgent,Backlog,"story,sprint-15,gate-5b,phase-5b",8,E7 — Phase 5B,[E7] Phase 5B: HIL & 4-Stage Progressive Field Trials (Gate 5B),Sprint 15
+**Component:** `docs` | **Gate:** Gate 5B",Urgent,In Review,"story,sprint-15,gate-5b,phase-5b",8,E7 — Phase 5B,[E7] Phase 5B: HIL & 4-Stage Progressive Field Trials (Gate 5B),Sprint 15
 "[S15-T3-ST1] Assemble HIL rig (Pixhawk FC, Orin NX/AGX, hardware motor-cut relay, ELRS/Herelink RF TX) vs Gazebo","Subtask 1/6 for `S15-T3`.
 
 **Component:** `docs`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
 "[S15-T3-ST2] Measure real MAVLink2 signing throughput, thermal stability & <50 ms hardware kill-switch latency","Subtask 2/6 for `S15-T3`.
 
 **Component:** `docs`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
 "[S15-T3-ST3] Execute Stage 1 Tethered Rig tests (thrust, PID, signs, wind, kill-switch, EMERGENCY_LAND) + sign-off","Subtask 3/6 for `S15-T3`.
 
 **Component:** `docs`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
 "[S15-T3-ST4] Execute Stage 2 Net-Enclosed Indoor/Cage tests (AUTO_FOLLOW, brake, vibration, Wi-Fi loss) + sign-off","Subtask 4/6 for `S15-T3`.
 
 **Component:** `docs`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
 "[S15-T3-ST5] Execute Stage 3 Open-Field Green Zone VLOS trial w/ licensed PIC & spotter (geofence, RTH, reel) + sign-off","Subtask 5/6 for `S15-T3`.
 
 **Component:** `docs`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
 [S15-T3-ST6] Define Stage 4 Limited Controlled Pilot Beta entry criteria & finalize Gate 5B Safety Officer dossier,"Subtask 6/6 for `S15-T3`.
 
 **Component:** `docs`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-5b,phase-5b",1,E7 — Phase 5B,[S15-T3] Hardware-in-the-Loop (HIL) & Progressive Field-Test Protocol (Gate 5B),Sprint 15
 "[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)","* **CI/CD Promotion:** `dev → staging → canary (5% fleet) → prod` with automated rollback gates.
   * **Supply Chain:** Pinned lockfiles, container SBOM (`Syft`), vulnerability gates (`Trivy` — block HIGH/CRITICAL unwaived CVEs), signed container images & artifacts (`Cosign`), secrets strictly via KMS/Vault with rotation policy (zero secrets in Git/env files).
   * **Signed A/B OTA Updates (Mender/RAUC):** Dual rootfs/partition firmware + companion container + model-weight atomic rollout with automatic rollback if post-update self-test (`BOOT`) fails. **Never pushes OTA while airborne or armed!**
@@ -2223,37 +2223,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T1, S14-T2, S15-T2
 
-**Component:** `infra` | **Gate:** Gate 6",Urgent,Backlog,"story,sprint-15,gate-6,phase-6",8,E8 — Phase 6,"[E8] Phase 6: CI/CD Supply Chain, OTA & Launch Compliance Pack (Gate 6)",Sprint 15
+**Component:** `infra` | **Gate:** Gate 6",Urgent,Done,"story,sprint-15,gate-6,phase-6",8,E8 — Phase 6,"[E8] Phase 6: CI/CD Supply Chain, OTA & Launch Compliance Pack (Gate 6)",Sprint 15
 [S15-T4-ST1] Configure dev -> staging -> canary (5%) -> prod CI/CD promotion with automated rollback gates,"Subtask 1/6 for `S15-T4`.
 
 **Component:** `infra`
 **BR Traceability:** BR-19, BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
 "[S15-T4-ST2] Enforce Syft SBOM, Trivy (0 unwaived HIGH/CRIT CVEs), Cosign image signing & KMS/Vault secret rotation","Subtask 2/6 for `S15-T4`.
 
 **Component:** `infra`
 **BR Traceability:** BR-19, BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
 "[S15-T4-ST3] Implement Mender/RAUC signed A/B OTA updates for rootfs, companion containers & model weights","Subtask 3/6 for `S15-T4`.
 
 **Component:** `infra`
 **BR Traceability:** BR-19, BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
 [S15-T4-ST4] Enforce airborne/armed OTA lock & automatic rollback on failed BOOT self-test,"Subtask 4/6 for `S15-T4`.
 
 **Component:** `infra`
 **BR Traceability:** BR-19, BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
 "[S15-T4-ST5] Build Fleet Support & Admin Console (anonymized diagnostics, lost-drone GPS beacon, RMA workflow)","Subtask 5/6 for `S15-T4`.
 
 **Component:** `infra`
 **BR Traceability:** BR-19, BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
 "[S15-T4-ST6] Build component lifecycle tracker (prop hours, LiPo cycles/SoH, bearing checks blocking Pre-Flight when overdue)","Subtask 6/6 for `S15-T4`.
 
 **Component:** `infra`
 **BR Traceability:** BR-19, BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T4] Supply Chain Security, Signed A/B OTA & Fleet Support Ops (infra/, services/cloud-api/admin/)",Sprint 15
 "[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)","Freeze verified `drone_reel_me.params`, **accurate ARM64 manifests** (Jetson Orin NX/AGX NVENC profile + cloud-offload profile — explicitly excluding Orin Nano NVENC assumptions), dual-kill-switch & RF override wiring diagram, and finalized compliance checklists:
   * **India Drone Rules 2021 Checklist:** Confirmed weight class (`Micro` vs `Small`), Type Certificate (if required), UIN, RPL, DigitalSky Green/Yellow/Red integration, NPNT artifact hook, Remote ID broadcast config, Tirupati Airport / Tirumala hills / district police prior-permission bans, aviation insurance, 24-hr incident reporting SOP.
   * **India DPDP Act 2023 / Rules 2025 Checklist:** Independent consent notice, bystander blur verification, minor/child consent procedure, erasure SLA drill passed, breach notification 72-hr/statutory playbook, security safeguards audit (mitigating ₹200–250 cr statutory penalty exposure).
@@ -2264,29 +2264,29 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S15-T3, S15-T4, S0-T4
 
-**Component:** `docs/hardware_handoff` | **Gate:** Gate 6",Urgent,Backlog,"story,sprint-15,gate-6,phase-6",5,E8 — Phase 6,"[E8] Phase 6: CI/CD Supply Chain, OTA & Launch Compliance Pack (Gate 6)",Sprint 15
+**Component:** `docs/hardware_handoff` | **Gate:** Gate 6",Urgent,Blocked - Sign-Off,"story,sprint-15,gate-6,phase-6",5,E8 — Phase 6,"[E8] Phase 6: CI/CD Supply Chain, OTA & Launch Compliance Pack (Gate 6)",Sprint 15
 "[S15-T5-ST1] Freeze verified drone_reel_me.params, dual-kill-switch & RF override wiring schematics","Subtask 1/5 for `S15-T5`.
 
 **Component:** `docs/hardware_handoff`
 **BR Traceability:** BR-20, BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
 [S15-T5-ST2] Publish accurate ARM64 manifests (Orin NX/AGX NVENC + cloud-offload; exclude Orin Nano NVENC),"Subtask 2/5 for `S15-T5`.
 
 **Component:** `docs/hardware_handoff`
 **BR Traceability:** BR-20, BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
 "[S15-T5-ST3] Finalize India Drone Rules 2021 launch checklist (Micro/Small, Type Cert, UIN, RPL, NPNT, Remote ID, police bans, insurance, 24 h incident SOP)","Subtask 3/5 for `S15-T5`.
 
 **Component:** `docs/hardware_handoff`
 **BR Traceability:** BR-20, BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
 "[S15-T5-ST4] Finalize DPDP Act 2023 / Rules 2025 checklist (notice, blur, minor consent, erasure SLA, 72 h breach playbook)","Subtask 4/5 for `S15-T5`.
 
 **Component:** `docs/hardware_handoff`
 **BR Traceability:** BR-20, BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
 [S15-T5-ST5] Run Gate 6 Executive/Legal/Security/Safety sign-off & tag v1.0-prod-launch-ready,"Subtask 5/5 for `S15-T5`.
 
 **Component:** `docs/hardware_handoff`
 **BR Traceability:** BR-20, BR-21
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S15-T5` acceptance criteria.",Urgent,Blocked - Sign-Off,"subtask,sprint-15,gate-6,phase-6",1,E8 — Phase 6,"[S15-T5] Phase 6 Hardware BOM, PX4 Params, DGCA & DPDP Launch Pack (Gate 6) (docs/hardware_handoff/, docs/compliance/)",Sprint 15
