@@ -1,0 +1,36 @@
+PYTHON := .venv/bin/python
+RUFF := .venv/bin/ruff
+MYPY := .venv/bin/mypy
+PYTEST := .venv/bin/pytest
+
+.PHONY: lint typecheck test codegen-contracts check-codegen security-scan sim-up
+
+lint:
+	$(RUFF) check packages infra/ci tests
+	$(PYTHON) infra/ci/check_import_boundaries.py
+	$(PYTHON) infra/ci/check_zero_hardcoding.py
+	npm --prefix apps/operator-pwa run lint
+
+typecheck:
+	$(MYPY) packages/drone-contracts/src packages/dynamic-config-loader/src infra/ci
+	npm --prefix apps/operator-pwa run typecheck
+
+test:
+	$(PYTEST) --cov=drone_contracts --cov=dynamic_config_loader --cov-branch --cov-report=term-missing --cov-fail-under=90
+	$(PYTHON) infra/ci/check_protocol_compat.py
+	npm --prefix apps/operator-pwa run test
+
+codegen-contracts:
+	$(PYTHON) infra/ci/codegen_contracts.py
+
+check-codegen:
+	$(PYTHON) infra/ci/codegen_contracts.py --check
+
+security-scan:
+	@echo "[security-scan] Running SBOM/CVE stub (full Syft/Trivy/Cosign gates activate in S15-T4)."
+	@command -v trivy >/dev/null 2>&1 && trivy fs --severity HIGH,CRITICAL . || echo "trivy not installed locally; enforced in GitHub Actions."
+	@command -v syft >/dev/null 2>&1 && syft dir:. -o cyclonedx-json=sbom.cdx.json || echo "syft not installed locally; enforced in GitHub Actions."
+
+sim-up:
+	@echo "[sim-up] Digital-twin Docker Compose stack is delivered in Sprint 2 (S2-T1)."
+	@exit 0

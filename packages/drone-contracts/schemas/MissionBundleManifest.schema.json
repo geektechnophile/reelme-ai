@@ -1,0 +1,397 @@
+{
+  "$defs": {
+    "BundleSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_size": {
+          "exclusiveMinimum": 0,
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "end_utc_ns": {
+          "exclusiveMinimum": 0,
+          "title": "End Utc Ns",
+          "type": "integer"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "start_utc_ns": {
+          "exclusiveMinimum": 0,
+          "title": "Start Utc Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "path",
+        "start_utc_ns",
+        "end_utc_ns",
+        "sha256",
+        "byte_size"
+      ],
+      "title": "BundleSegment",
+      "type": "object"
+    },
+    "BundleSourceType": {
+      "enum": [
+        "SIM_GAZEBO",
+        "REAL_INSTA360",
+        "REAL_DUAL_FISHEYE"
+      ],
+      "title": "BundleSourceType",
+      "type": "string"
+    },
+    "CameraCalibration": {
+      "additionalProperties": false,
+      "properties": {
+        "distortion_coeffs": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Distortion Coeffs",
+          "type": "array"
+        },
+        "extrinsics_body_to_cam_rpy_deg": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Extrinsics Body To Cam Rpy Deg",
+          "type": "array"
+        },
+        "extrinsics_body_to_cam_xyz_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Extrinsics Body To Cam Xyz M",
+          "type": "array"
+        },
+        "intrinsics_fx_fy_cx_cy": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Intrinsics Fx Fy Cx Cy",
+          "type": "array"
+        },
+        "lens_guard_installed": {
+          "title": "Lens Guard Installed",
+          "type": "boolean"
+        },
+        "mount_type": {
+          "default": "GIMBAL_DAMPED",
+          "enum": [
+            "GIMBAL_DAMPED",
+            "RIGID"
+          ],
+          "title": "Mount Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intrinsics_fx_fy_cx_cy",
+        "distortion_coeffs",
+        "lens_guard_installed",
+        "extrinsics_body_to_cam_xyz_m",
+        "extrinsics_body_to_cam_rpy_deg"
+      ],
+      "title": "CameraCalibration",
+      "type": "object"
+    },
+    "ContainerFormat": {
+      "enum": [
+        "FMP4_SEGMENTED",
+        "MKV_SEGMENTED"
+      ],
+      "title": "ContainerFormat",
+      "type": "string"
+    },
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "description": "Multi-tenant correlation, pilot/UIN identity, and audit envelope.",
+      "properties": {
+        "command_id": {
+          "minLength": 1,
+          "title": "Command Id",
+          "type": "string"
+        },
+        "correlation_id": {
+          "minLength": 1,
+          "title": "Correlation Id",
+          "type": "string"
+        },
+        "drone_id": {
+          "minLength": 1,
+          "title": "Drone Id",
+          "type": "string"
+        },
+        "mission_id": {
+          "minLength": 1,
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "org_id": {
+          "minLength": 1,
+          "title": "Org Id",
+          "type": "string"
+        },
+        "pilot_rpl_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pilot Rpl Id"
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Plan Id"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "uin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uin"
+        },
+        "user_id": {
+          "minLength": 1,
+          "title": "User Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "org_id",
+        "user_id",
+        "drone_id",
+        "session_id",
+        "mission_id",
+        "command_id",
+        "correlation_id"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    },
+    "PrivacyFlags": {
+      "additionalProperties": false,
+      "properties": {
+        "audio_consent_status": {
+          "enum": [
+            "OPTED_IN",
+            "STRIPPED_DEFAULT",
+            "NONE"
+          ],
+          "title": "Audio Consent Status",
+          "type": "string"
+        },
+        "blur_applied": {
+          "title": "Blur Applied",
+          "type": "boolean"
+        },
+        "bystander_blur_required": {
+          "title": "Bystander Blur Required",
+          "type": "boolean"
+        },
+        "no_capture_zones_applied": {
+          "items": {
+            "type": "string"
+          },
+          "title": "No Capture Zones Applied",
+          "type": "array"
+        },
+        "retention_expiry_utc": {
+          "format": "date-time",
+          "title": "Retention Expiry Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bystander_blur_required",
+        "blur_applied",
+        "audio_consent_status",
+        "retention_expiry_utc"
+      ],
+      "title": "PrivacyFlags",
+      "type": "object"
+    },
+    "WalRecoveryState": {
+      "enum": [
+        "CLEAN",
+        "RECOVERED",
+        "INCOMPLETE"
+      ],
+      "title": "WalRecoveryState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Power-loss resilient segmented 360\u00b0 bundle manifest (S1-T4).",
+  "properties": {
+    "audio_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Audio Path"
+    },
+    "bundle_id": {
+      "minLength": 1,
+      "title": "Bundle Id",
+      "type": "string"
+    },
+    "camera_calibration": {
+      "$ref": "#/$defs/CameraCalibration"
+    },
+    "container_format": {
+      "$ref": "#/$defs/ContainerFormat"
+    },
+    "context": {
+      "$ref": "#/$defs/ExecutionContext"
+    },
+    "created_at_utc": {
+      "format": "date-time",
+      "title": "Created At Utc",
+      "type": "string"
+    },
+    "imu_track_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Imu Track Path"
+    },
+    "max_sync_skew_ms": {
+      "minimum": 0.0,
+      "title": "Max Sync Skew Ms",
+      "type": "number"
+    },
+    "privacy_flags": {
+      "$ref": "#/$defs/PrivacyFlags"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/BundleSegment"
+      },
+      "minItems": 1,
+      "title": "Segments",
+      "type": "array"
+    },
+    "source_type": {
+      "$ref": "#/$defs/BundleSourceType"
+    },
+    "sync_offset_ms": {
+      "title": "Sync Offset Ms",
+      "type": "number"
+    },
+    "telemetry_path": {
+      "minLength": 1,
+      "title": "Telemetry Path",
+      "type": "string"
+    },
+    "wal_recovery_state": {
+      "$ref": "#/$defs/WalRecoveryState"
+    }
+  },
+  "required": [
+    "bundle_id",
+    "context",
+    "created_at_utc",
+    "source_type",
+    "container_format",
+    "segments",
+    "wal_recovery_state",
+    "telemetry_path",
+    "camera_calibration",
+    "sync_offset_ms",
+    "max_sync_skew_ms",
+    "privacy_flags"
+  ],
+  "title": "MissionBundleManifest",
+  "type": "object"
+}

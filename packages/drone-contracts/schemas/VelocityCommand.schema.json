@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "ClockSource": {
+      "enum": [
+        "FC_SYNC",
+        "COMPANION_NTP",
+        "PHONE_EST"
+      ],
+      "title": "ClockSource",
+      "type": "string"
+    },
+    "CommandSource": {
+      "enum": [
+        "HARDWARE_RC",
+        "FAILSAFE",
+        "OBSTACLE_BRAKE",
+        "MANUAL_APP",
+        "AGENT_CHOREOGRAPHY",
+        "AUTO_FOLLOW",
+        "SKILL_RUNNER"
+      ],
+      "title": "CommandSource",
+      "type": "string"
+    },
+    "CoordinateFrame": {
+      "enum": [
+        "WORLD_NED",
+        "WORLD_ENU",
+        "BODY_FRD",
+        "BODY_FLU",
+        "CAMERA_OPTICAL"
+      ],
+      "title": "CoordinateFrame",
+      "type": "string"
+    },
+    "DualTimestamp": {
+      "additionalProperties": false,
+      "description": "Separates monotonic ordering (same clock domain) from UTC wall sync/audit.",
+      "properties": {
+        "clock_source": {
+          "$ref": "#/$defs/ClockSource"
+        },
+        "clock_uncertainty_ms": {
+          "minimum": 0.0,
+          "title": "Clock Uncertainty Ms",
+          "type": "number"
+        },
+        "monotonic_ns": {
+          "minimum": 0,
+          "title": "Monotonic Ns",
+          "type": "integer"
+        },
+        "utc_wall_ns": {
+          "exclusiveMinimum": 0,
+          "title": "Utc Wall Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "monotonic_ns",
+        "utc_wall_ns",
+        "clock_source",
+        "clock_uncertainty_ms"
+      ],
+      "title": "DualTimestamp",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Explicitly frame-tagged motion command routed through ControlArbiter.",
+  "properties": {
+    "frame_id": {
+      "$ref": "#/$defs/CoordinateFrame"
+    },
+    "nonce": {
+      "anyOf": [
+        {
+          "minLength": 8,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Nonce"
+    },
+    "priority": {
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seq_num": {
+      "minimum": 0,
+      "title": "Seq Num",
+      "type": "integer"
+    },
+    "source": {
+      "$ref": "#/$defs/CommandSource"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/DualTimestamp"
+    },
+    "ttl_ms": {
+      "exclusiveMinimum": 0,
+      "title": "Ttl Ms",
+      "type": "integer"
+    },
+    "vx_mps": {
+      "title": "Vx Mps",
+      "type": "number"
+    },
+    "vy_mps": {
+      "title": "Vy Mps",
+      "type": "number"
+    },
+    "vz_mps": {
+      "title": "Vz Mps",
+      "type": "number"
+    },
+    "yaw_rate_dps": {
+      "title": "Yaw Rate Dps",
+      "type": "number"
+    }
+  },
+  "required": [
+    "timestamp",
+    "seq_num",
+    "source",
+    "priority",
+    "frame_id",
+    "vx_mps",
+    "vy_mps",
+    "vz_mps",
+    "yaw_rate_dps",
+    "ttl_ms"
+  ],
+  "title": "VelocityCommand",
+  "type": "object"
+}

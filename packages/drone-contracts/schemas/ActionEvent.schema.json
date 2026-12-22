@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "ActionEventType": {
+      "enum": [
+        "JUMP",
+        "SPRINT_PEAK",
+        "HARD_TURN",
+        "SUMMIT_STOP",
+        "ARM_WAVE"
+      ],
+      "title": "ActionEventType",
+      "type": "string"
+    },
+    "ClockSource": {
+      "enum": [
+        "FC_SYNC",
+        "COMPANION_NTP",
+        "PHONE_EST"
+      ],
+      "title": "ClockSource",
+      "type": "string"
+    },
+    "DualTimestamp": {
+      "additionalProperties": false,
+      "description": "Separates monotonic ordering (same clock domain) from UTC wall sync/audit.",
+      "properties": {
+        "clock_source": {
+          "$ref": "#/$defs/ClockSource"
+        },
+        "clock_uncertainty_ms": {
+          "minimum": 0.0,
+          "title": "Clock Uncertainty Ms",
+          "type": "number"
+        },
+        "monotonic_ns": {
+          "minimum": 0,
+          "title": "Monotonic Ns",
+          "type": "integer"
+        },
+        "utc_wall_ns": {
+          "exclusiveMinimum": 0,
+          "title": "Utc Wall Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "monotonic_ns",
+        "utc_wall_ns",
+        "clock_source",
+        "clock_uncertainty_ms"
+      ],
+      "title": "DualTimestamp",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "duration_ms": {
+      "minimum": 0,
+      "title": "Duration Ms",
+      "type": "integer"
+    },
+    "event_id": {
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "$ref": "#/$defs/ActionEventType"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "subject_track_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subject Track Id"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/DualTimestamp"
+    }
+  },
+  "required": [
+    "event_id",
+    "timestamp",
+    "event_type",
+    "confidence",
+    "duration_ms"
+  ],
+  "title": "ActionEvent",
+  "type": "object"
+}

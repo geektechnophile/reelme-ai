@@ -1,0 +1,502 @@
+{
+  "$defs": {
+    "ActionEventType": {
+      "enum": [
+        "JUMP",
+        "SPRINT_PEAK",
+        "HARD_TURN",
+        "SUMMIT_STOP",
+        "ARM_WAVE"
+      ],
+      "title": "ActionEventType",
+      "type": "string"
+    },
+    "ArbiterMode": {
+      "description": "Complete 11-state control machine (HLD v2.1 \u00a74, incl. GPS-denied VIO_LOCAL_NAV).",
+      "enum": [
+        "BOOT",
+        "IDLE",
+        "AUTO_FOLLOW",
+        "AGENT_CHOREOGRAPHY",
+        "MANUAL",
+        "OBSTACLE_AVOID",
+        "VIO_LOCAL_NAV",
+        "HOVER",
+        "RTH",
+        "EMERGENCY_LAND",
+        "ESTOP"
+      ],
+      "title": "ArbiterMode",
+      "type": "string"
+    },
+    "ClimbRevealParams": {
+      "additionalProperties": false,
+      "properties": {
+        "pullback_m": {
+          "minimum": 0.0,
+          "title": "Pullback M",
+          "type": "number"
+        },
+        "target_altitude_agl_m": {
+          "exclusiveMinimum": 0.0,
+          "title": "Target Altitude Agl M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "target_altitude_agl_m",
+        "pullback_m"
+      ],
+      "title": "ClimbRevealParams",
+      "type": "object"
+    },
+    "DollyPullbackParams": {
+      "additionalProperties": false,
+      "properties": {
+        "end_altitude_agl_m": {
+          "exclusiveMinimum": 0.0,
+          "title": "End Altitude Agl M",
+          "type": "number"
+        },
+        "pullback_m": {
+          "exclusiveMinimum": 0.0,
+          "title": "Pullback M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pullback_m",
+        "end_altitude_agl_m"
+      ],
+      "title": "DollyPullbackParams",
+      "type": "object"
+    },
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "description": "Multi-tenant correlation, pilot/UIN identity, and audit envelope.",
+      "properties": {
+        "command_id": {
+          "minLength": 1,
+          "title": "Command Id",
+          "type": "string"
+        },
+        "correlation_id": {
+          "minLength": 1,
+          "title": "Correlation Id",
+          "type": "string"
+        },
+        "drone_id": {
+          "minLength": 1,
+          "title": "Drone Id",
+          "type": "string"
+        },
+        "mission_id": {
+          "minLength": 1,
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "org_id": {
+          "minLength": 1,
+          "title": "Org Id",
+          "type": "string"
+        },
+        "pilot_rpl_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pilot Rpl Id"
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Plan Id"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "uin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uin"
+        },
+        "user_id": {
+          "minLength": 1,
+          "title": "User Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "org_id",
+        "user_id",
+        "drone_id",
+        "session_id",
+        "mission_id",
+        "command_id",
+        "correlation_id"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    },
+    "FlightSkillCall": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Duration S",
+          "type": "number"
+        },
+        "max_speed_mps": {
+          "exclusiveMinimum": 0.0,
+          "title": "Max Speed Mps",
+          "type": "number"
+        },
+        "params": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/FollowBehindParams"
+            },
+            {
+              "$ref": "#/$defs/OrbitSubjectParams"
+            },
+            {
+              "$ref": "#/$defs/ClimbRevealParams"
+            },
+            {
+              "$ref": "#/$defs/DollyPullbackParams"
+            },
+            {
+              "$ref": "#/$defs/HoldPositionParams"
+            },
+            {
+              "$ref": "#/$defs/ReturnToHomeParams"
+            }
+          ],
+          "title": "Params"
+        },
+        "skill_id": {
+          "minLength": 1,
+          "title": "Skill Id",
+          "type": "string"
+        },
+        "skill_version": {
+          "minLength": 1,
+          "title": "Skill Version",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/SkillStatus",
+          "default": "PENDING"
+        },
+        "step_id": {
+          "minLength": 1,
+          "title": "Step Id",
+          "type": "string"
+        },
+        "trigger": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SkillTrigger"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "step_id",
+        "skill_id",
+        "skill_version",
+        "params",
+        "duration_s",
+        "max_speed_mps"
+      ],
+      "title": "FlightSkillCall",
+      "type": "object"
+    },
+    "FollowBehindParams": {
+      "additionalProperties": false,
+      "properties": {
+        "altitude_agl_m": {
+          "exclusiveMinimum": 0.0,
+          "title": "Altitude Agl M",
+          "type": "number"
+        },
+        "distance_m": {
+          "exclusiveMinimum": 0.0,
+          "title": "Distance M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "distance_m",
+        "altitude_agl_m"
+      ],
+      "title": "FollowBehindParams",
+      "type": "object"
+    },
+    "HoldPositionParams": {
+      "additionalProperties": false,
+      "properties": {
+        "yaw_track_subject": {
+          "default": true,
+          "title": "Yaw Track Subject",
+          "type": "boolean"
+        }
+      },
+      "title": "HoldPositionParams",
+      "type": "object"
+    },
+    "OperatingMode": {
+      "enum": [
+        "SOLO_REC_HANDS_FREE",
+        "SUPERVISED_COMMERCIAL"
+      ],
+      "title": "OperatingMode",
+      "type": "string"
+    },
+    "OrbitSubjectParams": {
+      "additionalProperties": false,
+      "properties": {
+        "angle_deg": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 720.0,
+          "title": "Angle Deg",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "left",
+            "right"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "radius_m": {
+          "exclusiveMinimum": 0.0,
+          "title": "Radius M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "angle_deg",
+        "radius_m"
+      ],
+      "title": "OrbitSubjectParams",
+      "type": "object"
+    },
+    "PlanFallback": {
+      "enum": [
+        "hover_and_follow",
+        "rth",
+        "emergency_land"
+      ],
+      "title": "PlanFallback",
+      "type": "string"
+    },
+    "ReturnToHomeParams": {
+      "additionalProperties": false,
+      "properties": {
+        "safe_rth_alt_agl_m": {
+          "exclusiveMinimum": 0.0,
+          "title": "Safe Rth Alt Agl M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "safe_rth_alt_agl_m"
+      ],
+      "title": "ReturnToHomeParams",
+      "type": "object"
+    },
+    "SkillStatus": {
+      "enum": [
+        "PENDING",
+        "ACTIVE",
+        "WAITING_TRIGGER",
+        "PAUSED",
+        "SKIPPED",
+        "COMPLETED",
+        "ABORTED"
+      ],
+      "title": "SkillStatus",
+      "type": "string"
+    },
+    "SkillTrigger": {
+      "additionalProperties": false,
+      "description": "Declarative event/zone/timer trigger bound strictly to enums (zero arbitrary eval).",
+      "properties": {
+        "after_delay_s": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After Delay S"
+        },
+        "min_confidence": {
+          "default": 0.7,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Min Confidence",
+          "type": "number"
+        },
+        "when_event": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ActionEventType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "when_zone_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When Zone Id"
+        }
+      },
+      "title": "SkillTrigger",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Typed, policy-bound choreography plan emitted by AgenticFlightDirector.",
+  "properties": {
+    "config_version": {
+      "minimum": 1,
+      "title": "Config Version",
+      "type": "integer"
+    },
+    "context": {
+      "$ref": "#/$defs/ExecutionContext"
+    },
+    "created_utc_ns": {
+      "exclusiveMinimum": 0,
+      "title": "Created Utc Ns",
+      "type": "integer"
+    },
+    "fallback": {
+      "$ref": "#/$defs/PlanFallback"
+    },
+    "idempotency_key": {
+      "minLength": 1,
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "mode": {
+      "$ref": "#/$defs/ArbiterMode"
+    },
+    "operating_mode": {
+      "$ref": "#/$defs/OperatingMode"
+    },
+    "plan_id": {
+      "minLength": 1,
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "policy_hash": {
+      "title": "Policy Hash",
+      "type": "string"
+    },
+    "reel_hint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reel Hint"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/FlightSkillCall"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "style_profile_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Style Profile Id"
+    }
+  },
+  "required": [
+    "plan_id",
+    "idempotency_key",
+    "mode",
+    "operating_mode",
+    "context",
+    "policy_hash",
+    "config_version",
+    "steps",
+    "fallback",
+    "created_utc_ns"
+  ],
+  "title": "FlightPlan",
+  "type": "object"
+}

@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "arena/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/operator-pwa/package-lock.json
+      - name: Install Python deps (locked)
+        run: uv sync --frozen --all-packages --dev
+      - name: Install PWA deps (locked)
+        run: npm --prefix apps/operator-pwa ci
+      - name: Lint & Architecture Boundaries
+        run: |
+          uv run ruff check packages infra/ci tests
+          uv run python infra/ci/check_import_boundaries.py
+          uv run python infra/ci/check_zero_hardcoding.py
+          npm --prefix apps/operator-pwa run lint
+      - name: Typecheck (MyPy strict + tsc)
+        run: |
+          uv run mypy packages/drone-contracts/src packages/dynamic-config-loader/src infra/ci
+          npm --prefix apps/operator-pwa run typecheck
+      - name: Contract Codegen Freshness & /v1/ Compat Gate
+        run: |
+          uv run python infra/ci/codegen_contracts.py --check
+          uv run python infra/ci/check_protocol_compat.py
+      - name: Tests & Branch Coverage (>=90%)
+        run: |
+          uv run pytest --cov=drone_contracts --cov=dynamic_config_loader --cov-branch --cov-report=term-missing --cov-fail-under=90
+          npm --prefix apps/operator-pwa run test
+      - name: SBOM Stub (Syft — enforced with Trivy/Cosign in S15-T4)
+        run: |
+          echo "Generating CycloneDX SBOM stub manifest"
+          uv export --frozen --no-emit-project > sbom-requirements.txt
+        if: success()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom-stub
+          path: sbom-requirements.txt

@@ -1,0 +1,470 @@
+{
+  "$defs": {
+    "AltitudeDatum": {
+      "enum": [
+        "AMSL_WGS84",
+        "AMSL_EGM96",
+        "AGL_RANGEFINDER",
+        "AGL_DEM_FUSED",
+        "REL_HOME"
+      ],
+      "title": "AltitudeDatum",
+      "type": "string"
+    },
+    "ArbiterMode": {
+      "description": "Complete 11-state control machine (HLD v2.1 \u00a74, incl. GPS-denied VIO_LOCAL_NAV).",
+      "enum": [
+        "BOOT",
+        "IDLE",
+        "AUTO_FOLLOW",
+        "AGENT_CHOREOGRAPHY",
+        "MANUAL",
+        "OBSTACLE_AVOID",
+        "VIO_LOCAL_NAV",
+        "HOVER",
+        "RTH",
+        "EMERGENCY_LAND",
+        "ESTOP"
+      ],
+      "title": "ArbiterMode",
+      "type": "string"
+    },
+    "ClockSource": {
+      "enum": [
+        "FC_SYNC",
+        "COMPANION_NTP",
+        "PHONE_EST"
+      ],
+      "title": "ClockSource",
+      "type": "string"
+    },
+    "CoordinateFrame": {
+      "enum": [
+        "WORLD_NED",
+        "WORLD_ENU",
+        "BODY_FRD",
+        "BODY_FLU",
+        "CAMERA_OPTICAL"
+      ],
+      "title": "CoordinateFrame",
+      "type": "string"
+    },
+    "DualTimestamp": {
+      "additionalProperties": false,
+      "description": "Separates monotonic ordering (same clock domain) from UTC wall sync/audit.",
+      "properties": {
+        "clock_source": {
+          "$ref": "#/$defs/ClockSource"
+        },
+        "clock_uncertainty_ms": {
+          "minimum": 0.0,
+          "title": "Clock Uncertainty Ms",
+          "type": "number"
+        },
+        "monotonic_ns": {
+          "minimum": 0,
+          "title": "Monotonic Ns",
+          "type": "integer"
+        },
+        "utc_wall_ns": {
+          "exclusiveMinimum": 0,
+          "title": "Utc Wall Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "monotonic_ns",
+        "utc_wall_ns",
+        "clock_source",
+        "clock_uncertainty_ms"
+      ],
+      "title": "DualTimestamp",
+      "type": "object"
+    },
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "description": "Multi-tenant correlation, pilot/UIN identity, and audit envelope.",
+      "properties": {
+        "command_id": {
+          "minLength": 1,
+          "title": "Command Id",
+          "type": "string"
+        },
+        "correlation_id": {
+          "minLength": 1,
+          "title": "Correlation Id",
+          "type": "string"
+        },
+        "drone_id": {
+          "minLength": 1,
+          "title": "Drone Id",
+          "type": "string"
+        },
+        "mission_id": {
+          "minLength": 1,
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "org_id": {
+          "minLength": 1,
+          "title": "Org Id",
+          "type": "string"
+        },
+        "pilot_rpl_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pilot Rpl Id"
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Plan Id"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "uin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uin"
+        },
+        "user_id": {
+          "minLength": 1,
+          "title": "User Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "org_id",
+        "user_id",
+        "drone_id",
+        "session_id",
+        "mission_id",
+        "command_id",
+        "correlation_id"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    },
+    "HealthStatus": {
+      "enum": [
+        "HEALTHY",
+        "WARN",
+        "CRITICAL",
+        "UNKNOWN"
+      ],
+      "title": "HealthStatus",
+      "type": "string"
+    },
+    "RemoteIdStatus": {
+      "enum": [
+        "OK",
+        "DEGRADED",
+        "NOT_REQUIRED",
+        "OFFLINE"
+      ],
+      "title": "RemoteIdStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Frame-tagged, dual-timestamped aircraft state emitted by DroneAdapter.",
+  "properties": {
+    "active_mode": {
+      "$ref": "#/$defs/ArbiterMode"
+    },
+    "agl_m": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Agl M"
+    },
+    "alt_datum": {
+      "$ref": "#/$defs/AltitudeDatum"
+    },
+    "alt_m": {
+      "title": "Alt M",
+      "type": "number"
+    },
+    "armed": {
+      "title": "Armed",
+      "type": "boolean"
+    },
+    "battery_cell_voltages_v": {
+      "items": {
+        "type": "number"
+      },
+      "minItems": 1,
+      "title": "Battery Cell Voltages V",
+      "type": "array"
+    },
+    "battery_current_a": {
+      "title": "Battery Current A",
+      "type": "number"
+    },
+    "battery_pct": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Battery Pct",
+      "type": "number"
+    },
+    "battery_soh_pct": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Battery Soh Pct",
+      "type": "number"
+    },
+    "battery_temp_c": {
+      "title": "Battery Temp C",
+      "type": "number"
+    },
+    "battery_voltage_v": {
+      "exclusiveMinimum": 0.0,
+      "title": "Battery Voltage V",
+      "type": "number"
+    },
+    "beacon_rssi_dbm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Beacon Rssi Dbm"
+    },
+    "compass_health": {
+      "$ref": "#/$defs/HealthStatus"
+    },
+    "context": {
+      "$ref": "#/$defs/ExecutionContext"
+    },
+    "ekf_variance": {
+      "minimum": 0.0,
+      "title": "Ekf Variance",
+      "type": "number"
+    },
+    "energy_remaining_wh": {
+      "minimum": 0.0,
+      "title": "Energy Remaining Wh",
+      "type": "number"
+    },
+    "frame_id": {
+      "$ref": "#/$defs/CoordinateFrame"
+    },
+    "free_storage_mb": {
+      "minimum": 0,
+      "title": "Free Storage Mb",
+      "type": "integer"
+    },
+    "gps_fix_type": {
+      "maximum": 6,
+      "minimum": 0,
+      "title": "Gps Fix Type",
+      "type": "integer"
+    },
+    "hdop": {
+      "minimum": 0.0,
+      "title": "Hdop",
+      "type": "number"
+    },
+    "imu_health": {
+      "$ref": "#/$defs/HealthStatus"
+    },
+    "lat_deg": {
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Lat Deg",
+      "type": "number"
+    },
+    "link_quality_pct": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Link Quality Pct",
+      "type": "number"
+    },
+    "lon_deg": {
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Lon Deg",
+      "type": "number"
+    },
+    "pitch_deg": {
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Pitch Deg",
+      "type": "number"
+    },
+    "rc_rssi_pct": {
+      "anyOf": [
+        {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rc Rssi Pct"
+    },
+    "remote_id_status": {
+      "$ref": "#/$defs/RemoteIdStatus"
+    },
+    "roll_deg": {
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Roll Deg",
+      "type": "number"
+    },
+    "satellites": {
+      "minimum": 0,
+      "title": "Satellites",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sensor_health": {
+      "additionalProperties": {
+        "$ref": "#/$defs/HealthStatus"
+      },
+      "title": "Sensor Health",
+      "type": "object"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/DualTimestamp"
+    },
+    "vio_confidence": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Vio Confidence"
+    },
+    "vx_mps": {
+      "title": "Vx Mps",
+      "type": "number"
+    },
+    "vy_mps": {
+      "title": "Vy Mps",
+      "type": "number"
+    },
+    "vz_mps": {
+      "title": "Vz Mps",
+      "type": "number"
+    },
+    "wind_est_vx_vy_mps": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wind Est Vx Vy Mps"
+    },
+    "yaw_deg": {
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Yaw Deg",
+      "type": "number"
+    }
+  },
+  "required": [
+    "timestamp",
+    "context",
+    "frame_id",
+    "lat_deg",
+    "lon_deg",
+    "alt_m",
+    "alt_datum",
+    "vx_mps",
+    "vy_mps",
+    "vz_mps",
+    "roll_deg",
+    "pitch_deg",
+    "yaw_deg",
+    "armed",
+    "battery_pct",
+    "battery_voltage_v",
+    "battery_cell_voltages_v",
+    "battery_current_a",
+    "battery_temp_c",
+    "battery_soh_pct",
+    "energy_remaining_wh",
+    "gps_fix_type",
+    "satellites",
+    "hdop",
+    "ekf_variance",
+    "imu_health",
+    "compass_health",
+    "link_quality_pct",
+    "free_storage_mb",
+    "remote_id_status",
+    "sensor_health",
+    "active_mode"
+  ],
+  "title": "TelemetryFrame",
+  "type": "object"
+}

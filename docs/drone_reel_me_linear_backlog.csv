@@ -8,7 +8,7 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **BR Traceability:** BR-01, BR-07, BR-09, BR-10, BR-13, BR-15, BR-18, BR-19, BR-22, BR-24, BR-27, BR-28, BR-32
 **Gate / Phase:** Gate 1 (Phase 1)
-**Acceptance Criteria:** Gate 1 passed: 5-min SITL follow, <=±0.8 m radial error p95, <20 ms internal / <150 ms E2E override, <5 ms loop jitter p99, VIO_LOCAL_NAV & ESTOP latch verified.",Urgent,Backlog,"epic,phase-1,gate-1,foundation,sim,safety-kernel,robotics",,E2 — Phase 1,,Sprints 1–4
+**Acceptance Criteria:** Gate 1 passed: 5-min SITL follow, <=±0.8 m radial error p95, <20 ms internal / <150 ms E2E override, <5 ms loop jitter p99, VIO_LOCAL_NAV & ESTOP latch verified.",Urgent,In Progress,"epic,phase-1,gate-1,foundation,sim,safety-kernel,robotics",,E2 — Phase 1,,Sprints 1–4
 "[E3] Phase 2: Guardrails, Skills, Adaptive AI, Secure PWA & Policy Studio (Gate 2)","Implement projected 3D ENU geofencing, DigitalSky/TFR/police-ban airspace feed, AGL & wind braking guardrails, NFZ-aware RTH planner, typed BaseSkill library, adaptive closed-loop AI Director (triggers, style memory, PII scrub, red-team suite), hardened TLS 1.3 Gateway, WebRTC preview, mobile PWA cockpit, 10 s Pre-Flight Gate, earbud voice, and non-dev Policy Studio UI.
 
 **BR Traceability:** BR-01, BR-05, BR-06, BR-07, BR-11, BR-15, BR-16, BR-18, BR-19, BR-20, BR-21, BR-23, BR-24, BR-27, BR-28, BR-29, BR-31, BR-32
@@ -171,32 +171,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S0-T1
 
-**Component:** `repo root` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-1,gate-1,phase-1",3,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
+**Component:** `repo root` | **Gate:** Gate 1",Urgent,Done,"story,sprint-1,gate-1,phase-1",3,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
 "[S1-T1-ST1] Initialize Python workspace pyproject.toml, uv.lock & React package-lock.json","Subtask 1/5 for `S1-T1`.
 
 **Component:** `repo root`
 **BR Traceability:** BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
 "[S1-T1-ST2] Configure Ruff, MyPy --strict, ESLint, Vitest, Pytest & pre-commit hooks","Subtask 2/5 for `S1-T1`.
 
 **Component:** `repo root`
 **BR Traceability:** BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
 [S1-T1-ST3] Write static import-boundary checker blocking ML/LLM/Web imports inside safety packages,"Subtask 3/5 for `S1-T1`.
 
 **Component:** `repo root`
 **BR Traceability:** BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
 "[S1-T1-ST4] Create Makefile targets (lint, typecheck, test, codegen-contracts, security-scan, sim-up)","Subtask 4/5 for `S1-T1`.
 
 **Component:** `repo root`
 **BR Traceability:** BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
 [S1-T1-ST5] Add GitHub Actions PR workflow with Syft SBOM generation stub & Trivy placeholder,"Subtask 5/5 for `S1-T1`.
 
 **Component:** `repo root`
 **BR Traceability:** BR-26
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)",Sprint 1
 "[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)","Implement immutable Pydantic v2 models (`ConfigDict(frozen=True, extra=""forbid"")`), carrying `schema_version: str` (semver) on all root payloads:
   * **Coordinate & Time Enums (Fixes v1.2 Bugs):**
     * `CoordinateFrame(Enum)`: `WORLD_NED`, `WORLD_ENU`, `BODY_FRD`, `BODY_FLU`, `CAMERA_OPTICAL`.
@@ -217,42 +217,42 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T1
 
-**Component:** `packages/drone-contracts` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-1,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
+**Component:** `packages/drone-contracts` | **Gate:** Gate 1",Urgent,Done,"story,sprint-1,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
 "[S1-T2-ST1] Define CoordinateFrame, AltitudeDatum, ArbiterMode (11 states), CommandSource & HealthStatus enums","Subtask 1/7 for `S1-T2`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-22, BR-23, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
 [S1-T2-ST2] Implement ExecutionContext & dual-timestamp base model (monotonic_ns + utc_wall_ns + uncertainty),"Subtask 2/7 for `S1-T2`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-22, BR-23, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
 [S1-T2-ST3] Implement frozen TelemetryFrame & VelocityCommand Pydantic v2 models (extra=forbid),"Subtask 3/7 for `S1-T2`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-22, BR-23, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
 "[S1-T2-ST4] Implement SafetyEvent, Violation, SafetyProfile (casual/sport/quiet) & SubjectSelection schemas","Subtask 4/7 for `S1-T2`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-22, BR-23, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
 "[S1-T2-ST5] Implement BeaconPose, ActionEvent, CreatorStyleProfile & hash-chained AuditRecord schemas","Subtask 5/7 for `S1-T2`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-22, BR-23, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
 [S1-T2-ST6] Add feature-flagged FleetAssignment & 4D AirspaceSlotReservation contract stubs (BR-32),"Subtask 6/7 for `S1-T2`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-22, BR-23, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
 "[S1-T2-ST7] Write round-trip, frame-mismatch, out-of-range & clock-domain unit tests + JSON Schema export","Subtask 7/7 for `S1-T2`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-22, BR-23, BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T2] Core Frame-Safe, Multi-Tenant Telemetry & Arbiter Schemas (packages/drone-contracts)",Sprint 1
 "[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)","Replace untyped `params: dict[str, Any]` with a **strictly typed discriminated union / schema-validated `SkillParamPayload`** (`extra=""forbid""`) bound to each registered `skill_id` via `SkillRegistry` schema lookup:
   * `FlightSkillCall`: `step_id: str`, `skill_id: str`, `skill_version: str`, `params: BaseSkillParams`, `duration_s (>0)`, `max_speed_mps (>0)`, **`trigger: SkillTrigger | None`** (declarative enum bound strictly to `ActionEvent` / geofence-zone / timer — zero arbitrary eval!), `status: Literal[""PENDING"", ""ACTIVE"", ""WAITING_TRIGGER"", ""PAUSED"", ""SKIPPED"", ""COMPLETED"", ""ABORTED""]`.
   * `FlightPlan`: `plan_id`, `idempotency_key`, `operating_mode: Literal[""SOLO_REC_HANDS_FREE"", ""SUPERVISED_COMMERCIAL""]`, `style_profile_id | None`, `context: ExecutionContext`, `mode`, `policy_hash: str`, `config_version: int`, `steps`, `reel_hint`, `fallback: Literal[""hover_and_follow"", ""rth"", ""emergency_land""]`, `created_utc_ns`.
@@ -265,32 +265,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T2
 
-**Component:** `packages/drone-contracts` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-1,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
+**Component:** `packages/drone-contracts` | **Gate:** Gate 1",Urgent,Done,"story,sprint-1,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
 [S1-T3-ST1] Build strictly typed SkillParamPayload discriminated union bound to SkillRegistry lookup,"Subtask 1/5 for `S1-T3`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
 [S1-T3-ST2] Implement FlightSkillCall with declarative SkillTrigger enum (zero arbitrary eval) & status enum,"Subtask 2/5 for `S1-T3`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
 [S1-T3-ST3] Implement FlightPlan & GuardrailDecision models with policy_hash & energy_estimate_wh,"Subtask 3/5 for `S1-T3`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
 "[S1-T3-ST4] Implement CutPlan (cut_plan.json) with non-overlapping CutSegment, LUT, ramp, caption & cover fields","Subtask 4/5 for `S1-T3`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
 "[S1-T3-ST5] Validate HLD v2.1 §3.3 mission_042 payload & negative tests (unknown field, missing policy_hash)","Subtask 5/5 for `S1-T3`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-29
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T3] Strictly Typed Flight Skill, Plan, Trigger & Guardrail Schemas (packages/drone-contracts)",Sprint 1
 [S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),"Upgrade `MissionBundleManifest` to support power-loss recovery and privacy metadata:
   * `bundle_id`, `context: ExecutionContext`, `created_at_utc`, `source_type` (`""SIM_GAZEBO"" | ""REAL_INSTA360"" | ""REAL_DUAL_FISHEYE""`), `container_format` (`""FMP4_SEGMENTED"" | ""MKV_SEGMENTED""`), `segments: list[BundleSegment]` (each with `index`, `path`, `start_utc_ns`, `end_utc_ns`, `sha256`, `byte_size`), `wal_recovery_state: Literal[""CLEAN"", ""RECOVERED"", ""INCOMPLETE""]`, `telemetry_path`, `imu_track_path | None`, `audio_path | None`, `camera_calibration` (intrinsics, distortion coefficients, lens-guard state, **camera-to-body extrinsics**), `sync_offset_ms`, `max_sync_skew_ms`, `privacy_flags` (`bystander_blur_required`, `blur_applied`, `audio_consent_status`, `retention_expiry_utc`, `no_capture_zones_applied`).
 
@@ -300,27 +300,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T2
 
-**Component:** `packages/drone-contracts` | **Gate:** Gate 1",High,Backlog,"story,sprint-1,gate-1,phase-1",3,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
+**Component:** `packages/drone-contracts` | **Gate:** Gate 1",High,Done,"story,sprint-1,gate-1,phase-1",3,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
 "[S1-T4-ST1] Implement MissionBundleManifest with BundleSegment SHA-256, WAL recovery & container metadata","Subtask 1/4 for `S1-T4`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
 "[S1-T4-ST2] Add camera_calibration (intrinsics, distortion, lens-guard, extrinsics) & imu_track references","Subtask 2/4 for `S1-T4`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
 "[S1-T4-ST3] Add privacy_flags (bystander_blur, audio_consent, retention_expiry_utc, no_capture_zones)","Subtask 3/4 for `S1-T4`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
 "[S1-T4-ST4] Write validator tests for missing segments, bad SHA-256, expired TTL & unclean WAL marker","Subtask 4/4 for `S1-T4`.
 
 **Component:** `packages/drone-contracts`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T4` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T4] Crash-Safe Segmented Mission Bundle Manifest (packages/drone-contracts),Sprint 1
 [S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),"Implement the missing `BR-18` backbone:
   * Loads layered YAML/JSON bundles (Hardware Root → Regulatory/Airspace → Scene Override → Org/Drone Profile → Mission Preference) matching §3.1.
   * Verifies **Ed25519 detached signatures** against pinned public keys (read from TPM / Secure Element on edge hardware, KMS/mounted secret on cloud, dev CA key in local sim — NEVER unsigned in `prod` mode!).
@@ -334,37 +334,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T2
 
-**Component:** `DynamicConfigLoader` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-1,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
+**Component:** `DynamicConfigLoader` | **Gate:** Gate 1",Urgent,Done,"story,sprint-1,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
 [S1-T5-ST1] Design layered YAML/JSON bundle schema matching §3.1 Layers 1–5 precedence rules,"Subtask 1/6 for `S1-T5`.
 
 **Component:** `DynamicConfigLoader`
 **BR Traceability:** BR-18, BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
 [S1-T5-ST2] Implement Ed25519 detached signature verification (TPM/KMS/dev CA pubkey loader; fail closed in prod),"Subtask 2/6 for `S1-T5`.
 
 **Component:** `DynamicConfigLoader`
 **BR Traceability:** BR-18, BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
 [S1-T5-ST3] Implement tightest-wins merge engine (min ceilings / max floors) computing canonical effective_policy_hash,"Subtask 3/6 for `S1-T5`.
 
 **Component:** `DynamicConfigLoader`
 **BR Traceability:** BR-18, BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
 [S1-T5-ST4] Implement monotonic config_version anti-rollback guard & offline grace-TTL expiry enforcement,"Subtask 4/6 for `S1-T5`.
 
 **Component:** `DynamicConfigLoader`
 **BR Traceability:** BR-18, BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
 [S1-T5-ST5] Implement atomic lock-free snapshot swap & read-only proxy for agentic-flight-director,"Subtask 5/6 for `S1-T5`.
 
 **Component:** `DynamicConfigLoader`
 **BR Traceability:** BR-18, BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
 "[S1-T5-ST6] Achieve 100% branch coverage tests (tamper, downgrade, conflict, concurrent reload)","Subtask 6/6 for `S1-T5`.
 
 **Component:** `DynamicConfigLoader`
 **BR Traceability:** BR-18, BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T5` acceptance criteria.",Urgent,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,[S1-T5] Cryptographically Signed DynamicConfigLoader (packages/dynamic-config-loader),Sprint 1
 "[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)","Generate TypeScript types + runtime Zod validators automatically from `packages/drone-contracts/schemas/` into `apps/operator-pwa/src/contracts/generated/`. Enforce `/v1/` prefix and schema compatibility tests (additive optional changes allowed; breaking removals require `/v2/` + deprecation window).
 
 **Acceptance Criteria:** CI fails immediately if Python contract changes are committed without regenerated TS types or semver bump.
@@ -373,27 +373,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T2, S1-T3, S1-T4
 
-**Component:** `infra/ci` | **Gate:** Gate 1",High,Backlog,"story,sprint-1,gate-1,phase-1",3,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
+**Component:** `infra/ci` | **Gate:** Gate 1",High,Done,"story,sprint-1,gate-1,phase-1",3,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 1
 [S1-T6-ST1] Configure json-schema-to-typescript / openapi-ts generator from packages/drone-contracts/schemas/,"Subtask 1/4 for `S1-T6`.
 
 **Component:** `infra/ci`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
 [S1-T6-ST2] Generate TypeScript types + runtime Zod validators into apps/operator-pwa/src/contracts/generated/,"Subtask 2/4 for `S1-T6`.
 
 **Component:** `infra/ci`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
 [S1-T6-ST3] Add /v1/ API & WS protocol compatibility test suite (breaking removal requires /v2/),"Subtask 3/4 for `S1-T6`.
 
 **Component:** `infra/ci`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
 [S1-T6-ST4] Wire CI freshness check failing PRs with stale generated TS types or missing semver bump,"Subtask 4/4 for `S1-T6`.
 
 **Component:** `infra/ci`
 **BR Traceability:** BR-09, BR-13
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Backlog,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S1-T6` acceptance criteria.",High,Done,"subtask,sprint-1,gate-1,phase-1",1,E2 — Phase 1,"[S1-T6] Contract Codegen & API/WS Protocol Versioning Gate (infra/ci/, apps/operator-pwa/)",Sprint 1
 [S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),"Pin exact image digests/tags (no `:latest`) for `px4_sitl` (PX4 v1.15+), `gazebo` (Harmonic), `ros_gz_bridge` (ROS 2 Jazzy), `caddy_tls` (local HTTPS/WSS), and `coturn` (local STUN/TURN for WebRTC). Document exact **IPC port/topic map & latency budgets** (Gazebo Transport → `ros_gz_bridge` → ROS 2/shared-memory ring buffer → Python consumers; MAVLink2 signed UDP `14540/14550` → FC bridge). Enforce GPU/VRAM limits (`<8 GB VRAM`), healthchecks, and read-only world/model mounts. Provide `sim/scripts/launch_sim.sh --world park --profile micro --headless`.
 
 **Acceptance Criteria:** Single command starts healthy stack within 30 s, streams signed MAVLink heartbeat, serves HTTPS dev endpoint, and documents measured IPC p99 latency.

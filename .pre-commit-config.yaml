@@ -1,0 +1,26 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.7.4
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: import-boundaries
+        name: Check §3.4 import boundaries
+        entry: python3 infra/ci/check_import_boundaries.py
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: zero-hardcoding
+        name: Check DoD #6 zero hard-coding AST rules
+        entry: python3 infra/ci/check_zero_hardcoding.py
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: contract-codegen-check
+        name: Verify generated TS/Zod contracts are up to date
+        entry: python3 infra/ci/codegen_contracts.py --check
+        language: system
+        pass_filenames: false
