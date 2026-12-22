@@ -11,6 +11,7 @@ resolution-markers = [
 [manifest]
 members = [
     "drone-contracts",
+    "drone-control-arbiter",
     "drone-failsafe-monitor",
     "drone-fc-bridge",
     "drone-reel-me-workspace",
@@ -414,6 +415,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = ">=2.9,<3" }]
+
+[[package]]
+name = "drone-control-arbiter"
+version = "1.0.0"
+source = { editable = "packages/drone-control-arbiter" }
+dependencies = [
+    { name = "drone-contracts" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "drone-contracts", editable = "packages/drone-contracts" }]
 
 [[package]]
 name = "drone-failsafe-monitor"

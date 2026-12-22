@@ -26,6 +26,7 @@ members = [
   "packages/dynamic-config-loader",
   "packages/drone-fc-bridge",
   "packages/drone-failsafe-monitor",
+  "packages/drone-control-arbiter",
 ]
 
 [tool.uv.sources]
@@ -33,6 +34,7 @@ drone-contracts = { workspace = true }
 dynamic-config-loader = { workspace = true }
 drone-fc-bridge = { workspace = true }
 drone-failsafe-monitor = { workspace = true }
+drone-control-arbiter = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -42,6 +44,8 @@ src = [
   "packages/dynamic-config-loader/src",
   "packages/drone-fc-bridge/src",
   "packages/drone-failsafe-monitor/src",
+  "packages/drone-control-arbiter/src",
+  "apps/drone_reel_me",
   "infra/ci",
   "tests",
 ]
@@ -61,20 +65,35 @@ mypy_path = [
   "packages/dynamic-config-loader/src",
   "packages/drone-fc-bridge/src",
   "packages/drone-failsafe-monitor/src",
+  "packages/drone-control-arbiter/src",
 ]
-packages = ["drone_contracts", "dynamic_config_loader", "drone_fc_bridge", "drone_failsafe_monitor"]
+packages = [
+  "drone_contracts",
+  "dynamic_config_loader",
+  "drone_fc_bridge",
+  "drone_failsafe_monitor",
+  "drone_control_arbiter",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --tb=short"
 pythonpath = [
+  ".",
   "packages/drone-contracts/src",
   "packages/dynamic-config-loader/src",
   "packages/drone-fc-bridge/src",
   "packages/drone-failsafe-monitor/src",
+  "packages/drone-control-arbiter/src",
   "infra/ci",
 ]
 
 [tool.coverage.run]
 branch = true
-source = ["drone_contracts", "dynamic_config_loader", "drone_fc_bridge", "drone_failsafe_monitor"]
+source = [
+  "drone_contracts",
+  "dynamic_config_loader",
+  "drone_fc_bridge",
+  "drone_failsafe_monitor",
+  "drone_control_arbiter",
+]

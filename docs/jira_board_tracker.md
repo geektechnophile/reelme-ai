@@ -4,8 +4,8 @@
 
 **Last Updated:** December 22, 2026  
 **Active Branch:** `arena/6979dc52-reelme-ai`  
-**Latest Sprint:** **Sprint 3 (`E2` — 20/21 Sub-tasks `Done`, 1 `In Review` awaiting live PX4 SITL host)**  
-**Overall Progress:** **85 / 315 Sub-tasks `Done`** · 6 `In Review` · 1 `Blocked - Sign-Off` · 223 `Backlog` *(Global 384 issues: 96 `Done`, 12 `In Review`, 3 `In Progress`, 1 `Blocked - Sign-Off`, 272 `Backlog`)*
+**Latest Sprint:** **Sprint 4 (`E2` — Gate 1: 15/16 Sub-tasks `Done`, 1 `In Review` awaiting Docker/PX4 SITL host)**  
+**Overall Progress:** **100 / 315 Sub-tasks `Done`** · 7 `In Review` · 1 `Blocked - Sign-Off` · 207 `Backlog` *(Global 384 issues: 113 `Done`, 14 `In Review`, 3 `In Progress`, 1 `Blocked - Sign-Off`, 253 `Backlog`)*
 
 ---
 
@@ -14,47 +14,42 @@
 | Epic | Phase / Gate | Sprints | Status | Stories | Sub-tasks | Progress (Done / Total Sub-tasks) |
 |---|---|---|---|---:|---:|---:|
 | **`E1`** | Phase 0 — Gate 0 | S0 | `In Progress` | 4 | 18 | **15 / 18** *(human sign-off pending)* |
-| **`E2`** | Phase 1 — Gate 1 | S1–S4 | **`In Progress`** | 17 | 90 | **70 / 90** *(S1: 31/31 · S2: 19/22 + 3 In Review · S3: 20/21 + 1 In Review)* |
+| **`E2`** | Phase 1 — Gate 1 | S1–S4 | **`In Progress`** | 17 | 90 | **85 / 90** *(0 Backlog! 5 In Review awaiting Docker/PX4 host)* |
 | **`E3`** | Phase 2 — Gate 2 | S5–S8 | `Backlog` | 16 | 84 | 0 / 84 |
 | **`E4`** | Phase 3 — Gate 3 | S9–S11 | `Backlog` | 7 | 34 | 0 / 34 |
 | **`E5`** | Phase 4 — Gate 4 | S12–S14 | `Backlog` | 12 | 61 | 0 / 61 |
 | **`E6`** | Phase 5 — Gate 5 | S15 | `Backlog` | 2 | 11 | 0 / 11 |
 | **`E7`** | Phase 5B — Gate 5B | S15 | `Backlog` | 1 | 6 | 0 / 6 |
 | **`E8`** | Phase 6 — Gate 6 | S15 | `Backlog` | 2 | 11 | 0 / 11 |
-| **Total** | **8 Gates** | **16 Sprints** | — | **61** | **315** | **85 / 315** |
+| **Total** | **8 Gates** | **16 Sprints** | — | **61** | **315** | **100 / 315** |
 
 ---
 
-## Sprint 3 Board (`E2` — Flight Controller Bridge, MAVLink Signing & Health Watchdog)
+## Sprint 4 Board (`E2` — Isolated Control Arbiter & Closed-Loop Follow-Me · Gate 1)
 
 | Key | Story | Status | Sub-tasks Done | Deliverable(s) & Verification |
 |---|---|---|---:|---|
-| **`S3-T1`** | `DroneAdapter` ABC, Coordinate Transforms & `MockDroneAdapter` | **`Done`** | **5 / 5** | `packages/drone-fc-bridge/src/drone_fc_bridge/{adapter.py,transforms.py,adapters/mock.py}` + `tests/unit/test_transforms.py` (exhaustive NED/ENU/FRD/FLU/yaw/datum checks; mock conformance `<0.08 s`) |
-| **`S3-T2`** | `MavsdkDroneAdapter` with MAVLink2 Signing & PX4 Loss Failsafes | `In Review` | **4 / 5** | `adapters/mavsdk.py` (HMAC-SHA256 signing + replay rejection, zero-velocity pre-stream offboard handshake, exponential reconnect backoff, dual timestamps, `COM_OF_LOSS_T`/`COM_OBL_RC_ACT`/`NAV_RCL_ACT`/`NAV_DLL_ACT` checks) *(live PX4 SITL 5 m NED square & `SIGKILL` test `S3-T2-ST5` pending Docker/PX4 host)* |
-| **`S3-T3`** | Dynamic Health, Energy Feasibility & Anomaly Watchdog | **`Done`** | **6 / 6** | `packages/drone-failsafe-monitor/src/drone_failsafe_monitor/{energy_model.py,monitor.py}` + `tests/unit/test_failsafe_monitor.py` (**`100.00%` branch coverage**, zero hardcoded thresholds, NED descent `+7.5` vs climb `-7.5`, headwind RTH Wh, 35% SoC cell sag, `monotonic_ns` skew immunity, GPS/`VIO_LOCAL_NAV`→`EMERGENCY_LAND`, EKF/compass/wind/RC/storage/thermal, debounce & hysteresis) |
-| **`S3-T4`** | Multi-Vendor FC Adapters & Shared Conformance Suite (`BR-32`) | **`Done`** | **5 / 5** | `adapters/{ardupilot.py,dji.py}` + `tests/unit/test_drone_adapter_conformance.py` (all 4 adapters pass shared suite) + `infra/ci/check_import_boundaries.py` blocks `mavsdk`/`pymavlink`/`dji_psdk`/`px4` leaks outside `drone-fc-bridge` |
+| **`S4-T1`** | Isolated Priority Multiplexer & Complete 11-State Machine (`packages/drone-control-arbiter`) | **`Done`** | **7 / 7** | `arbiter.py`, `ipc.py`, `audit.py` + `tests/unit/test_control_arbiter.py` (dedicated spawned OS process w/ optional CPU affinity & airborne GC pause, `<2 ms` UDS IPC + ring buffer + companion watchdog, 6-tier priority table 0–5, 11-state machine incl. fail-closed `BOOT` / `VIO_LOCAL_NAV` / dual-confirm latched `ESTOP`, monotonic heartbeat loss → `HOVER` → `RTH`, SHA-256 hash-chained `AuditRecord` ledger, `<20 ms` p99 preemption) |
+| **`S4-T2`** | Pluggable, Sport-Ready, Wind-Decoupled Follow-Me Controller (`apps/drone_reel_me/follow_controller.py`) | **`Done`** | **5 / 5** | `TargetPoseProvider`, `SimGroundTruthProvider` (ENU→NED via `transforms.py`), 6-state Kalman filter in `WORLD_NED`, `casual`/`sport_action` PD/PID + feedforward, braking clamp, wind-decoupled ground vs airspeed reserve; verified on `walk_loop` (`p95 <= 0.8 m`), `sprint_and_stop` (`sport <= 0.8 m`, `casual <= 1.8 m`), and `sprint_bike_15mps` w/ `10 m/s` crosswind |
+| **`S4-T3`** | Gate 1 Automated End-to-End Test (`tests/scenarios/test_gate1_follow.py`) | `In Review` | **3 / 4** | 5-min (`300 s`, 9,000 samples) closed-loop follow + mid-flight `MANUAL` takeover + sign-convention regression + JSON KPI artifact (`radial_error_p95_m <= 0.8`, `loop_jitter_p99_ms < 5`, `internal_preemption_p99_ms < 20`, `simulated_e2e_override_ms < 150`, `0` collisions, `0` alt violations, `0` audit drops) *(live Gazebo/PX4 SITL `park.sdf` run `S4-T3-ST1` pending Docker/GPU host)* |
 
-### Sprint 3 Verification Snapshot
-- `ruff check packages infra/ci tests sim` → **All checks passed**
-- `check_import_boundaries.py` & `check_zero_hardcoding.py` → **OK** (vendor FC leaks mechanically blocked)
-- `mypy --strict` (all 4 packages + `infra/ci`) → **Success: no issues found in 26 source files**
+### Sprint 4 Verification Snapshot
+- `ruff check packages apps/drone_reel_me infra/ci tests sim` → **All checks passed**
+- `check_import_boundaries.py` & `check_zero_hardcoding.py` → **OK**
+- `mypy --strict --explicit-package-bases` (5 packages + `apps/drone_reel_me` + `infra/ci`) → **Success: no issues found in 32 source files**
 - `codegen_contracts.py --check` & `check_protocol_compat.py` → **OK (18 artifacts, v1.1.0)**
-- `pytest --cov-branch` (`drone-failsafe-monitor`) → **`100.00%` branch coverage** (`155 stmts, 0 miss, 44 branch, 0 brpart`)
-- `pytest --cov-branch --cov-fail-under=90` (all 4 packages) → **`36 passed in 1.54 s · 98.21%` branch coverage** (`1380 stmts, 14 miss, 242 branch, 15 brpart`)
+- `pytest --cov-branch --cov-fail-under=90` → **`42 passed in 3.19 s · 96.60%` branch coverage** (`1806 stmts, 43 miss, 338 branch, 22 brpart`)
 
 ---
 
-## Sprint 2 Board (`E2` — Digital-Twin Simulation Harness, `a831692`)
-`S2-T1` (`In Review`, 4/6) · `S2-T2` (`In Review`, 5/6) · `S2-T3` (`Done`, 5/5) · `S2-T4` (`Done`, 5/5) → **`19 / 22` Sub-tasks `Done`, 3 `In Review`** *(live Gazebo/PX4 host pending)*.
-
-## Sprint 1 Board (`E2` — **DONE**, `3871896`)
-`S1-T1`..`S1-T6` → **`6 / 6` Stories · `31 / 31` Sub-tasks `Done`** (`99.65%` branch coverage, TS/Zod codegen + Vitest green).
-
-## Sprint 0 Board (`E1` — Gate 0 Open Pending Human Sign-Off, `6d33179`)
-`15 / 18` Sub-tasks `Done` · `2 In Review` · `1 Blocked - Sign-Off` (`docs/compliance/gate0_signoff_dossier.md`).
+## Completed Sprints (`E1` & `E2`)
+- **Sprint 3 (`b8fcac4`):** `drone-fc-bridge` + `drone-failsafe-monitor` (`100.00%` branch cov) — **`20 / 21`** Sub-tasks `Done` (`S3-T2-ST5` live PX4 SITL `SIGKILL` pending host)
+- **Sprint 2 (`a831692`):** Digital-twin sim harness (`sim/`) — **`19 / 22`** Sub-tasks `Done` (`S2-T1-ST5`, `S2-T1-ST6`, `S2-T2-ST6` live Docker/Gazebo pending host)
+- **Sprint 1 (`3871896`):** Monorepo CI, `drone-contracts` v1.1.0, Ed25519 `dynamic-config-loader`, TS/Zod codegen — **`31 / 31`** Sub-tasks `Done`
+- **Sprint 0 (`6d33179`):** Gate 0 ADRs, feasibility, STPA/FMEA, DPDP/DGCA docs — **`15 / 18`** Sub-tasks `Done` (`2 In Review`, `1 Blocked - Sign-Off`)
 
 ---
 
 ## Up Next
-- **Sprint 4 (`E2` — 4 Stories, 16 Sub-tasks — Gate 1!):** `packages/drone-control-arbiter` (isolated OS process, priority table 0–5, complete 11-state machine incl. `BOOT`/`VIO_LOCAL_NAV`/`ESTOP` latch, zero-loss transition audit), closed-loop follow-me, and Gate 1 integration!
-- **Host Run Required When Ready:** Run `bash sim/scripts/launch_sim.sh --world park --profile micro_under_2kg --headless` on your WSL2/RTX 4070 machine to close `S2-T1-ST5`, `S2-T1-ST6`, `S2-T2-ST6`, and the live PX4 SITL `SIGKILL` integration test `S3-T2-ST5`.
+- **Sprint 5 (`E3` — Phase 2 / Gate 2, 3 Stories):** Deterministic Safety Guardrails (`packages/drone-safety-guardrails/`): projected ENU/UTM 3D geofence & NFZs (`pyproj` + Shapely) + India DigitalSky/NOTAM/police-ban `AirspaceProvider`, kinematic/AGL/DEM + unified `energy_model.py` `GuardrailValidator`, and runtime manual clamper + A* NFZ-aware RTH planner!
+- **Host Run Required to Close All 5 `E2` `In Review` Items:** Run `bash sim/scripts/launch_sim.sh --world park --profile micro_under_2kg --headless` on your WSL2/RTX 4070 machine to close `S2-T1-ST5`, `S2-T1-ST6`, `S2-T2-ST6`, `S3-T2-ST5`, and `S4-T3-ST1`.

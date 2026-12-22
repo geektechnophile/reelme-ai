@@ -724,42 +724,42 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S3-T2, S3-T3, S1-T5
 
-**Component:** `packages/drone-control-arbiter` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-4,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 4
+**Component:** `packages/drone-control-arbiter` | **Gate:** Gate 1",Urgent,Done,"story,sprint-4,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 4
 "[S4-T1-ST1] Isolate ControlArbiter in dedicated OS process (CPU affinity, zero ML/LLM/Web imports, GC pause in flight)","Subtask 1/7 for `S4-T1`.
 
 **Component:** `packages/drone-control-arbiter`
 **BR Traceability:** BR-24, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
 [S4-T1-ST2] Implement non-blocking ring-buffer / UDS IPC with companion watchdog (<2 ms hop),"Subtask 2/7 for `S4-T1`.
 
 **Component:** `packages/drone-control-arbiter`
 **BR Traceability:** BR-24, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
 [S4-T1-ST3] Implement 6-tier priority multiplexer (HARDWARE_RC > FAILSAFE > OBSTACLE_BRAKE > MANUAL_APP > AGENT > AUTO_FOLLOW),"Subtask 3/7 for `S4-T1`.
 
 **Component:** `packages/drone-control-arbiter`
 **BR Traceability:** BR-24, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
 "[S4-T1-ST4] Implement complete 11-state machine incl. BOOT self-test gate, VIO_LOCAL_NAV & latched terminal ESTOP","Subtask 4/7 for `S4-T1`.
 
 **Component:** `packages/drone-control-arbiter`
 **BR Traceability:** BR-24, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
 [S4-T1-ST5] Implement monotonic manual/agent heartbeat loss transition (HOVER -> NFZ-aware RTH),"Subtask 5/7 for `S4-T1`.
 
 **Component:** `packages/drone-control-arbiter`
 **BR Traceability:** BR-24, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
 [S4-T1-ST6] Emit zero-loss AuditRecord on every mode transition with preemption_latency_ms & policy_hash,"Subtask 6/7 for `S4-T1`.
 
 **Component:** `packages/drone-control-arbiter`
 **BR Traceability:** BR-24, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
 "[S4-T1-ST7] Write 100% unit tests covering ESTOP latch, BOOT fail-closed, OBSTACLE_BRAKE & <20 ms preemption","Subtask 7/7 for `S4-T1`.
 
 **Component:** `packages/drone-control-arbiter`
 **BR Traceability:** BR-24, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),Sprint 4
 "[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)","PD/PID velocity tracker consuming an abstract **`TargetPoseProvider` interface** (`SimGroundTruthProvider` in Sprint 4, fused with **`BeaconPoseProvider` + `LiveVisionPoseProvider`** in Sprint 12). Supports both **`casual` (`≤6 m/s` dev policy)** and **`sport_action` (`10–15 m/s` dev policy, braking-clamped to lookahead)** profiles loaded from `DynamicConfigLoader`. Uses 6-state constant-velocity Kalman filter `(x, y, z, vx, vy, vz)` in `WORLD_NED`. **Separates ground-speed follow cap from wind-compensation airspeed reserve** so `8–12 m/s` gusts do not overpower hold/RTH.
 
 **Acceptance Criteria:** Tracks actor through `walk_loop`, `sprint_and_stop`, and `sprint_bike_15mps` (radial error ≤±0.8 m p95 casual; bounded sport envelope) with stable crosswind station-keeping.
@@ -768,32 +768,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S4-T1, S2-T4
 
-**Component:** `apps/drone_reel_me/follow_controller.py` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-4,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 4
+**Component:** `apps/drone_reel_me/follow_controller.py` | **Gate:** Gate 1",Urgent,Done,"story,sprint-4,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 4
 [S4-T2-ST1] Define abstract TargetPoseProvider interface decoupled from /sim/subject_gt,"Subtask 1/5 for `S4-T2`.
 
 **Component:** `apps/drone_reel_me/follow_controller.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
 "[S4-T2-ST2] Implement 6-state constant-velocity Kalman filter (x, y, z, vx, vy, vz) in WORLD_NED","Subtask 2/5 for `S4-T2`.
 
 **Component:** `apps/drone_reel_me/follow_controller.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
 [S4-T2-ST3] Implement PD/PID follow controller loading casual (<=6 m/s) & sport_action (10–15 m/s) from config,"Subtask 3/5 for `S4-T2`.
 
 **Component:** `apps/drone_reel_me/follow_controller.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
 [S4-T2-ST4] Decouple ground-speed follow cap from wind-holding airspeed & return margin,"Subtask 4/5 for `S4-T2`.
 
 **Component:** `apps/drone_reel_me/follow_controller.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
 "[S4-T2-ST5] Verify tracking on walk_loop, sprint_and_stop, sprint_bike_15mps & crosswind gusts","Subtask 5/5 for `S4-T2`.
 
 **Component:** `apps/drone_reel_me/follow_controller.py`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,"[S4-T2] Pluggable, Sport-Ready, Beacon-Fused Follow-Me Controller (apps/drone_reel_me/follow_controller.py)",Sprint 4
 [S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),"Spins up SITL + `park.sdf`, executes 5-min follow, injects `MANUAL` takeover mid-flight, verifies sign-convention regression, measures p95/p99 loop jitter and override latency, asserts zero ground collisions or altitude violations, and emits structured JSON KPI artifact.
 
 **Acceptance Criteria:** **Gate 1 passed** — zero collisions, error ≤±0.8 m (p95), preemption `<150 ms` E2E / `<20 ms` internal, jitter p99 `<5 ms`.
@@ -802,27 +802,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S4-T1, S4-T2
 
-**Component:** `tests/scenarios/test_gate1_follow.py` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-4,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 4
+**Component:** `tests/scenarios/test_gate1_follow.py` | **Gate:** Gate 1",Urgent,In Review,"story,sprint-4,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 4
 [S4-T3-ST1] Build automated SITL test harness spinning up park.sdf + human_actor + isolated Arbiter,"Subtask 1/4 for `S4-T3`.
 
 **Component:** `tests/scenarios/test_gate1_follow.py`
 **BR Traceability:** BR-01, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,In Review,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
 [S4-T3-ST2] Execute 5-min follow + mid-flight MANUAL takeover + sign-convention regression check,"Subtask 2/4 for `S4-T3`.
 
 **Component:** `tests/scenarios/test_gate1_follow.py`
 **BR Traceability:** BR-01, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
 "[S4-T3-ST3] Measure & assert radial error p95 <=±0.8 m, loop jitter p99 <5 ms, override <20 ms / <150 ms E2E","Subtask 3/4 for `S4-T3`.
 
 **Component:** `tests/scenarios/test_gate1_follow.py`
 **BR Traceability:** BR-01, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
 [S4-T3-ST4] Emit structured JSON Gate 1 KPI artifact & verify zero collisions / altitude violations,"Subtask 4/4 for `S4-T3`.
 
 **Component:** `tests/scenarios/test_gate1_follow.py`
 **BR Traceability:** BR-01, BR-07, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S4-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-4,gate-1,phase-1",1,E2 — Phase 1,[S4-T3] Gate 1 Automated End-to-End Test (tests/scenarios/test_gate1_follow.py),Sprint 4
 "[S5-T1] Projected 3D Geofence, NFZ & Live Airspace Adapter (packages/drone-safety-guardrails/geofence.py)","* **Coordinate Projection Fix (Fixes v1.2 Planar WGS84 Bug!):** Project all WGS84 `(lat, lon)` geofence polygons and drone coordinates into a **local ENU / UTM metric plane via `pyproj`** before invoking Shapely operations (`soft_buffer_m`, `hard_buffer_m`, distance queries). Validate polygon winding, reject/repair self-intersecting rings loudly.
   * **3D Volumetric NFZs:** Support altitude-layered prisms/cylinders `(poly_enu, min_alt_amsl_m, max_alt_amsl_m)` for airports, temple/heritage corridors, power lines, and temporary event zones.
   * **Dynamic Airspace Feed Adapter (`AirspaceProvider`):** Pluggable adapters for **India DigitalSky Green/Yellow/Red maps**, **TFRs / NOTAMs**, and **local district police bans** (e.g., Tirupati/Tirumala/VIP corridors), cached with signed expiry TTL. If cache is stale beyond grace window and offline, **fail closed** (block takeoff).
