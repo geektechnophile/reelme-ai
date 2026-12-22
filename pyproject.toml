@@ -24,16 +24,27 @@ dev = [
 members = [
   "packages/drone-contracts",
   "packages/dynamic-config-loader",
+  "packages/drone-fc-bridge",
+  "packages/drone-failsafe-monitor",
 ]
 
 [tool.uv.sources]
 drone-contracts = { workspace = true }
 dynamic-config-loader = { workspace = true }
+drone-fc-bridge = { workspace = true }
+drone-failsafe-monitor = { workspace = true }
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["packages/drone-contracts/src", "packages/dynamic-config-loader/src", "infra/ci", "tests"]
+src = [
+  "packages/drone-contracts/src",
+  "packages/dynamic-config-loader/src",
+  "packages/drone-fc-bridge/src",
+  "packages/drone-failsafe-monitor/src",
+  "infra/ci",
+  "tests",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
@@ -45,14 +56,25 @@ strict = true
 warn_unused_ignores = true
 disallow_any_generics = true
 plugins = ["pydantic.mypy"]
-mypy_path = ["packages/drone-contracts/src", "packages/dynamic-config-loader/src"]
-packages = ["drone_contracts", "dynamic_config_loader"]
+mypy_path = [
+  "packages/drone-contracts/src",
+  "packages/dynamic-config-loader/src",
+  "packages/drone-fc-bridge/src",
+  "packages/drone-failsafe-monitor/src",
+]
+packages = ["drone_contracts", "dynamic_config_loader", "drone_fc_bridge", "drone_failsafe_monitor"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --tb=short"
-pythonpath = ["packages/drone-contracts/src", "packages/dynamic-config-loader/src", "infra/ci"]
+pythonpath = [
+  "packages/drone-contracts/src",
+  "packages/dynamic-config-loader/src",
+  "packages/drone-fc-bridge/src",
+  "packages/drone-failsafe-monitor/src",
+  "infra/ci",
+]
 
 [tool.coverage.run]
 branch = true
-source = ["drone_contracts", "dynamic_config_loader"]
+source = ["drone_contracts", "dynamic_config_loader", "drone_fc_bridge", "drone_failsafe_monitor"]

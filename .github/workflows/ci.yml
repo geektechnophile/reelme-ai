@@ -33,7 +33,7 @@ jobs:
           npm --prefix apps/operator-pwa run lint
       - name: Typecheck (MyPy strict + tsc)
         run: |
-          uv run mypy packages/drone-contracts/src packages/dynamic-config-loader/src infra/ci
+          uv run mypy packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src infra/ci
           npm --prefix apps/operator-pwa run typecheck
       - name: Contract Codegen Freshness & /v1/ Compat Gate
         run: |
@@ -41,7 +41,7 @@ jobs:
           uv run python infra/ci/check_protocol_compat.py
       - name: Tests & Branch Coverage (>=90%)
         run: |
-          uv run pytest --cov=drone_contracts --cov=dynamic_config_loader --cov-branch --cov-report=term-missing --cov-fail-under=90
+          uv run pytest --cov=drone_contracts --cov=dynamic_config_loader --cov=drone_fc_bridge --cov=drone_failsafe_monitor --cov-branch --cov-report=term-missing --cov-fail-under=90
           npm --prefix apps/operator-pwa run test
       - name: SBOM Stub (Syft — enforced with Trivy/Cosign in S15-T4)
         run: |

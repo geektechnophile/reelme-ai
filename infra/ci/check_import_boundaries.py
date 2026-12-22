@@ -8,6 +8,7 @@ SAFETY_PACKAGES = {
     "drone-control-arbiter",
     "drone-safety-guardrails",
     "drone-failsafe-monitor",
+    "drone-fc-bridge",
     "dynamic-config-loader",
     "drone-contracts",
 }
@@ -28,6 +29,9 @@ BANNED_IN_SAFETY = {
 }
 
 BANNED_FROM_ALL_PACKAGES = {"apps", "services"}
+
+VENDOR_SDK_MODULES = {"mavsdk", "pymavlink", "dji_psdk", "px4"}
+VENDOR_ALLOWED_PACKAGES = {"drone-fc-bridge"}
 
 
 def check_file(path: Path, package_name: str) -> list[str]:
@@ -52,6 +56,10 @@ def check_file(path: Path, package_name: str) -> list[str]:
             if package_name in SAFETY_PACKAGES and top in BANNED_IN_SAFETY:
                 violations.append(
                     f"{path}:{lineno}: safety package '{package_name}' imports banned ML/Web module '{mod}'"
+                )
+            if top in VENDOR_SDK_MODULES and package_name not in VENDOR_ALLOWED_PACKAGES:
+                violations.append(
+                    f"{path}:{lineno}: package '{package_name}' leaks vendor FC module '{mod}' outside drone-fc-bridge"
                 )
     return violations
 

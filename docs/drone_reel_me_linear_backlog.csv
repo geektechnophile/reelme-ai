@@ -557,32 +557,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T2
 
-**Component:** `DroneAdapter` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-3,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
+**Component:** `DroneAdapter` | **Gate:** Gate 1",Urgent,Done,"story,sprint-3,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
 "[S3-T1-ST1] Define async DroneAdapter ABC with frame-enforced send_velocity, arm/disarm, takeoff/land, RTH & motor-cut","Subtask 1/5 for `S3-T1`.
 
 **Component:** `DroneAdapter`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
 "[S3-T1-ST2] Implement central transforms.py (ned_to_enu, enu_to_ned, body_frd_to_ned, altitude_datum_convert)","Subtask 2/5 for `S3-T1`.
 
 **Component:** `DroneAdapter`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
 "[S3-T1-ST3] Implement in-memory MockDroneAdapter simulating wind drift, voltage sag & frame validation","Subtask 3/5 for `S3-T1`.
 
 **Component:** `DroneAdapter`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
 [S3-T1-ST4] Write exhaustive axis-sign & yaw-direction unit tests for transforms.py (NED +vz down vs ENU -vz down),"Subtask 4/5 for `S3-T1`.
 
 **Component:** `DroneAdapter`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
 [S3-T1-ST5] Verify DroneAdapter contract test suite completes in <2 s against MockDroneAdapter,"Subtask 5/5 for `S3-T1`.
 
 **Component:** `DroneAdapter`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)",Sprint 3
 [S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),"Wrap `mavsdk-python`:
   * Configure **MAVLink2 message signing** (secret key loaded from TPM/env/secret store; rejects unsigned/replayed packets in `prod` profile).
   * Normalize PX4 NED/FRD telemetry into `TelemetryFrame` with explicit `CoordinateFrame.WORLD_NED`, `AltitudeDatum`, **`monotonic_ns` (`time.monotonic_ns()`) + `utc_wall_ns` (`time.time_ns()`)**, cell voltages, current, wind estimate, EKF variance, RC RSSI, armed state, and AGL rangefinder.
@@ -595,32 +595,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S3-T1, S2-T1
 
-**Component:** `MavsdkDroneAdapter` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-3,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
+**Component:** `MavsdkDroneAdapter` | **Gate:** Gate 1",Urgent,In Review,"story,sprint-3,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
 [S3-T2-ST1] Wrap mavsdk-python inside MavsdkDroneAdapter with offboard pre-stream handshake & reconnect backoff,"Subtask 1/5 for `S3-T2`.
 
 **Component:** `MavsdkDroneAdapter`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
 [S3-T2-ST2] Enable MAVLink2 packet signing (TPM/secret store key; reject unsigned/replayed packets in prod),"Subtask 2/5 for `S3-T2`.
 
 **Component:** `MavsdkDroneAdapter`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
 "[S3-T2-ST3] Normalize PX4 NED/FRD telemetry into TelemetryFrame with dual timestamps, cell voltages, wind & AGL","Subtask 3/5 for `S3-T2`.
 
 **Component:** `MavsdkDroneAdapter`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
 "[S3-T2-ST4] Verify PX4 companion-loss failsafe params on connect (COM_OF_LOSS_T, COM_OBL_RC_ACT, NAV_RCL/DLL_ACT)","Subtask 4/5 for `S3-T2`.
 
 **Component:** `MavsdkDroneAdapter`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
 [S3-T2-ST5] Add SITL integration test flying 5 m NED square & asserting SIGKILL triggers autonomous PX4 hold/RTH,"Subtask 5/5 for `S3-T2`.
 
 **Component:** `MavsdkDroneAdapter`
 **BR Traceability:** BR-19
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T2` acceptance criteria.",Urgent,In Review,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T2] MavsdkDroneAdapter with MAVLink2 Signing & PX4 Loss Failsafes (packages/drone-fc-bridge),Sprint 3
 "[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)","Pure-Python `FailsafeMonitor.evaluate(frame: TelemetryFrame, policy: SafetyProfile, home_pos, now_monotonic_ns: int) -> list[SafetyEvent]` with **zero hard-coded thresholds** (all loaded from signed `SafetyProfile`):
   * **Coordinate-Frame Safe Attitude/Descent Check (Fixes v1.2 `vz` Bug!):** Converts velocity via `transforms.py` to **`WORLD_NED`** before testing: `vz_ned > policy.max_descent_rate_mps` detects rapid descent/freefall (`+Z` is DOWN in NED!). Tests `abs(roll) > policy.max_tilt_deg` or `abs(pitch) > policy.max_tilt_deg`.
   * **Unified Dynamic RTH Energy Feasibility Model (Fixes `25%` vs `20%` Contradiction!):** Replaces static battery `%` thresholds with a **single shared `energy_model.py`** (consumed identically by `FailsafeMonitor` AND `GuardrailValidator` in Sprint 5!):
@@ -635,37 +635,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S3-T1, S1-T5
 
-**Component:** `packages/drone-failsafe-monitor` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-3,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
+**Component:** `packages/drone-failsafe-monitor` | **Gate:** Gate 1",Urgent,Done,"story,sprint-3,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
 [S3-T3-ST1] Create shared energy_model.py (climb + wind-adjusted cruise + descend + SoH/temp reserve in Wh),"Subtask 1/6 for `S3-T3`.
 
 **Component:** `packages/drone-failsafe-monitor`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
 [S3-T3-ST2] Implement NED-safe rapid-descent & tilt checks via transforms.py (vz_ned > +max_descent_rate_mps),"Subtask 2/6 for `S3-T3`.
 
 **Component:** `packages/drone-failsafe-monitor`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
 "[S3-T3-ST3] Implement LOW_BATTERY_WARN, CRITICAL_BATTERY_RTH (Wh or min_cell_voltage_v) & sag detection","Subtask 3/6 for `S3-T3`.
 
 **Component:** `packages/drone-failsafe-monitor`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
 "[S3-T3-ST4] Implement GPS_DEGRADED, EKF_UNHEALTHY, COMPASS_INTERFERENCE & monotonic TELEMETRY_STALE rules","Subtask 4/6 for `S3-T3`.
 
 **Component:** `packages/drone-failsafe-monitor`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
 "[S3-T3-ST5] Implement WIND_EXCEEDS_ENVELOPE, RC_LINK_DEGRADED, STORAGE_LOW, THERMAL_THROTTLE & debounce hysteresis","Subtask 5/6 for `S3-T3`.
 
 **Component:** `packages/drone-failsafe-monitor`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
 "[S3-T3-ST6] Achieve 100% branch coverage tests (climb vs freefall, headwind RTH, 35% sag, clock-skew immunity)","Subtask 6/6 for `S3-T3`.
 
 **Component:** `packages/drone-failsafe-monitor`
 **BR Traceability:** BR-07, BR-15, BR-18
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,"[S3-T3] Dynamic Health, Energy Feasibility & Anomaly Watchdog (packages/drone-failsafe-monitor)",Sprint 3
 [S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),"Implement **`ArduPilotAdapter`** (MAVLink ArduCopter dialect/mode mapping stub) and **`DjiSdkAdapter`** (contract wrapper stub around mobile/PSDK boundary), plus a single **`test_drone_adapter_conformance.py` suite** executed identically against `MockDroneAdapter`, `MavsdkDroneAdapter`, `ArduPilotAdapter`, and `DjiSdkAdapter` mocks. Guarantees true plug-and-play multi-vendor fleet reuse without leaking PX4 assumptions into core packages.
 
 **Acceptance Criteria:** All 4 adapters pass the shared conformance contract suite (frame enforcement, sign checks, telemetry normalization, graceful error mapping).
@@ -674,32 +674,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S3-T1, S3-T2
 
-**Component:** `packages/drone-fc-bridge/adapters` | **Gate:** Gate 1",Medium,Backlog,"story,sprint-3,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
+**Component:** `packages/drone-fc-bridge/adapters` | **Gate:** Gate 1",Medium,Done,"story,sprint-3,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 3
 [S3-T4-ST1] Implement ArduPilotAdapter dialect/mode mapping stub conforming to DroneAdapter ABC,"Subtask 1/5 for `S3-T4`.
 
 **Component:** `packages/drone-fc-bridge/adapters`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
 [S3-T4-ST2] Implement DjiSdkAdapter mobile/PSDK boundary contract wrapper stub,"Subtask 2/5 for `S3-T4`.
 
 **Component:** `packages/drone-fc-bridge/adapters`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
 "[S3-T4-ST3] Write shared test_drone_adapter_conformance.py suite (frames, signs, normalization, error mapping)","Subtask 3/5 for `S3-T4`.
 
 **Component:** `packages/drone-fc-bridge/adapters`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
 "[S3-T4-ST4] Run conformance suite across Mock, MAVSDK, ArduPilot & DJI mock adapters in CI","Subtask 4/5 for `S3-T4`.
 
 **Component:** `packages/drone-fc-bridge/adapters`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
 [S3-T4-ST5] Verify zero PX4-specific imports leak into core packages outside drone-fc-bridge/adapters/,"Subtask 5/5 for `S3-T4`.
 
 **Component:** `packages/drone-fc-bridge/adapters`
 **BR Traceability:** BR-32
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Backlog,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S3-T4` acceptance criteria.",Medium,Done,"subtask,sprint-3,gate-1,phase-1",1,E2 — Phase 1,[S3-T4] Multi-Vendor FC Adapters & Shared Conformance Suite (packages/drone-fc-bridge/adapters/),Sprint 3
 [S4-T1] Isolated Priority Multiplexer & Complete State Machine (packages/drone-control-arbiter),"Run `ControlArbiter` in its **own dedicated OS process** (CPU-pinned, zero ML/LLM/Web imports, GC paused during active airborne states with bounded pre-allocated buffers, IPC watchdog to companion services; clean trait/interface boundary for future Rust/C++ replacement):
   * **Complete Priority Table (Fixes Missing `OBSTACLE_AVOID` / `HARDWARE_RC` / `ESTOP` Slots!):**
     | Priority | Source | Behavior |
