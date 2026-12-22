@@ -19,7 +19,20 @@
         <geometry>
           <box><size>0.38 0.38 0.14</size></box>
         </geometry>
+        <material>
+          <ambient>0.12 0.14 0.18 1</ambient>
+          <diffuse>0.18 0.22 0.28 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
       </visual>
+      <!-- Body contact sensor for objective collision-force Gate 5 verification -->
+      <sensor name="body_contact" type="contact">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <contact>
+          <collision>body_collision</collision>
+        </contact>
+      </sensor>
       <sensor name="imu_fc" type="imu">
         <always_on>true</always_on>
         <update_rate>200</update_rate>
@@ -50,9 +63,55 @@
           <z><noise type="gaussian"><mean>0</mean><stddev>0.005</stddev></noise></z>
         </magnetometer>
       </sensor>
+      <sensor name="air_pressure" type="air_pressure">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+      </sensor>
     </link>
 
-    <!-- Damped 360-degree camera gimbal + independent camera IMU + 6-face exposure-locked cubemap rig -->
+    <!-- 4 physical Quad-X rotors (rotor_0..3) wired to Gazebo multicopter motor plugins -->
+    <link name="rotor_0">
+      <pose>0.174 -0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_0_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_0_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.85 0.25 0.15 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute"><parent>base_link</parent><child>rotor_0</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <link name="rotor_1">
+      <pose>-0.174 0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_1_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_1_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute"><parent>base_link</parent><child>rotor_1</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <link name="rotor_2">
+      <pose>0.174 0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_2_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_2_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.85 0.25 0.15 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute"><parent>base_link</parent><child>rotor_2</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <link name="rotor_3">
+      <pose>-0.174 -0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_3_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_3_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute"><parent>base_link</parent><child>rotor_3</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <!-- Active 2-axis stabilized gimbal (roll + pitch) + 6-face exposure-locked cubemap rig -->
+    <link name="gimbal_roll_link">
+      <pose>0 0 0.08 0 0 0</pose>
+      <inertial><mass>0.03</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+    </link>
+    <joint name="gimbal_roll_joint" type="revolute">
+      <parent>base_link</parent><child>gimbal_roll_link</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-0.785</lower><upper>0.785</upper></limit><dynamics><damping>0.08</damping></dynamics></axis>
+    </joint>
+
     <link name="camera_link">
       <pose>0 0 0.08 0 0 0</pose>
       <inertial><mass>0.18</mass><inertia><ixx>0.0005</ixx><iyy>0.0005</iyy><izz>0.0005</izz></inertia></inertial>
@@ -86,13 +145,12 @@
         <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1024</width><height>1024</height><format>R8G8B8</format></image></camera>
       </sensor>
     </link>
-    <joint name="gimbal_joint" type="ball">
-      <parent>base_link</parent>
-      <child>camera_link</child>
-      <dynamics><damping>0.08</damping></dynamics>
+    <joint name="gimbal_pitch_joint" type="revolute">
+      <parent>gimbal_roll_link</parent><child>camera_link</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-0.785</lower><upper>0.785</upper></limit><dynamics><damping>0.08</damping></dynamics></axis>
     </joint>
 
-    <!-- 3D 360-degree GPU LiDAR (20 m casual / 32 m sport profile configured via YAML) -->
+    <!-- 3D 360-degree GPU LiDAR -->
     <link name="lidar_link">
       <pose>0 0 0.11 0 0 0</pose>
       <inertial><mass>0.12</mass><inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia></inertial>
@@ -167,5 +225,39 @@
       </sensor>
     </link>
     <joint name="optflow_joint" type="fixed"><parent>base_link</parent><child>optflow_link</child></joint>
+
+    <!-- Gazebo Harmonic multicopter motor plugins (wired to PX4 actuator_motors topics) -->
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName><linkName>rotor_0</linkName><turningDirection>ccw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>0</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName><linkName>rotor_1</linkName><turningDirection>ccw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>1</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName><linkName>rotor_2</linkName><turningDirection>cw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>2</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName><linkName>rotor_3</linkName><turningDirection>cw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>3</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+
+    <!-- Active 2-axis gimbal stabilization PID plugins -->
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>gimbal_roll_joint</joint_name><p_gain>2.5</p_gain><i_gain>0.05</i_gain><d_gain>0.2</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>gimbal_pitch_joint</joint_name><p_gain>2.5</p_gain><i_gain>0.05</i_gain><d_gain>0.2</d_gain>
+    </plugin>
   </model>
 </sdf>

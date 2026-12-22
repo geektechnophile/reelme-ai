@@ -1,4 +1,5 @@
-# Explicit Gazebo Harmonic <-> ROS 2 Jazzy bridge map (S2-T1)
+# Explicit Gazebo Harmonic <-> ROS 2 Jazzy bridge map (P0 fixed: world-parameterized & full sensor set)
+# Render `${DRM_WORLD}` prior to launch via `sim/scripts/render_bridge_config.py --world <world>`
 - ros_topic_name: /clock
   gz_topic_name: /clock
   ros_type_name: rosgraph_msgs/msg/Clock
@@ -6,45 +7,93 @@
   direction: GZ_TO_ROS
 
 - ros_topic_name: /drone/lidar/points
-  gz_topic_name: /world/default/model/x500_360cam/link/lidar_link/sensor/gpu_lidar/scan/points
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/lidar_link/sensor/gpu_lidar/scan/points
   ros_type_name: sensor_msgs/msg/PointCloud2
   gz_type_name: gz.msgs.PointCloudPacked
   direction: GZ_TO_ROS
 
 - ros_topic_name: /drone/tof/points
-  gz_topic_name: /world/default/model/x500_360cam/link/tof_link/sensor/thin_wire_tof/scan/points
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/tof_link/sensor/thin_wire_tof/scan/points
   ros_type_name: sensor_msgs/msg/PointCloud2
   gz_type_name: gz.msgs.PointCloudPacked
   direction: GZ_TO_ROS
 
 - ros_topic_name: /drone/agl/range
-  gz_topic_name: /world/default/model/x500_360cam/link/agl_link/sensor/agl_rangefinder/scan
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/agl_link/sensor/agl_rangefinder/scan
   ros_type_name: sensor_msgs/msg/LaserScan
   gz_type_name: gz.msgs.LaserScan
   direction: GZ_TO_ROS
 
 - ros_topic_name: /drone/vio/left/image_raw
-  gz_topic_name: /world/default/model/x500_360cam/link/vio_left_link/sensor/vio_left/image
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/vio_left_link/sensor/vio_left/image
   ros_type_name: sensor_msgs/msg/Image
   gz_type_name: gz.msgs.Image
   direction: GZ_TO_ROS
 
 - ros_topic_name: /drone/vio/right/image_raw
-  gz_topic_name: /world/default/model/x500_360cam/link/vio_right_link/sensor/vio_right/image
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/vio_right_link/sensor/vio_right/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/optflow/image_raw
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/optflow_link/sensor/optical_flow_cam/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/cubemap/front/image_raw
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/camera_link/sensor/cubemap_front/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/cubemap/right/image_raw
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/camera_link/sensor/cubemap_right/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/cubemap/back/image_raw
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/camera_link/sensor/cubemap_back/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/cubemap/left/image_raw
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/camera_link/sensor/cubemap_left/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/cubemap/up/image_raw
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/camera_link/sensor/cubemap_up/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/cubemap/down/image_raw
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/camera_link/sensor/cubemap_down/image
   ros_type_name: sensor_msgs/msg/Image
   gz_type_name: gz.msgs.Image
   direction: GZ_TO_ROS
 
 - ros_topic_name: /drone/imu/camera
-  gz_topic_name: /world/default/model/x500_360cam/link/camera_link/sensor/gimbal_imu/imu
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/camera_link/sensor/gimbal_imu/imu
   ros_type_name: sensor_msgs/msg/Imu
   gz_type_name: gz.msgs.IMU
   direction: GZ_TO_ROS
 
+- ros_topic_name: /drone/contact
+  gz_topic_name: /world/${DRM_WORLD}/model/x500_360cam/link/base_link/sensor/body_contact/contact
+  ros_type_name: ros_gz_interfaces/msg/Contacts
+  gz_type_name: gz.msgs.Contacts
+  direction: GZ_TO_ROS
+
 - ros_topic_name: /drone/beacon/pose
   gz_topic_name: /sim/beacon/pose
-  ros_type_name: geometry_msgs/msg/PoseWithCovarianceStamped
-  gz_type_name: gz.msgs.Pose_V
+  ros_type_name: geometry_msgs/msg/PoseStamped
+  gz_type_name: gz.msgs.Pose
   direction: GZ_TO_ROS
 
 - ros_topic_name: /sim/subject_gt
@@ -52,3 +101,15 @@
   ros_type_name: geometry_msgs/msg/PoseStamped
   gz_type_name: gz.msgs.Pose
   direction: GZ_TO_ROS
+
+- ros_topic_name: /drone/gimbal/roll_cmd
+  gz_topic_name: /model/x500_360cam/joint/gimbal_roll_joint/0/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+
+- ros_topic_name: /drone/gimbal/pitch_cmd
+  gz_topic_name: /model/x500_360cam/joint/gimbal_pitch_joint/0/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ

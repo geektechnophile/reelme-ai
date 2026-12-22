@@ -1,6 +1,6 @@
-# drone-reel-me Digital Twin Stack (Profile A — WSL2 Ubuntu 24.04 + RTX 4070 8 GB)
-# Pins exact release tags (no :latest). Replace SHA256 digest placeholders after first
-# authenticated pull on your build host (enforce digest pinning in CI/prod per BR-26).
+# drone-reel-me Digital Twin + Wired Companion + Opt-in Cloud/Netem Stack
+# Pins exact release tags (no :latest). Run `python infra/ci/verify_compose_digests.py --require-digests`
+# after populating @sha256: digests on your authenticated build host (BR-26).
 
 name: drone-reel-me-sim
 
@@ -8,11 +8,17 @@ services:
   px4_sitl:
     image: px4io/px4-dev-simulation-noble:2024-11-15
     container_name: drm_px4_sitl
+    # Fail fast (never swallow PX4 startup errors with `|| sleep infinity`)
     command: >
-      bash -c "make px4_sitl gz_x500 || exec sleep infinity"
+      bash -c "set -euo pipefail;
+      export GZ_PARTITION=drm_sim;
+      export PX4_SIM_MODEL=x500_360cam;
+      make px4_sitl gz_x500_360cam"
     environment:
+      GZ_PARTITION: drm_sim
       PX4_SIM_MODEL: ${DRM_AIRFRAME_PROFILE:-micro_under_2kg}
       PX4_GZ_WORLD: ${DRM_WORLD:-park}
+      PX4_GZ_MODEL_POSE: "0,0,0.3,0,0,0"
       PX4_SYS_AUTOSTART: "4001"
       MAVLINK_SIGNING_REQUIRED: "1"
     volumes:
@@ -24,11 +30,11 @@ services:
       - "127.0.0.1:14550:14550/udp"
       - "127.0.0.1:14580:14580/udp"
     healthcheck:
-      test: ["CMD-SHELL", "test -e /proc/1/status"]
+      test: ["CMD-SHELL", "pgrep -x px4 >/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 3
-      start_period: 15s
+      retries: 5
+      start_period: 25s
     restart: unless-stopped
     networks: [sim_net]
 
@@ -38,6 +44,7 @@ services:
     command: >
       gz sim -r ${DRM_GZ_HEADLESS:-} /sim/worlds/${DRM_WORLD:-park}.sdf
     environment:
+      GZ_PARTITION: drm_sim
       GZ_SIM_RESOURCE_PATH: /sim/models:/sim/worlds
       GZ_IP: 0.0.0.0
       NVIDIA_VISIBLE_DEVICES: all
@@ -71,8 +78,12 @@ services:
     image: osrf/ros:jazzy-desktop-full-20241101
     container_name: drm_ros_gz_bridge
     command: >
-      ros2 run ros_gz_bridge parameter_bridge
-      --ros-args -p config_file:=/sim/configs/ros_gz_bridge.yaml
+      bash -c "set -euo pipefail;
+      sed 's/\$${DRM_WORLD}/${DRM_WORLD:-park}/g' /sim/configs/ros_gz_bridge.yaml > /tmp/bridge.yaml;
+      ros2 run ros_gz_bridge parameter_bridge --ros-args -p config_file:=/tmp/bridge.yaml"
+    environment:
+      GZ_PARTITION: drm_sim
+      DRM_WORLD: ${DRM_WORLD:-park}
     volumes:
       - ./configs:/sim/configs:ro
     deploy:
@@ -89,6 +100,34 @@ services:
     depends_on:
       gazebo:
         condition: service_healthy
+    restart: unless-stopped
+    networks: [sim_net]
+
+  # Wired companion runtime executing gateway + agentic director + guardrails + arbiter + FC bridge
+  companion:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: reelme-companion:0.1.0
+    container_name: drm_companion
+    environment:
+      PORT: "8000"
+      REELME_JWT_SECRET: ${REELME_JWT_SECRET:-dev-only-override-in-staging-32bytes}
+      REELME_FC_BACKEND: ${REELME_FC_BACKEND:-mavsdk}
+      REELME_MAVSDK_URL: udpin://0.0.0.0:14540
+      REELME_STUN_URL: stun:coturn:3478
+      REELME_TURN_URL: turn:coturn:3478
+      REELME_AIRFRAME_PROFILE: ${DRM_AIRFRAME_PROFILE:-micro_under_2kg}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/healthz', timeout=3)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      - px4_sitl
     restart: unless-stopped
     networks: [sim_net]
 
@@ -126,6 +165,78 @@ services:
       retries: 3
       start_period: 5s
     restart: unless-stopped
+    networks: [sim_net]
+
+  # Opt-in real cloud persistence stack: `docker compose --profile cloud up -d`
+  postgres:
+    profiles: [cloud]
+    image: postgis/postgis:16-3.4
+    container_name: drm_postgres
+    environment:
+      POSTGRES_DB: reelme
+      POSTGRES_USER: reelme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_local_only_change_me}
+    volumes:
+      - ../services/cloud-api/db/migrations/0001_initial_schema.sql:/docker-entrypoint-initdb.d/0001_initial_schema.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reelme -d reelme"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [sim_net]
+
+  minio:
+    profiles: [cloud]
+    image: minio/minio:RELEASE.2024-11-07T00-52-20Z
+    container_name: drm_minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-reelme_dev}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-reelme_dev_secret_123}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [sim_net]
+
+  redis:
+    profiles: [cloud]
+    image: redis:7.4.1-alpine
+    container_name: drm_redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [sim_net]
+
+  # Opt-in link-fault chaos sidecar: `docker compose --profile netem up -d`
+  netem:
+    profiles: [netem]
+    image: nicolaka/netshoot:v0.13
+    container_name: drm_netem
+    cap_add: [NET_ADMIN]
+    command: ["bash", "/infra/netem_apply.sh"]
+    environment:
+      NETEM_IFACE: eth0
+      NETEM_DELAY_MS: ${NETEM_DELAY_MS:-120}
+      NETEM_JITTER_MS: ${NETEM_JITTER_MS:-40}
+      NETEM_LOSS_PCT: ${NETEM_LOSS_PCT:-15}
+    volumes:
+      - ../infra/docker/netem_apply.sh:/infra/netem_apply.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "tc qdisc show dev eth0 | grep -q netem || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     networks: [sim_net]
 
 networks:

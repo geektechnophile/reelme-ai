@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "Virtualization-first, zero-hard-coding autonomous 360° reel drone platform"
 requires-python = ">=3.11"
 readme = "README.md"
-dependencies = []
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "httpx>=0.27,<1",
+]
 
 [dependency-groups]
 dev = [

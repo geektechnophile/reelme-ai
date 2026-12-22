@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": [
+    "src/main.ts",
+    "src/index.ts",
+    "src/sw.ts",
+    "src/agent_chat/**/*.ts",
+    "src/manual_pad/**/*.ts",
+    "src/preflight_gate/**/*.ts",
+    "src/review_export/**/*.ts",
+    "src/telemetry_hud/**/*.ts",
+    "src/video/**/*.ts"
+  ],
+  "exclude": ["src/**/*.test.ts", "src/contracts/**"]
+}

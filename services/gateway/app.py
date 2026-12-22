@@ -1,6 +1,7 @@
-"""Hardened FastAPI /v1/ Real-Time Gateway (S8-T1 / S8-T2 / S8-T4)."""
+"""Hardened FastAPI /v1/ Real-Time Gateway wired to CompanionRuntime & pluggable AI/STT (S8/P0-P3)."""
 
-import hashlib
+from __future__ import annotations
+
 import os
 import time
 from dataclasses import dataclass
@@ -8,23 +9,11 @@ from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
-from drone_contracts import (
-    ActivityProfile,
-    AltitudeDatum,
-    ArbiterMode,
-    ClockSource,
-    CoordinateFrame,
-    DualTimestamp,
-    ExecutionContext,
-    HealthStatus,
-    RemoteIdStatus,
-    SafetyProfile,
-    SubjectSelection,
-    TelemetryFrame,
-)
-from drone_contracts.telemetry import AcousticQuietProfile
+from drone_contracts import SubjectSelection
+from services.companion.runtime import CompanionRuntime
 from services.gateway.auth import (
     AuthError,
     ControlLeaseManager,
@@ -33,6 +22,7 @@ from services.gateway.auth import (
     Role,
     verify_jwt,
 )
+from services.gateway.clients import SttClient, create_stt_client_from_env
 from services.gateway.preflight import PreflightGate, PreflightSubmission
 from services.gateway.webrtc.signaling import WebRtcSignalingHub
 
@@ -64,97 +54,13 @@ class GatewayRuntime:
     rate_limit: RateLimiter
     preflight: PreflightGate
     signaling: WebRtcSignalingHub
+    companion: CompanionRuntime
+    stt_client: SttClient
     last_heartbeat_ns: int = 0
     armed: bool = False
     selected_subject: SubjectSelection | None = None
     last_plan_action: str | None = None
-
-
-def _default_telemetry() -> TelemetryFrame:
-    mono = time.monotonic_ns()
-    return TelemetryFrame(
-        timestamp=DualTimestamp(
-            monotonic_ns=mono,
-            utc_wall_ns=time.time_ns(),
-            clock_source=ClockSource.FC_SYNC,
-            clock_uncertainty_ms=1.0,
-        ),
-        context=ExecutionContext(
-            tenant_id="tnt_gw",
-            org_id="org_gw",
-            user_id="usr_gw",
-            drone_id="drn_gw",
-            session_id="ses_gw",
-            mission_id="msn_gw",
-            command_id="cmd_gw",
-            correlation_id="cor_gw",
-        ),
-        frame_id=CoordinateFrame.WORLD_NED,
-        lat_deg=13.6288,
-        lon_deg=79.4192,
-        alt_m=170.0,
-        alt_datum=AltitudeDatum.AMSL_WGS84,
-        agl_m=10.0,
-        vx_mps=0.0,
-        vy_mps=0.0,
-        vz_mps=0.0,
-        roll_deg=0.0,
-        pitch_deg=0.0,
-        yaw_deg=0.0,
-        armed=False,
-        battery_pct=88.0,
-        battery_voltage_v=15.9,
-        battery_cell_voltages_v=[3.98, 3.98, 3.98, 3.97],
-        battery_current_a=6.0,
-        battery_temp_c=27.0,
-        battery_soh_pct=98.0,
-        energy_remaining_wh=58.0,
-        gps_fix_type=3,
-        satellites=14,
-        hdop=0.8,
-        ekf_variance=0.02,
-        vio_confidence=0.92,
-        imu_health=HealthStatus.HEALTHY,
-        compass_health=HealthStatus.HEALTHY,
-        rc_rssi_pct=92.0,
-        beacon_rssi_dbm=-58.0,
-        link_quality_pct=98.0,
-        wind_est_vx_vy_mps=(1.0, 0.5),
-        free_storage_mb=24000,
-        remote_id_status=RemoteIdStatus.OK,
-        sensor_health={"fc": HealthStatus.HEALTHY},
-        active_mode=ArbiterMode.IDLE,
-    )
-
-
-def _default_policy() -> SafetyProfile:
-    return SafetyProfile(
-        profile_id="gateway_default",
-        activity_profile=ActivityProfile.CASUAL,
-        max_speed_mps=6.0,
-        max_alt_agl_m=40.0,
-        min_safe_alt_agl_m=1.5,
-        max_tilt_deg=35.0,
-        max_descent_rate_mps=6.0,
-        max_wind_mps=10.0,
-        min_clearance_m=2.0,
-        hard_stop_clearance_m=1.0,
-        min_cell_voltage_v=3.45,
-        reserve_energy_wh=10.0,
-        min_gps_fix=3,
-        min_sats=8,
-        max_hdop=2.0,
-        manual_heartbeat_timeout_ms=1500,
-        link_loss_hover_wait_s=5.0,
-        command_ttl_ms=250,
-        telemetry_stale_ms=500,
-        min_free_storage_mb=2048,
-        vlos_max_range_m=300.0,
-        allow_crowd_overflight=False,
-        bystander_blur_mandatory=True,
-        acoustic_quiet_profile=AcousticQuietProfile(enabled=False, max_tip_speed_ratio=0.9, min_standoff_m=5.0),
-        retention_ttl_days=30,
-    )
+    requests_total: int = 0
 
 
 def create_gateway_app(
@@ -162,10 +68,15 @@ def create_gateway_app(
     jwt_secret: bytes | None = None,
     allowed_origins: tuple[str, ...] = ("https://cockpit.reelme.local",),
     rate_limit_per_s: int = 40,
+    companion: CompanionRuntime | None = None,
+    stt_client: SttClient | None = None,
 ) -> tuple[FastAPI, GatewayRuntime]:
     secret = jwt_secret or os.getenv("REELME_JWT_SECRET", "").encode("utf-8")
     if len(secret) < 16:
         raise ValueError("Gateway jwt_secret must be >= 16 bytes (set REELME_JWT_SECRET)")
+
+    wired_companion = companion or CompanionRuntime()
+    wired_stt = stt_client or create_stt_client_from_env()
 
     runtime = GatewayRuntime(
         jwt_secret=secret,
@@ -174,9 +85,11 @@ def create_gateway_app(
         rate_limit=RateLimiter(max_requests=rate_limit_per_s, window_s=1.0),
         preflight=PreflightGate(),
         signaling=WebRtcSignalingHub(),
+        companion=wired_companion,
+        stt_client=wired_stt,
     )
 
-    app = FastAPI(title="drone-reel-me Real-Time Gateway", version="1.0.0")
+    app = FastAPI(title="drone-reel-me Real-Time Gateway", version="1.1.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(allowed_origins),
@@ -187,6 +100,7 @@ def create_gateway_app(
 
     @app.middleware("http")
     async def _cap_payload_size(request: Request, call_next: Any) -> Any:
+        runtime.requests_total += 1
         content_len = request.headers.get("content-length")
         if content_len and int(content_len) > MAX_PAYLOAD_BYTES:
             raise HTTPException(status_code=413, detail="Payload exceeds max allowed size")
@@ -202,6 +116,38 @@ def create_gateway_app(
         if not runtime.rate_limit.allow(claims.sub):
             raise HTTPException(status_code=429, detail="Rate limit exceeded")
         return claims
+
+    @app.get("/v1/healthz")
+    async def healthz() -> dict[str, object]:
+        ok, tampered_seq = runtime.companion.ledger.verify_integrity()
+        return {
+            "status": "ok" if ok else "degraded",
+            "black_box_integrity_ok": ok,
+            "tampered_seq_id": tampered_seq,
+            "armed": runtime.armed,
+            "prompts_processed": runtime.companion.prompts_processed,
+        }
+
+    @app.get("/v1/metrics", response_class=PlainTextResponse)
+    async def metrics() -> str:
+        ok, _ = runtime.companion.ledger.verify_integrity()
+        return "\n".join(
+            [
+                "# HELP reelme_gateway_requests_total Total HTTP requests served.",
+                "# TYPE reelme_gateway_requests_total counter",
+                f"reelme_gateway_requests_total {runtime.requests_total}",
+                "# HELP reelme_black_box_integrity_ok 1 when hash-chained ledger verifies cleanly.",
+                "# TYPE reelme_black_box_integrity_ok gauge",
+                f"reelme_black_box_integrity_ok {1 if ok else 0}",
+                "# HELP reelme_prompts_processed_total Total AI prompts routed through guardrails.",
+                "# TYPE reelme_prompts_processed_total counter",
+                f"reelme_prompts_processed_total {runtime.companion.prompts_processed}",
+                "# HELP reelme_prompts_blocked_total Prompts blocked by injection or guardrail rejection.",
+                "# TYPE reelme_prompts_blocked_total counter",
+                f"reelme_prompts_blocked_total {runtime.companion.prompts_blocked}",
+                "",
+            ]
+        )
 
     @app.post("/v1/auth/lease")
     async def acquire_lease(body: LeaseRequest, authorization: str | None = Header(default=None)) -> dict[str, object]:
@@ -220,8 +166,15 @@ def create_gateway_app(
     async def submit_preflight(
         body: PreflightSubmission, authorization: str | None = Header(default=None)
     ) -> dict[str, object]:
-        _auth(authorization)
+        claims = _auth(authorization)
         att = runtime.preflight.evaluate(body, now_utc_ns=time.time_ns())
+        runtime.companion.ledger.append(
+            mission_id=runtime.companion.context.mission_id,
+            correlation_id=runtime.companion.context.correlation_id,
+            stage="PREFLIGHT_SUBMIT",
+            actor_id=claims.sub,
+            payload={"passed": att.passed, "status": att.summary_card_status, "digest": att.digest_sha256},
+        )
         return {
             "attestation_id": att.attestation_id,
             "passed": att.passed,
@@ -241,6 +194,14 @@ def create_gateway_app(
         except PermissionError as exc:
             raise HTTPException(status_code=412, detail=str(exc)) from exc
         runtime.armed = True
+        runtime.companion.armed = True
+        runtime.companion.ledger.append(
+            mission_id=runtime.companion.context.mission_id,
+            correlation_id=runtime.companion.context.correlation_id,
+            stage="AIRCRAFT_ARMED",
+            actor_id=claims.sub,
+            payload={"attestation_id": att.attestation_id},
+        )
         return {"armed": True, "attestation_id": att.attestation_id}
 
     @app.post("/v1/subject/select")
@@ -255,13 +216,24 @@ def create_gateway_app(
     async def agent_prompt(
         body: PromptRequest, authorization: str | None = Header(default=None)
     ) -> dict[str, object]:
-        _auth(authorization)
-        policy_hash = "sha256:" + hashlib.sha256(_default_policy().model_dump_json().encode()).hexdigest()
+        claims = _auth(authorization)
+        res = await runtime.companion.submit_prompt(
+            prompt=body.prompt,
+            actor_id=claims.sub,
+            tenant_id=claims.tenant_id,
+        )
         return {
-            "accepted": True,
+            "accepted": not res.injection_blocked,
+            "plan_id": res.plan_id,
+            "decision_status": res.decision_status,
+            "operator_message": res.operator_message,
+            "injection_blocked": res.injection_blocked,
+            "provider_name": res.provider_name,
             "sanitized_length": len(body.prompt),
-            "policy_hash": policy_hash,
-            "status": "QUEUED_FOR_GUARDRAIL_NEGOTIATION",
+            "policy_hash": res.policy_hash,
+            "black_box_seq_id": res.black_box_seq_id,
+            "audit_integrity_ok": res.audit_integrity_ok,
+            "status": "REJECTED_BY_GUARDRAILS" if res.injection_blocked else "GUARDRAIL_NEGOTIATED",
         }
 
     @app.post("/v1/stt/transcribe")
@@ -269,23 +241,26 @@ def create_gateway_app(
         body: SttRequest, authorization: str | None = Header(default=None)
     ) -> dict[str, object]:
         _auth(authorization)
+        stt = await runtime.stt_client.transcribe(audio_b64=body.audio_b64, language=body.language)
         return {
-            "engine": "whisper_fallback_stub",
-            "language": body.language,
-            "transcript": "",
-            "bytes_received": len(body.audio_b64),
+            "engine": stt.engine,
+            "language": stt.language,
+            "transcript": stt.transcript,
+            "available": stt.available,
+            "bytes_received": stt.bytes_received,
         }
 
     @app.post("/v1/plan/control")
     async def plan_control(
         body: PlanControlRequest, authorization: str | None = Header(default=None)
     ) -> dict[str, object]:
-        _auth(authorization)
+        claims = _auth(authorization)
         allowed = {"pause", "resume", "skip_step", "retry_shot", "stop_recording", "abort_salvage"}
         if body.action not in allowed:
             raise HTTPException(status_code=400, detail=f"Unsupported plan control action: {body.action}")
+        active_mode = await runtime.companion.apply_plan_control(body.action, claims.sub)
         runtime.last_plan_action = body.action
-        return {"action": body.action, "status": "APPLIED"}
+        return {"action": body.action, "status": "APPLIED", "active_mode": active_mode.value}
 
     @app.websocket("/v1/ws/control")
     async def ws_control(ws: WebSocket) -> None:
@@ -322,7 +297,7 @@ def create_gateway_app(
             await ws.close(code=1008)
             return
         await ws.accept()
-        frame = _default_telemetry().model_copy(update={"armed": runtime.armed})
+        frame = await runtime.companion.current_telemetry()
         await ws.send_json(frame.model_dump(mode="json"))
         await ws.close(code=1000)
 

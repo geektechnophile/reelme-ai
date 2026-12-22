@@ -1,5 +1,5 @@
 # Local TLS 1.3 Reverse Proxy (Fixes Chrome/iOS Secure Context requirement for PWA/Mic/WebRTC)
-# Generate dev certs via: bash sim/scripts/gen_local_tls.sh
+# Generate dev certs via: bash sim/scripts/gen_local_tls.sh <LAN_IP>
 
 :8443 {
     tls /etc/caddy/tls/dev.pem /etc/caddy/tls/dev-key.pem {
@@ -10,10 +10,7 @@
         respond "ok" 200
     }
 
-    handle /v1/ws/signaling* {
-        reverse_proxy host.docker.internal:8080
-    }
-
+    # All gateway REST & WebSocket traffic (including /v1/ws/signaling) unified on :8000
     handle /v1/* {
         reverse_proxy host.docker.internal:8000
     }

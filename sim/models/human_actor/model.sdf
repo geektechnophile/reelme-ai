@@ -1,11 +1,79 @@
 <?xml version="1.0"?>
 <sdf version="1.9">
+  <!-- Articulated multi-link human subject with PBR materials & wearable beacon mount -->
   <model name="human_actor">
     <static>false</static>
     <link name="torso_link">
-      <inertial><mass>70.0</mass><inertia><ixx>8.0</ixx><iyy>8.0</iyy><izz>2.0</izz></inertia></inertial>
-      <collision name="torso_col"><geometry><capsule><radius>0.26</radius><length>1.25</length></capsule></geometry></collision>
-      <visual name="torso_vis"><geometry><capsule><radius>0.26</radius><length>1.25</length></capsule></geometry></visual>
+      <pose>0 0 1.08 0 0 0</pose>
+      <inertial><mass>38.0</mass><inertia><ixx>1.9</ixx><iyy>1.4</iyy><izz>0.7</izz></inertia></inertial>
+      <collision name="torso_col"><geometry><box><size>0.26 0.42 0.56</size></box></geometry></collision>
+      <visual name="torso_vis">
+        <geometry><box><size>0.26 0.42 0.56</size></box></geometry>
+        <material><ambient>0.15 0.35 0.65 1</ambient><diffuse>0.18 0.45 0.85 1</diffuse></material>
+      </visual>
     </link>
+    <link name="head_link">
+      <pose>0 0 1.52 0 0 0</pose>
+      <inertial><mass>4.5</mass><inertia><ixx>0.03</ixx><iyy>0.03</iyy><izz>0.03</izz></inertia></inertial>
+      <collision name="head_col"><geometry><sphere><radius>0.11</radius></sphere></geometry></collision>
+      <visual name="head_vis">
+        <geometry><sphere><radius>0.11</radius></sphere></geometry>
+        <material><ambient>0.68 0.50 0.38 1</ambient><diffuse>0.82 0.62 0.46 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="neck_joint" type="fixed"><parent>torso_link</parent><child>head_link</child></joint>
+
+    <link name="left_arm">
+      <pose>0 0.28 1.08 0 0 0</pose>
+      <inertial><mass>3.5</mass><inertia><ixx>0.08</ixx><iyy>0.08</iyy><izz>0.01</izz></inertia></inertial>
+      <visual name="l_arm_vis">
+        <geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><diffuse>0.18 0.45 0.85 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="l_shoulder" type="revolute"><parent>torso_link</parent><child>left_arm</child><axis><xyz>0 1 0</xyz><limit><lower>-1.5</lower><upper>1.5</upper></limit></axis></joint>
+
+    <link name="right_arm">
+      <pose>0 -0.28 1.08 0 0 0</pose>
+      <inertial><mass>3.5</mass><inertia><ixx>0.08</ixx><iyy>0.08</iyy><izz>0.01</izz></inertia></inertial>
+      <visual name="r_arm_vis">
+        <geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><diffuse>0.18 0.45 0.85 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="r_shoulder" type="revolute"><parent>torso_link</parent><child>right_arm</child><axis><xyz>0 1 0</xyz><limit><lower>-1.5</lower><upper>1.5</upper></limit></axis></joint>
+
+    <link name="left_leg">
+      <pose>0 0.11 0.42 0 0 0</pose>
+      <inertial><mass>10.0</mass><inertia><ixx>0.55</ixx><iyy>0.55</iyy><izz>0.06</izz></inertia></inertial>
+      <collision name="l_leg_col"><geometry><cylinder><radius>0.08</radius><length>0.82</length></cylinder></geometry></collision>
+      <visual name="l_leg_vis">
+        <geometry><cylinder><radius>0.08</radius><length>0.82</length></cylinder></geometry>
+        <material><diffuse>0.15 0.18 0.24 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="l_hip" type="revolute"><parent>torso_link</parent><child>left_leg</child><axis><xyz>0 1 0</xyz><limit><lower>-1.2</lower><upper>1.2</upper></limit></axis></joint>
+
+    <link name="right_leg">
+      <pose>0 -0.11 0.42 0 0 0</pose>
+      <inertial><mass>10.0</mass><inertia><ixx>0.55</ixx><iyy>0.55</iyy><izz>0.06</izz></inertia></inertial>
+      <collision name="r_leg_col"><geometry><cylinder><radius>0.08</radius><length>0.82</length></cylinder></geometry></collision>
+      <visual name="r_leg_vis">
+        <geometry><cylinder><radius>0.08</radius><length>0.82</length></cylinder></geometry>
+        <material><diffuse>0.15 0.18 0.24 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="r_hip" type="revolute"><parent>torso_link</parent><child>right_leg</child><axis><xyz>0 1 0</xyz><limit><lower>-1.2</lower><upper>1.2</upper></limit></axis></joint>
+
+    <!-- Wearable BLE/UWB/GPS wrist beacon marker -->
+    <link name="beacon_mount">
+      <pose>0 -0.30 0.84 0 0 0</pose>
+      <inertial><mass>0.04</mass><inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia></inertial>
+      <visual name="beacon_vis">
+        <geometry><box><size>0.04 0.03 0.015</size></box></geometry>
+        <material><emissive>0.1 0.9 0.4 1</emissive><diffuse>0.1 0.9 0.4 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="beacon_joint" type="fixed"><parent>right_arm</parent><child>beacon_mount</child></joint>
   </model>
 </sdf>
