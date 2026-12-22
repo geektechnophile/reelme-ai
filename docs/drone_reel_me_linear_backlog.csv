@@ -3,7 +3,7 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **BR Traceability:** BR-09, BR-12, BR-18, BR-20, BR-21, BR-24, BR-27
 **Gate / Phase:** Gate 0 (Phase 0)
-**Acceptance Criteria:** Gate 0 signed off by Tech Lead, Safety Officer, Product Lead, and Legal/Compliance; zero unresolved TBDs across BR-01..BR-32.",Urgent,Backlog,"epic,phase-0,gate-0,architecture,compliance,safety",,E1 — Phase 0,,Sprint 0
+**Acceptance Criteria:** Gate 0 signed off by Tech Lead, Safety Officer, Product Lead, and Legal/Compliance; zero unresolved TBDs across BR-01..BR-32.",Urgent,In Progress,"epic,phase-0,gate-0,architecture,compliance,safety",,E1 — Phase 0,,Sprint 0
 "[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)","Deliver monorepo CI/CD skeleton, frozen frame-safe contracts + TS codegen, Ed25519 DynamicConfigLoader, PX4 SITL + Gazebo Harmonic digital twin (VIO/beacon/sport/backlit), MAVLink2 signed FC adapters + conformance suite, dynamic Wh FailsafeMonitor, isolated 50 Hz 11-state ControlArbiter, and Follow-Me controller.
 
 **BR Traceability:** BR-01, BR-07, BR-09, BR-10, BR-13, BR-15, BR-18, BR-19, BR-22, BR-24, BR-27, BR-28, BR-32
@@ -45,27 +45,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **BR Traceability:** BR-09, BR-12
 
-**Component:** `docs/architecture` | **Gate:** Gate 0",Urgent,Backlog,"story,sprint-0,gate-0,phase-0",3,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
+**Component:** `docs/architecture` | **Gate:** Gate 0",Urgent,In Review,"story,sprint-0,gate-0,phase-0",3,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
 "[S0-T1-ST1] Audit BR-01..BR-32 traceability across BRD, HLD & LLD v2.1 for zero TBDs","Subtask 1/4 for `S0-T1`.
 
 **Component:** `docs/architecture`
 **BR Traceability:** BR-09, BR-12
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
 [S0-T1-ST2] Author ADR-001 (Python Safety Kernel isolation vs Rust/C++ path) & ADR-002 (Profile B1 vs B2),"Subtask 2/4 for `S0-T1`.
 
 **Component:** `docs/architecture`
 **BR Traceability:** BR-09, BR-12
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
 [S0-T1-ST3] Author ADR-003 (MAVLink2 + ROS 2 IPC) & ADR-004 (Mode A Solo Rec vs Mode B Supervised DaaS),"Subtask 3/4 for `S0-T1`.
 
 **Component:** `docs/architecture`
 **BR Traceability:** BR-09, BR-12
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
 [S0-T1-ST4] Run Architecture Review and commit signed docs/architecture/ baseline,"Subtask 4/4 for `S0-T1`.
 
 **Component:** `docs/architecture`
 **BR Traceability:** BR-09, BR-12
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T1` acceptance criteria.",Urgent,In Review,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T1] BRD/HLD Reconciliation & Traceability Freeze (docs/architecture/),Sprint 0
 "[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)","Measure real mass/power/thermal budgets for **Profile B1 (backpackable Nano `≤250 g` / non-commercial Micro `≤2 kg`, `IP54+` dust/rain/sweat target, cloud-offload + optional wearable BLE/UWB/GPS beacon)** AND **Profile B2 (Small `>2 kg`, Orin NX/AGX w/ NVENC, solid-state LiDAR, Insta360 X3/X4)** — explicitly excluding Orin Nano/RPi 5 for onboard NVENC. Test **Insta360 `MediaSDK`** (Windows & Ubuntu 22.04 proprietary `.dll/.so`) vs open dual-fisheye stitchers vs UVC/RTSP 360° modules.
 
 **Acceptance Criteria:** Written go/no-go selection of Mode A/B launch tier, `IP54+` enclosure spec, camera SDK, beacon chipset, and encoder host with measured mass/power spreadsheet.
@@ -74,32 +74,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S0-T1
 
-**Component:** `IP54+` | **Gate:** Gate 0",Urgent,Backlog,"story,sprint-0,gate-0,phase-0",5,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
+**Component:** `IP54+` | **Gate:** Gate 0",Urgent,In Progress,"story,sprint-0,gate-0,phase-0",5,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
 "[S0-T2-ST1] Build mass, thrust, power & thermal budget spreadsheet for Profile B1 (Nano/Micro) & B2 (Small/Orin NX/AGX)","Subtask 1/5 for `S0-T2`.
 
 **Component:** `IP54+`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
 [S0-T2-ST2] Define IP54+ dust/rain/sweat enclosure sealing requirements & thermal derating bounds,"Subtask 2/5 for `S0-T2`.
 
 **Component:** `IP54+`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
 [S0-T2-ST3] Spike Insta360 MediaSDK (Win/Ubuntu 22.04) vs open dual-fisheye stitcher vs UVC/RTSP 360° rigs,"Subtask 3/5 for `S0-T2`.
 
 **Component:** `IP54+`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
 [S0-T2-ST4] Evaluate wearable BLE/UWB/GPS beacon chipsets & wrist Land/RTH button ergonomics,"Subtask 4/5 for `S0-T2`.
 
 **Component:** `IP54+`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
 [S0-T2-ST5] Publish written go/no-go feasibility dossier in docs/hardware_handoff/feasibility.md,"Subtask 5/5 for `S0-T2`.
 
 **Component:** `IP54+`
 **BR Traceability:** BR-21, BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T2` acceptance criteria.",Urgent,In Review,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T2] Dual-Tier Airframe Weight-Class, Durability (IP54+), Compute & Camera SDK Spike (docs/hardware_handoff/feasibility.md)",Sprint 0
 [S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),"Execute System-Theoretic Process Analysis (STPA) and FMEA covering top hazards: flyaway, mid-air collision (static/moving/wire/bird), uncontrolled descent onto bystanders, battery thermal runaway/sag, GPS spoofing/loss, companion hang, unauthorized takeover, malicious LLM plan, wrong-subject lock, and camera/gimbal failure. Map each hazard to at least one **independent software mitigation** and **hardware mitigation**. Document standards alignment targets (ISO 21384-3 / SORA risk class).
 
 **Acceptance Criteria:** Hazard register populated with Severity × Likelihood ratings, owners, and linked test IDs (`S3`–`S15`).
@@ -108,27 +108,27 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S0-T1
 
-**Component:** `docs/safety_case` | **Gate:** Gate 0",Urgent,Backlog,"story,sprint-0,gate-0,phase-0",5,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
+**Component:** `docs/safety_case` | **Gate:** Gate 0",Urgent,In Review,"story,sprint-0,gate-0,phase-0",5,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
 "[S0-T3-ST1] Run STPA unsafe control action workshop for top 10 hazards (flyaway, wire, crowd, spoof, AI, wrong-lock)","Subtask 1/4 for `S0-T3`.
 
 **Component:** `docs/safety_case`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
 [S0-T3-ST2] Build Severity x Likelihood FMEA register mapping independent SW + HW mitigations per hazard,"Subtask 2/4 for `S0-T3`.
 
 **Component:** `docs/safety_case`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
 [S0-T3-ST3] Document ISO 21384-3 / SORA risk-class alignment assumptions & safety case skeleton,"Subtask 3/4 for `S0-T3`.
 
 **Component:** `docs/safety_case`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
 [S0-T3-ST4] Link every hazard ID to downstream verification tests (S3..S15) and commit docs/safety_case/,"Subtask 4/4 for `S0-T3`.
 
 **Component:** `docs/safety_case`
 **BR Traceability:** BR-24
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T3` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,[S0-T3] Initial STPA / FMEA Hazard Analysis & Safety Case Skeleton (docs/safety_case/),Sprint 0
 "[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)","Ratify MVP customer model (§1.1), unit-economics model (cloud GPU + LLM + S3 cost per reel), PIC/insurance/liability waiver draft, and India **DPDP Act 2023 / DPDP Rules 2025** Data Protection Impact Assessment (bystander capture, children's data, ambient audio, OSNet embeddings, cross-border cloud LLM transfers, May 2027 compliance schedule).
 
 **Acceptance Criteria:** **Gate 0 passed** — Product, Engineering, Safety, and Legal sign off on Sprint 0 dossier.
@@ -137,32 +137,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S0-T1
 
-**Component:** `docs/compliance` | **Gate:** Gate 0",Urgent,Backlog,"story,sprint-0,gate-0,phase-0",5,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
+**Component:** `docs/compliance` | **Gate:** Gate 0",Urgent,In Review,"story,sprint-0,gate-0,phase-0",5,E1 — Phase 0,"[E1] Phase 0: Baseline Freeze, Dual Mode & Feasibility (Gate 0)",Sprint 0
 "[S0-T4-ST1] Lock Mode A/B launch tier & monetization unit-economics model (GPU, LLM, S3 cost/reel)","Subtask 1/5 for `S0-T4`.
 
 **Component:** `docs/compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
 "[S0-T4-ST2] Draft PIC responsibility, aviation insurance scope & versioned liability waiver text","Subtask 2/5 for `S0-T4`.
 
 **Component:** `docs/compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
 "[S0-T4-ST3] Author India DPDP Act 2023 / Rules 2025 DPIA (bystanders, minors, audio, OSNet, cloud LLM)","Subtask 3/5 for `S0-T4`.
 
 **Component:** `docs/compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
 [S0-T4-ST4] Verify Tirupati/Tirumala district police ban & May 2027 DPDP enforcement compliance timeline,"Subtask 4/5 for `S0-T4`.
 
 **Component:** `docs/compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Done,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
 "[S0-T4-ST5] Conduct Gate 0 cross-functional sign-off (Product, Eng, Safety, Legal)","Subtask 5/5 for `S0-T4`.
 
 **Component:** `docs/compliance`
 **BR Traceability:** BR-20
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Backlog,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S0-T4` acceptance criteria.",Urgent,Todo,"subtask,sprint-0,gate-0,phase-0",1,E1 — Phase 0,"[S0-T4] Business Model Lock, DPDP DPIA & Legal Boundary (docs/compliance/)",Sprint 0
 "[S1-T1] Monorepo Workspace, Lockfiles & CI Skeleton (repo root, .github/)","Configure Python `pyproject.toml` workspace with committed `uv.lock`, React `package-lock.json`, Ruff, MyPy `--strict`, ESLint, Vitest, Pytest, pre-commit hooks, and static import-boundary checker enforcing §3.4 rules (including banning `torch`/`fastapi`/`cv2` imports inside safety packages). Add `Makefile` targets: `lint`, `typecheck`, `test`, `codegen-contracts`, `security-scan`, `sim-up`. Configure CI pipeline running on every PR with SBOM generation stub.
 
 **Acceptance Criteria:** Clean WSL2 & CI container runs `make lint typecheck test codegen-contracts` green; dependency-rule violation fails CI.
