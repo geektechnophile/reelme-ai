@@ -1,0 +1,15 @@
+world_id: alley
+frame_id: WORLD_ENU
+wgs84_anchor: { lat_deg: 13.6295, lon_deg: 79.4201, alt_amsl_m: 162.0 }
+corridor_width_m: 5.0
+thin_wire_hazards:
+  - { wire_id: overhead_wire_1, x_m: 14.0, z_agl_m: 4.2, diameter_m: 0.016 }
+wind_zones:
+  - { zone_id: canyon_channel, vx_mps: 3.5, vy_mps: 0.0, gust_std_mps: 2.0 }
+nfz_prisms: []
+acoustic_quiet_zones:
+  - { zone_id: residential_alley, poly_enu: [[0, -6], [30, -6], [30, 6], [0, 6]], max_tip_speed_ratio: 0.78, min_standoff_m: 4.0 }
+gps_denied_zones:
+  - { zone_id: urban_canyon_vio, poly_enu: [[6, -2.5], [27, -2.5], [27, 2.5], [6, 2.5]], requires_vio: true }
+default_lighting: overcast_canyon
+replay_seed: 202602

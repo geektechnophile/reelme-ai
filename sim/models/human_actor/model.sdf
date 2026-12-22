@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="human_actor">
+    <static>false</static>
+    <link name="torso_link">
+      <inertial><mass>70.0</mass><inertia><ixx>8.0</ixx><iyy>8.0</iyy><izz>2.0</izz></inertia></inertial>
+      <collision name="torso_col"><geometry><capsule><radius>0.26</radius><length>1.25</length></capsule></geometry></collision>
+      <visual name="torso_vis"><geometry><capsule><radius>0.26</radius><length>1.25</length></capsule></geometry></visual>
+    </link>
+  </model>
+</sdf>

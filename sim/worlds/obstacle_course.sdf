@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="obstacle_course">
+    <gravity>0 0 -9.81</gravity>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>13.6310</latitude_deg>
+      <longitude_deg>79.4220</longitude_deg>
+      <elevation>165.0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <light type="directional" name="sun"><pose>0 0 25 0 0 0</pose><direction>-0.35 0.35 -0.87</direction></light>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link"><collision name="col"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry></collision></link>
+    </model>
+    <model name="pillar_a"><static>true</static><pose>8 0 3 0 0 0</pose><link name="link"><collision name="col"><geometry><cylinder><radius>0.55</radius><length>6</length></cylinder></geometry></collision></link></model>
+    <model name="low_gate_top"><static>true</static><pose>15 0 2.8 0 0 0</pose><link name="link"><collision name="col"><geometry><box><size>0.4 4.0 0.4</size></box></geometry></collision></link></model>
+    <model name="moving_box_1"><static>false</static><pose>22 -6 1.5 0 0 0</pose><link name="link"><inertial><mass>5.0</mass></inertial><collision name="col"><geometry><box><size>1.2 1.2 2.4</size></box></geometry></collision></link></model>
+    <model name="moving_box_2"><static>false</static><pose>28 6 1.5 0 0 0</pose><link name="link"><inertial><mass>5.0</mass></inertial><collision name="col"><geometry><box><size>1.2 1.2 2.4</size></box></geometry></collision></link></model>
+    <model name="glass_panel_test"><static>true</static><pose>34 2.5 2.0 0 0 0</pose><link name="link"><collision name="col"><geometry><box><size>0.08 4.0 3.5</size></box></geometry></collision></link></model>
+    <!-- Dense forest canopy GPS-denied pocket (triggers VIO_LOCAL_NAV) -->
+    <model name="forest_canopy_roof"><static>true</static><pose>50 0 6.5 0 0 0</pose><link name="link"><collision name="col"><geometry><box><size>22 18 1.0</size></box></geometry></collision></link></model>
+  </world>
+</sdf>

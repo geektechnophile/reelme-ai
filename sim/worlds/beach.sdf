@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="beach">
+    <gravity>0 0 -9.81</gravity>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>13.0499</latitude_deg>
+      <longitude_deg>80.2824</longitude_deg>
+      <elevation>2.0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <light type="directional" name="sun"><pose>0 0 30 0 0 0</pose><direction>-0.75 0.1 -0.25</direction></light>
+    <model name="sand_ground">
+      <static>true</static>
+      <link name="link"><collision name="col"><geometry><plane><normal>0 0 1</normal><size>240 240</size></plane></geometry></collision></link>
+    </model>
+    <model name="dune_slope">
+      <static>true</static><pose>-18 10 1.2 0.1 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>30 22 0.6</size></box></geometry></collision></link>
+    </model>
+    <model name="beach_rock_01">
+      <static>true</static><pose>-12 -8 0.9 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><sphere><radius>1.1</radius></sphere></geometry></collision></link>
+    </model>
+  </world>
+</sdf>

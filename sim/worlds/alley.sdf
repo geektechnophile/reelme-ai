@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="alley">
+    <gravity>0 0 -9.81</gravity>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>13.6295</latitude_deg>
+      <longitude_deg>79.4201</longitude_deg>
+      <elevation>162.0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <light type="directional" name="sun"><pose>0 0 25 0 0 0</pose><direction>-0.1 0.2 -0.97</direction></light>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link"><collision name="col"><geometry><plane><normal>0 0 1</normal><size>120 120</size></plane></geometry></collision></link>
+    </model>
+    <!-- Narrow 5 m corridor walls forming U-turn canyon -->
+    <model name="wall_north"><static>true</static><pose>12 2.5 5 0 0 0</pose><link name="link"><collision name="col"><geometry><box><size>30 0.6 10</size></box></geometry></collision></link></model>
+    <model name="wall_south"><static>true</static><pose>12 -2.5 5 0 0 0</pose><link name="link"><collision name="col"><geometry><box><size>30 0.6 10</size></box></geometry></collision></link></model>
+    <model name="wall_end_cap"><static>true</static><pose>27 0 5 0 0 0</pose><link name="link"><collision name="col"><geometry><box><size>0.6 5.6 10</size></box></geometry></collision></link></model>
+    <!-- Overhanging thin wire (<2 cm diameter challenge for LiDAR!) -->
+    <model name="overhead_thin_wire">
+      <static>true</static><pose>14 0 4.2 1.5708 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.008</radius><length>5.0</length></cylinder></geometry></collision></link>
+    </model>
+    <model name="hanging_sign">
+      <static>true</static><pose>20 1.4 3.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.2 1.4 0.6</size></box></geometry></collision></link>
+    </model>
+  </world>
+</sdf>

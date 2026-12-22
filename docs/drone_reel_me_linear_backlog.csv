@@ -402,37 +402,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S1-T1
 
-**Component:** `sim/docker-compose.yml` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-2,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
+**Component:** `sim/docker-compose.yml` | **Gate:** Gate 1",Urgent,In Review,"story,sprint-2,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
 "[S2-T1-ST1] Author sim/docker-compose.yml pinning exact digests for px4_sitl, gazebo, ros_gz_bridge, caddy_tls & coturn","Subtask 1/6 for `S2-T1`.
 
 **Component:** `sim/docker-compose.yml`
 **BR Traceability:** BR-09, BR-10
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
 "[S2-T1-ST2] Configure GPU/VRAM limits (<8 GB), service healthchecks & read-only world/model volume mounts","Subtask 2/6 for `S2-T1`.
 
 **Component:** `sim/docker-compose.yml`
 **BR Traceability:** BR-09, BR-10
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
 [S2-T1-ST3] Configure local mkcert + Caddy TLS 1.3 reverse proxy (:8443) for WSL2 mirrored networking,"Subtask 3/6 for `S2-T1`.
 
 **Component:** `sim/docker-compose.yml`
 **BR Traceability:** BR-09, BR-10
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
 "[S2-T1-ST4] Create sim/scripts/launch_sim.sh supporting --world, --profile & --headless flags","Subtask 4/6 for `S2-T1`.
 
 **Component:** `sim/docker-compose.yml`
 **BR Traceability:** BR-09, BR-10
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
 [S2-T1-ST5] Document exact IPC port/topic map & measure baseline p99 latency (<30 s cold boot),"Subtask 5/6 for `S2-T1`.
 
 **Component:** `sim/docker-compose.yml`
 **BR Traceability:** BR-09, BR-10
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,In Review,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
 [S2-T1-ST6] Verify clean CI/WSL2 smoke start streaming signed MAVLink heartbeat & HTTPS endpoint,"Subtask 6/6 for `S2-T1`.
 
 **Component:** `sim/docker-compose.yml`
 **BR Traceability:** BR-09, BR-10
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T1` acceptance criteria.",Urgent,In Review,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T1] Containerized PX4 SITL + Gazebo + ROS 2 + Local TLS/TURN Stack (sim/docker-compose.yml),Sprint 2
 "[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)","Parameterize airframe SDF via YAML (**`nano_lite.yaml` (`≤250 g`), `micro_under_2kg.yaml`, `small_over_2kg.yaml`, plus `sport_action.yaml` (`10–15 m/s`, `IP54+` drag/thermal profile)**) including mass, inertia, motor thrust-to-weight ratio, and acoustic RPM curve. Add:
   * 360° camera mount (`camera_link`, damped gimbal joint + simulated gimbal IMU).
   * 3D `gpu_lidar` (360° FOV, 20 m casual / 30 m+ sport lookahead note, 10 Hz) **plus** simulated short-range **ToF/stereo depth sensor** (modeling thin-wire/glass `<2 cm` blind spots).
@@ -446,37 +446,37 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S2-T1, S0-T2
 
-**Component:** `sim/models/x500_360cam` | **Gate:** Gate 1",Urgent,Backlog,"story,sprint-2,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
+**Component:** `sim/models/x500_360cam` | **Gate:** Gate 1",Urgent,In Review,"story,sprint-2,gate-1,phase-1",8,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
 "[S2-T2-ST1] Create parameterized airframe YAMLs (nano_lite, micro_under_2kg, small_over_2kg, sport_action 15 m/s)","Subtask 1/6 for `S2-T2`.
 
 **Component:** `sim/models/x500_360cam`
 **BR Traceability:** BR-27, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
 "[S2-T2-ST2] Build x500_360cam SDF with damped gimbal mount, camera_link IMU & acoustic RPM curve","Subtask 2/6 for `S2-T2`.
 
 **Component:** `sim/models/x500_360cam`
 **BR Traceability:** BR-27, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
 [S2-T2-ST3] Add 3D gpu_lidar (20 m/30 m lookahead) + short-range ToF/stereo thin-wire/glass blind-spot sensor,"Subtask 3/6 for `S2-T2`.
 
 **Component:** `sim/models/x500_360cam`
 **BR Traceability:** BR-27, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
 "[S2-T2-ST4] Add downward AGL rangefinder, stereo VIO camera & downward optical-flow plugin","Subtask 4/6 for `S2-T2`.
 
 **Component:** `sim/models/x500_360cam`
 **BR Traceability:** BR-27, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
 [S2-T2-ST5] Add simulated wearable BLE/UWB/GPS beacon transmitter plugin with configurable RSSI jitter/dropout,"Subtask 5/6 for `S2-T2`.
 
 **Component:** `sim/models/x500_360cam`
 **BR Traceability:** BR-27, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
 [S2-T2-ST6] Add Gaussian/dropout sensor noise (GPS/IMU/mag) & LiPo sag/temp/SoH discharge model tests,"Subtask 6/6 for `S2-T2`.
 
 **Component:** `sim/models/x500_360cam`
 **BR Traceability:** BR-27, BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T2` acceptance criteria.",Urgent,In Review,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T2] Multi-Profile Quadcopter SDF with VIO, Beacon, Noise & Sport Physics (sim/models/x500_360cam)",Sprint 2
 [S2-T3] Multi-Environment Worlds (sim/worlds/),"Build 4 ENU-frame SDF worlds with deterministic origins, **sloped terrain DEMs**, wind/gust zones, **`backlit_golden_hour` glare/exposure variations** (for closed-loop aesthetic replanning tests!), and annotated 3D NFZ prisms + acoustic quiet zones:
   * `park.sdf`: Grass, trees, benches, lamp posts, subtle hill slope (`+4 m` rise), heritage acoustic stand-off zone.
   * `alley.sdf`: Narrow 4–6 m U-turn corridors, overhanging **thin wires/signs**, **GPS canyon (VIO required)**.
@@ -489,32 +489,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S2-T1
 
-**Component:** `sim/worlds` | **Gate:** Gate 1",High,Backlog,"story,sprint-2,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
+**Component:** `sim/worlds` | **Gate:** Gate 1",High,Done,"story,sprint-2,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
 "[S2-T3-ST1] Build park.sdf with hill slope DEM (+4 m), trees, benches, lamp posts & heritage quiet zone","Subtask 1/5 for `S2-T3`.
 
 **Component:** `sim/worlds`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
 "[S2-T3-ST2] Build alley.sdf with narrow 4–6 m U-turn corridors, thin overhead wires & GPS canyon","Subtask 2/5 for `S2-T3`.
 
 **Component:** `sim/worlds`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
 "[S2-T3-ST3] Build beach.sdf with sloped dunes, water NFZ prism & gusty crosswind zones","Subtask 3/5 for `S2-T3`.
 
 **Component:** `sim/worlds`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
 "[S2-T3-ST4] Build obstacle_course.sdf with pillars, moving boxes, glass panel & dense forest_canopy pocket","Subtask 4/5 for `S2-T3`.
 
 **Component:** `sim/worlds`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
 [S2-T3-ST5] Add backlit_golden_hour glare lighting preset & verify ENU origins + deterministic replay seeds,"Subtask 5/5 for `S2-T3`.
 
 **Component:** `sim/worlds`
 **BR Traceability:** BR-28
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T3` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,[S2-T3] Multi-Environment Worlds (sim/worlds/),Sprint 2
 "[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)","YAML-driven trajectories (`walk_loop`, `sprint_and_stop`, **`sprint_bike_15mps`** athlete run, `jump_and_wave` action-peak script, `summit_stop_pose`, `zigzag_trees`, `occlusion_behind_pillar`, `crowd_crossing_ambiguity`, `couple_side_by_side`, **`forest_canopy_gps_denied`**). Spawns primary subject (+ paired beacon!) and **distractor bystanders**. Publishes ground truth `(x, y, z, yaw)` tagged with `CoordinateFrame.WORLD_ENU` and dual timestamps at 30 Hz.
 
 **Acceptance Criteria:** Smooth 5+ min motion with zero teleports; athlete `15 m/s`, jump/summit action, beacon dropout, and bystander crossing trajectories reproducible.
@@ -523,32 +523,32 @@ Title,Description,Priority,Status,Labels,Estimate,Project,Parent issue,Cycle
 
 **Dependencies:** S2-T3
 
-**Component:** `sim/models/human_actor` | **Gate:** Gate 1",High,Backlog,"story,sprint-2,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
+**Component:** `sim/models/human_actor` | **Gate:** Gate 1",High,Done,"story,sprint-2,gate-1,phase-1",5,E2 — Phase 1,"[E2] Phase 1: Foundation, Sim Twin, FC Bridge & Isolated Arbiter (Gate 1)",Sprint 2
 [S2-T4-ST1] Build YAML-driven human_actor controller publishing ground truth ENU pose + dual timestamps at 30 Hz,"Subtask 1/5 for `S2-T4`.
 
 **Component:** `sim/models/human_actor`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
 "[S2-T4-ST2] Author walk_loop, sprint_and_stop, sprint_bike_15mps & couple_side_by_side scripts","Subtask 2/5 for `S2-T4`.
 
 **Component:** `sim/models/human_actor`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
 "[S2-T4-ST3] Author jump_and_wave, summit_stop_pose & zigzag_trees action-peak scripts","Subtask 3/5 for `S2-T4`.
 
 **Component:** `sim/models/human_actor`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
 "[S2-T4-ST4] Author occlusion_behind_pillar, crowd_crossing_ambiguity & forest_canopy_gps_denied scripts","Subtask 4/5 for `S2-T4`.
 
 **Component:** `sim/models/human_actor`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
 [S2-T4-ST5] Pair wearable beacon actor plugin & validate smooth 5+ min motion with zero teleports,"Subtask 5/5 for `S2-T4`.
 
 **Component:** `sim/models/human_actor`
 **BR Traceability:** BR-27
-**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Backlog,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
+**DoD:** Passes CI (Ruff/MyPy/ESLint/tests/AST zero hard-coding) and contributes to `S2-T4` acceptance criteria.",High,Done,"subtask,sprint-2,gate-1,phase-1",1,E2 — Phase 1,"[S2-T4] Multi-Actor Human, Sport Athlete, Group & Bystander Controller (sim/models/human_actor)",Sprint 2
 "[S3-T1] DroneAdapter ABC, Coordinate Transforms & MockDroneAdapter (packages/drone-fc-bridge)","Define async ABC `DroneAdapter` requiring explicit `CoordinateFrame` on all velocity commands and returning frame-tagged `TelemetryFrame`s. Expose `connect()`, `arm()`, `disarm()`, `takeoff()`, `land()`, `return_to_home()`, `emergency_motor_cut()`, `send_velocity(cmd: VelocityCommand)`, `get_rc_override_state()`, `telemetry_stream()`, and `disconnect()`. Build **central, unit-tested `transforms.py`** (`ned_to_enu`, `enu_to_ned`, `body_frd_to_ned`, `altitude_datum_convert`) so sign conventions exist in exactly one place. `MockDroneAdapter` simulates wind, voltage sag, and frame validation in-memory.
 
 **Acceptance Criteria:** Transform unit tests exhaustively verify axis signs (e.g., NED descent = `+vz`, ENU descent = `-vz`, yaw rotation direction) and contract tests run in `<2 s` against `MockDroneAdapter`.

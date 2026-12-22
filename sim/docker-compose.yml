@@ -1,0 +1,133 @@
+# drone-reel-me Digital Twin Stack (Profile A — WSL2 Ubuntu 24.04 + RTX 4070 8 GB)
+# Pins exact release tags (no :latest). Replace SHA256 digest placeholders after first
+# authenticated pull on your build host (enforce digest pinning in CI/prod per BR-26).
+
+name: drone-reel-me-sim
+
+services:
+  px4_sitl:
+    image: px4io/px4-dev-simulation-noble:2024-11-15
+    container_name: drm_px4_sitl
+    command: >
+      bash -c "make px4_sitl gz_x500 || exec sleep infinity"
+    environment:
+      PX4_SIM_MODEL: ${DRM_AIRFRAME_PROFILE:-micro_under_2kg}
+      PX4_GZ_WORLD: ${DRM_WORLD:-park}
+      PX4_SYS_AUTOSTART: "4001"
+      MAVLINK_SIGNING_REQUIRED: "1"
+    volumes:
+      - ./worlds:/sim/worlds:ro
+      - ./models:/sim/models:ro
+      - ./configs:/sim/configs:ro
+    ports:
+      - "127.0.0.1:14540:14540/udp"
+      - "127.0.0.1:14550:14550/udp"
+      - "127.0.0.1:14580:14580/udp"
+    healthcheck:
+      test: ["CMD-SHELL", "test -e /proc/1/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    networks: [sim_net]
+
+  gazebo:
+    image: ghcr.io/osrf/gazebo:harmonic-8.8.0
+    container_name: drm_gazebo
+    command: >
+      gz sim -r ${DRM_GZ_HEADLESS:-} /sim/worlds/${DRM_WORLD:-park}.sdf
+    environment:
+      GZ_SIM_RESOURCE_PATH: /sim/models:/sim/worlds
+      GZ_IP: 0.0.0.0
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: graphics,utility,compute
+    volumes:
+      - ./worlds:/sim/worlds:ro
+      - ./models:/sim/models:ro
+      - ./configs:/sim/configs:ro
+    deploy:
+      resources:
+        limits:
+          memory: 10G
+          cpus: "6.0"
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "gz topic -l | grep -q '/clock'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      - px4_sitl
+    restart: unless-stopped
+    networks: [sim_net]
+
+  ros_gz_bridge:
+    image: osrf/ros:jazzy-desktop-full-20241101
+    container_name: drm_ros_gz_bridge
+    command: >
+      ros2 run ros_gz_bridge parameter_bridge
+      --ros-args -p config_file:=/sim/configs/ros_gz_bridge.yaml
+    volumes:
+      - ./configs:/sim/configs:ro
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: "2.0"
+    healthcheck:
+      test: ["CMD-SHELL", "ros2 topic list | grep -q '/clock'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      gazebo:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [sim_net]
+
+  caddy_tls:
+    image: caddy:2.9.1-alpine
+    container_name: drm_caddy_tls
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./configs/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../infra/tls:/etc/caddy/tls:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --no-check-certificate --spider https://localhost:8443/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    networks: [sim_net]
+
+  coturn:
+    image: coturn/coturn:4.6.3-r0
+    container_name: drm_coturn
+    command: ["-c", "/etc/coturn/turnserver.conf"]
+    volumes:
+      - ./configs/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+      - "49152-49200:49152-49200/udp"
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep turnserver >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    networks: [sim_net]
+
+networks:
+  sim_net:
+    driver: bridge

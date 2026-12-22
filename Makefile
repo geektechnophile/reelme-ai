@@ -32,5 +32,4 @@ security-scan:
 	@command -v syft >/dev/null 2>&1 && syft dir:. -o cyclonedx-json=sbom.cdx.json || echo "syft not installed locally; enforced in GitHub Actions."
 
 sim-up:
-	@echo "[sim-up] Digital-twin Docker Compose stack is delivered in Sprint 2 (S2-T1)."
-	@exit 0
+	bash sim/scripts/launch_sim.sh --world $${WORLD:-park} --profile $${PROFILE:-micro_under_2kg} $${HEADLESS:+--headless}
