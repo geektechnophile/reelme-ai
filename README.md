@@ -225,7 +225,9 @@ Recorded on the hardened tree (Python 3.11, `uv sync --frozen --all-packages --d
 | `pytest` | **243 passed**, 0 failed |
 | Branch coverage (16 packages) | **93%** (gate: 90%) |
 | Gateway soak (`--mode gateway`) | **passed**: 0 errors, p99 ≈ 13 ms, RSS drift ≈ 1%, bounded state verified |
-| Clean-venv reproducibility | full suite passes against a venv built only from `uv.lock` |
+| Clean-venv reproducibility | full suite passes against a venv built only from `uv.lock` (`types-shapely` is now a declared dev dependency, so `make typecheck` is machine-independent) |
+| Operator PWA | `eslint` clean, `tsc --noEmit` clean, `vitest` **10 passed** |
+| Runtime check | `python -m services.gateway.main` serves `200` on `/healthz`, `/readyz`, `/v1/healthz`, `/docs`, `/v1/metrics`; authenticated lease → preflight (`GREEN`) → arm → prompt → plan-control round trip verified |
 
 Environment-restricted gates (need hardware/GPU/SITL/cloud): Docker/PX4/Gazebo hosts,
 physical phones/BT earbuds, GPU/`ffmpeg` staging, Orin/Pixhawk HIL, 24 h soak — tracked in
