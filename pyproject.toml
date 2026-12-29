@@ -22,6 +22,7 @@ dev = [
   "ruff>=0.7",
   "types-PyYAML>=6.0",
   "types-jsonschema>=4.23",
+  "types-shapely>=2.0",
 ]
 
 [tool.uv.workspace]

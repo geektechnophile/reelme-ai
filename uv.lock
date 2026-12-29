@@ -583,6 +583,7 @@ dev = [
     { name = "ruff" },
     { name = "types-jsonschema" },
     { name = "types-pyyaml" },
+    { name = "types-shapely" },
 ]
 
 [package.metadata]
@@ -604,6 +605,7 @@ dev = [
     { name = "ruff", specifier = ">=0.7" },
     { name = "types-jsonschema", specifier = ">=4.23" },
     { name = "types-pyyaml", specifier = ">=6.0" },
+    { name = "types-shapely", specifier = ">=2.0" },
 ]
 
 [[package]]
@@ -2022,6 +2024,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/a8/15/2448ba21f33c8a1b1eef7fdc2626dee3064bf46c0d285def28b110db4b8e/types_pyyaml-6.0.12.20261220.tar.gz", hash = "sha256:3b04312cb013424b07765f8ab386cd26b5e2b7f22026afe2ea74e3992726067e", size = 19436, upload-time = "2026-12-20T07:17:30.204Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/36/78/3c3a46c49bddee9391e86f327088e5a052f188d47f92b5e1b91a7f82ab3f/types_pyyaml-6.0.12.20261220-py3-none-any.whl", hash = "sha256:d64bf06d1c034cfbf3c9abebefdb3df3432511e21703a2225322b1d7f973feee", size = 21498, upload-time = "2026-12-20T07:17:29.359Z" },
+]
+
+[[package]]
+name = "types-shapely"
+version = "2.2.0.20261229"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/32/82/faf622042f72bcf05d6ddc6482ed1bff37b53784e2df180af3b60a16db36/types_shapely-2.2.0.20261229.tar.gz", hash = "sha256:83e9a8b07c0ee0fdac21bfb5969fdc8e938be6d02bef268f3ffa7ea6c8fbced8", size = 29321, upload-time = "2026-12-29T08:55:00.28Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/50/df/81c3962db752d9e6a1d941f20525fd877c2234c3007942d5a7302c3276c8/types_shapely-2.2.0.20261229-py3-none-any.whl", hash = "sha256:90bc2f8cdace3169b45af699ff63fb275f462eef8d0dc19bcc9a0a82ad0f16e1", size = 40050, upload-time = "2026-12-29T08:54:59.463Z" },
 ]
 
 [[package]]
