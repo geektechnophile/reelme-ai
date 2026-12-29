@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "ArbiterMode": {
+      "description": "Complete 11-state control machine (HLD v2.1 \u00a74, incl. GPS-denied VIO_LOCAL_NAV).",
+      "enum": [
+        "BOOT",
+        "IDLE",
+        "AUTO_FOLLOW",
+        "AGENT_CHOREOGRAPHY",
+        "MANUAL",
+        "OBSTACLE_AVOID",
+        "VIO_LOCAL_NAV",
+        "HOVER",
+        "RTH",
+        "EMERGENCY_LAND",
+        "ESTOP"
+      ],
+      "title": "ArbiterMode",
+      "type": "string"
+    },
+    "ClockSource": {
+      "enum": [
+        "FC_SYNC",
+        "COMPANION_NTP",
+        "PHONE_EST"
+      ],
+      "title": "ClockSource",
+      "type": "string"
+    },
+    "DualTimestamp": {
+      "additionalProperties": false,
+      "description": "Separates monotonic ordering (same clock domain) from UTC wall sync/audit.",
+      "properties": {
+        "clock_source": {
+          "$ref": "#/$defs/ClockSource"
+        },
+        "clock_uncertainty_ms": {
+          "minimum": 0.0,
+          "title": "Clock Uncertainty Ms",
+          "type": "number"
+        },
+        "monotonic_ns": {
+          "minimum": 0,
+          "title": "Monotonic Ns",
+          "type": "integer"
+        },
+        "utc_wall_ns": {
+          "exclusiveMinimum": 0,
+          "title": "Utc Wall Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "monotonic_ns",
+        "utc_wall_ns",
+        "clock_source",
+        "clock_uncertainty_ms"
+      ],
+      "title": "DualTimestamp",
+      "type": "object"
+    },
+    "HealthStatus": {
+      "enum": [
+        "HEALTHY",
+        "WARN",
+        "CRITICAL",
+        "UNKNOWN"
+      ],
+      "title": "HealthStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+    },
+    "details": {
+      "minLength": 1,
+      "title": "Details",
+      "type": "string"
+    },
+    "event_id": {
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "metric_value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Metric Value"
+    },
+    "recommended_mode": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArbiterMode"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "$ref": "#/$defs/HealthStatus"
+    },
+    "threshold_value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Threshold Value"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/DualTimestamp"
+    }
+  },
+  "required": [
+    "event_id",
+    "timestamp",
+    "code",
+    "severity",
+    "details"
+  ],
+  "title": "SafetyEvent",
+  "type": "object"
+}

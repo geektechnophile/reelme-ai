@@ -1,0 +1,15 @@
+preset_id: beat_sync_cuts
+display_name: Beat Sync Cuts
+fov_start_deg: 88.0
+fov_end_deg: 72.0
+roll_flip_deg: 0.0
+shader_mode: rectilinear
+polish:
+  lut_enabled: true
+  lut_name: crisp_sport
+  speed_ramp_enabled: true
+  slow_mo_factor: 0.5
+  transition_enabled: true
+  transition_type: speed_zoom
+  captions_enabled: true
+  cover_picker_enabled: true

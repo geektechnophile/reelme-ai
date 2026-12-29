@@ -1,0 +1,15 @@
+preset_id: negative_space_hero
+display_name: Negative Space Hero
+fov_start_deg: 84.0
+fov_end_deg: 68.0
+roll_flip_deg: 0.0
+shader_mode: rectilinear
+polish:
+  lut_enabled: true
+  lut_name: golden_hour
+  speed_ramp_enabled: false
+  slow_mo_factor: 1.0
+  transition_enabled: true
+  transition_type: match_cut
+  captions_enabled: true
+  cover_picker_enabled: true

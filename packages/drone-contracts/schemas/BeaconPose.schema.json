@@ -1,0 +1,160 @@
+{
+  "$defs": {
+    "ClockSource": {
+      "enum": [
+        "FC_SYNC",
+        "COMPANION_NTP",
+        "PHONE_EST"
+      ],
+      "title": "ClockSource",
+      "type": "string"
+    },
+    "CoordinateFrame": {
+      "enum": [
+        "WORLD_NED",
+        "WORLD_ENU",
+        "BODY_FRD",
+        "BODY_FLU",
+        "CAMERA_OPTICAL"
+      ],
+      "title": "CoordinateFrame",
+      "type": "string"
+    },
+    "DualTimestamp": {
+      "additionalProperties": false,
+      "description": "Separates monotonic ordering (same clock domain) from UTC wall sync/audit.",
+      "properties": {
+        "clock_source": {
+          "$ref": "#/$defs/ClockSource"
+        },
+        "clock_uncertainty_ms": {
+          "minimum": 0.0,
+          "title": "Clock Uncertainty Ms",
+          "type": "number"
+        },
+        "monotonic_ns": {
+          "minimum": 0,
+          "title": "Monotonic Ns",
+          "type": "integer"
+        },
+        "utc_wall_ns": {
+          "exclusiveMinimum": 0,
+          "title": "Utc Wall Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "monotonic_ns",
+        "utc_wall_ns",
+        "clock_source",
+        "clock_uncertainty_ms"
+      ],
+      "title": "DualTimestamp",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Wearable BLE / UWB / GNSS beacon pose with explicit uncertainty.",
+  "properties": {
+    "battery_pct": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Battery Pct",
+      "type": "number"
+    },
+    "beacon_id": {
+      "minLength": 1,
+      "title": "Beacon Id",
+      "type": "string"
+    },
+    "frame_id": {
+      "$ref": "#/$defs/CoordinateFrame"
+    },
+    "lat_deg": {
+      "anyOf": [
+        {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lat Deg"
+    },
+    "lon_deg": {
+      "anyOf": [
+        {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lon Deg"
+    },
+    "position_sigma_m": {
+      "minimum": 0.0,
+      "title": "Position Sigma M",
+      "type": "number"
+    },
+    "rssi_dbm": {
+      "title": "Rssi Dbm",
+      "type": "number"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sos_button_pressed": {
+      "default": false,
+      "title": "Sos Button Pressed",
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "BLE",
+        "UWB",
+        "GNSS",
+        "FUSED"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/DualTimestamp"
+    },
+    "x_m": {
+      "title": "X M",
+      "type": "number"
+    },
+    "y_m": {
+      "title": "Y M",
+      "type": "number"
+    },
+    "z_m": {
+      "title": "Z M",
+      "type": "number"
+    }
+  },
+  "required": [
+    "beacon_id",
+    "timestamp",
+    "frame_id",
+    "x_m",
+    "y_m",
+    "z_m",
+    "position_sigma_m",
+    "rssi_dbm",
+    "source",
+    "battery_pct"
+  ],
+  "title": "BeaconPose",
+  "type": "object"
+}

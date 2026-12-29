@@ -1,0 +1,182 @@
+[project]
+name = "drone-reel-me-workspace"
+version = "0.1.0"
+description = "Virtualization-first, zero-hard-coding autonomous 360° reel drone platform"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "httpx>=0.27,<1",
+]
+
+[dependency-groups]
+dev = [
+  "pydantic>=2.9,<3",
+  "PyYAML>=6.0,<7",
+  "cryptography>=43.0",
+  "jsonschema>=4.23",
+  "pytest>=8.3",
+  "pytest-cov>=5.0",
+  "mypy>=1.13",
+  "ruff>=0.7",
+  "types-PyYAML>=6.0",
+  "types-jsonschema>=4.23",
+]
+
+[tool.uv.workspace]
+members = [
+  "packages/drone-contracts",
+  "packages/dynamic-config-loader",
+  "packages/drone-fc-bridge",
+  "packages/drone-failsafe-monitor",
+  "packages/drone-control-arbiter",
+  "packages/drone-safety-guardrails",
+  "packages/flight-skill-library",
+  "packages/agentic-flight-director",
+  "packages/drone-obstacle-avoid",
+  "packages/scene-env-classifier",
+  "packages/video-360-stitcher",
+  "packages/mission-bundle-sdk",
+  "packages/vision-subject-tracker",
+  "packages/media-beat-director",
+  "packages/privacy-compliance",
+  "packages/ai-reframe-engine",
+]
+
+[tool.uv.sources]
+drone-contracts = { workspace = true }
+dynamic-config-loader = { workspace = true }
+drone-fc-bridge = { workspace = true }
+drone-failsafe-monitor = { workspace = true }
+drone-control-arbiter = { workspace = true }
+drone-safety-guardrails = { workspace = true }
+flight-skill-library = { workspace = true }
+agentic-flight-director = { workspace = true }
+drone-obstacle-avoid = { workspace = true }
+scene-env-classifier = { workspace = true }
+video-360-stitcher = { workspace = true }
+mission-bundle-sdk = { workspace = true }
+vision-subject-tracker = { workspace = true }
+media-beat-director = { workspace = true }
+privacy-compliance = { workspace = true }
+ai-reframe-engine = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = [
+  "packages/drone-contracts/src",
+  "packages/dynamic-config-loader/src",
+  "packages/drone-fc-bridge/src",
+  "packages/drone-failsafe-monitor/src",
+  "packages/drone-control-arbiter/src",
+  "packages/drone-safety-guardrails/src",
+  "packages/flight-skill-library/src",
+  "packages/agentic-flight-director/src",
+  "packages/drone-obstacle-avoid/src",
+  "packages/scene-env-classifier/src",
+  "packages/video-360-stitcher/src",
+  "packages/mission-bundle-sdk/src",
+  "packages/vision-subject-tracker/src",
+  "packages/media-beat-director/src",
+  "packages/privacy-compliance/src",
+  "packages/ai-reframe-engine/src",
+  "apps/drone_reel_me",
+  "services",
+  "infra/ci",
+  "infra/observability",
+  "tests",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+disallow_any_generics = true
+plugins = ["pydantic.mypy"]
+mypy_path = [
+  "packages/drone-contracts/src",
+  "packages/dynamic-config-loader/src",
+  "packages/drone-fc-bridge/src",
+  "packages/drone-failsafe-monitor/src",
+  "packages/drone-control-arbiter/src",
+  "packages/drone-safety-guardrails/src",
+  "packages/flight-skill-library/src",
+  "packages/agentic-flight-director/src",
+  "packages/drone-obstacle-avoid/src",
+  "packages/scene-env-classifier/src",
+  "packages/video-360-stitcher/src",
+  "packages/mission-bundle-sdk/src",
+  "packages/vision-subject-tracker/src",
+  "packages/media-beat-director/src",
+  "packages/privacy-compliance/src",
+  "packages/ai-reframe-engine/src",
+]
+packages = [
+  "drone_contracts",
+  "dynamic_config_loader",
+  "drone_fc_bridge",
+  "drone_failsafe_monitor",
+  "drone_control_arbiter",
+  "drone_safety_guardrails",
+  "flight_skill_library",
+  "agentic_flight_director",
+  "drone_obstacle_avoid",
+  "scene_env_classifier",
+  "video_360_stitcher",
+  "mission_bundle_sdk",
+  "vision_subject_tracker",
+  "media_beat_director",
+  "privacy_compliance",
+  "ai_reframe_engine",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"
+pythonpath = [
+  ".",
+  "packages/drone-contracts/src",
+  "packages/dynamic-config-loader/src",
+  "packages/drone-fc-bridge/src",
+  "packages/drone-failsafe-monitor/src",
+  "packages/drone-control-arbiter/src",
+  "packages/drone-safety-guardrails/src",
+  "packages/flight-skill-library/src",
+  "packages/agentic-flight-director/src",
+  "packages/drone-obstacle-avoid/src",
+  "packages/scene-env-classifier/src",
+  "packages/video-360-stitcher/src",
+  "packages/mission-bundle-sdk/src",
+  "packages/vision-subject-tracker/src",
+  "packages/media-beat-director/src",
+  "packages/privacy-compliance/src",
+  "packages/ai-reframe-engine/src",
+  "infra/ci",
+]
+
+[tool.coverage.run]
+branch = true
+source = [
+  "drone_contracts",
+  "dynamic_config_loader",
+  "drone_fc_bridge",
+  "drone_failsafe_monitor",
+  "drone_control_arbiter",
+  "drone_safety_guardrails",
+  "flight_skill_library",
+  "agentic_flight_director",
+  "drone_obstacle_avoid",
+  "scene_env_classifier",
+  "video_360_stitcher",
+  "mission_bundle_sdk",
+  "vision_subject_tracker",
+  "media_beat_director",
+  "privacy_compliance",
+  "ai_reframe_engine",
+]

@@ -1,0 +1,29 @@
+profile_id: nano_lite
+weight_class: NANO
+mass_kg: 0.245
+ip_rating: IP54
+inertia_kg_m2: [0.0012, 0.0012, 0.0021]
+thrust_to_weight_ratio: 2.0
+max_follow_speed_mps: 6.0
+max_airspeed_mps: 11.0
+drag_coeff: 0.28
+acoustic_max_rpm: 18500
+battery:
+  cells: 2
+  nominal_voltage_v: 7.4
+  capacity_wh: 16.0
+  min_cell_voltage_v: 3.40
+  internal_resistance_ohm: 0.045
+  thermal_derating_start_c: 45.0
+sensors:
+  lidar_range_m: 12.0
+  tof_thin_wire_range_m: 3.5
+  thin_hazard_blind_diam_m: 0.02
+  vio_enabled: true
+  optical_flow_enabled: true
+  beacon_rx_enabled: true
+noise:
+  gps_hdop_std: 0.35
+  gps_dropout_prob: 0.005
+  imu_gyro_noise_rps: 0.004
+  mag_bias_std_ut: 0.8

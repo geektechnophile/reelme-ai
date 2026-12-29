@@ -1,0 +1,24 @@
+groups:
+  - name: reelme_safety_and_sre
+    rules:
+      - alert: BlackBoxLedgerTampered
+        expr: reelme_black_box_integrity_ok == 0
+        for: 0m
+        labels:
+          severity: critical
+          pagerduty: safety-oncall
+      - alert: GatewayControlLatencyHigh
+        expr: histogram_quantile(0.99, rate(reelme_gateway_control_rtt_ms_bucket[5m])) > 100
+        for: 2m
+        labels:
+          severity: warning
+      - alert: RenderQueueDlqNonEmpty
+        expr: reelme_render_dlq_size > 0
+        for: 1m
+        labels:
+          severity: warning
+      - alert: WebRtcPacketLossHigh
+        expr: reelme_webrtc_packet_loss_pct > 15
+        for: 2m
+        labels:
+          severity: warning

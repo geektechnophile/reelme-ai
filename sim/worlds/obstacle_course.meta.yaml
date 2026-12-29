@@ -1,0 +1,16 @@
+world_id: obstacle_course
+frame_id: WORLD_ENU
+wgs84_anchor: { lat_deg: 13.6310, lon_deg: 79.4220, alt_amsl_m: 165.0 }
+moving_obstacles:
+  - { obstacle_id: moving_box_1, speed_mps: 3.0, axis: y, min_m: -6.0, max_m: 6.0 }
+  - { obstacle_id: moving_box_2, speed_mps: 3.0, axis: y, min_m: -6.0, max_m: 6.0 }
+glass_panel_zones:
+  - { panel_id: glass_panel_test, x_m: 34.0, y_m: 2.5, reflectivity_note: lidar_transparent_requires_tof }
+wind_zones:
+  - { zone_id: course_main, vx_mps: 4.0, vy_mps: 2.0, gust_std_mps: 2.5 }
+nfz_prisms: []
+acoustic_quiet_zones: []
+gps_denied_zones:
+  - { zone_id: forest_canopy, poly_enu: [[39, -9], [61, -9], [61, 9], [39, 9]], requires_vio: true }
+default_lighting: backlit_golden_hour
+replay_seed: 202604

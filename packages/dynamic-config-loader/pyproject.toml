@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dynamic-config-loader"
+version = "1.0.0"
+description = "Ed25519-signed layered policy loader with tightest-wins merge & atomic reload (BR-18)"
+requires-python = ">=3.11"
+dependencies = [
+  "drone-contracts",
+  "pydantic>=2.9,<3",
+  "PyYAML>=6.0,<7",
+  "cryptography>=43.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dynamic_config_loader"]

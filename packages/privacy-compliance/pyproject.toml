@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "privacy-compliance"
+version = "1.0.0"
+description = "India DPDP Act 2023/Rules 2025 privacy redaction, bystander/plate blur, no-capture masking, consent ledger & cascading erasure."
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "pydantic>=2.7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/privacy_compliance"]

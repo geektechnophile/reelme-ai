@@ -1,0 +1,263 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="x500_360cam">
+    <link name="base_link">
+      <inertial>
+        <mass>1.28</mass>
+        <inertia>
+          <ixx>0.018</ixx>
+          <iyy>0.018</iyy>
+          <izz>0.032</izz>
+        </inertia>
+      </inertial>
+      <collision name="body_collision">
+        <geometry>
+          <box><size>0.38 0.38 0.14</size></box>
+        </geometry>
+      </collision>
+      <visual name="body_visual">
+        <geometry>
+          <box><size>0.38 0.38 0.14</size></box>
+        </geometry>
+        <material>
+          <ambient>0.12 0.14 0.18 1</ambient>
+          <diffuse>0.18 0.22 0.28 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+      <!-- Body contact sensor for objective collision-force Gate 5 verification -->
+      <sensor name="body_contact" type="contact">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <contact>
+          <collision>body_collision</collision>
+        </contact>
+      </sensor>
+      <sensor name="imu_fc" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.0025</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.0025</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.0025</stddev></noise></z>
+          </angular_velocity>
+        </imu>
+      </sensor>
+      <sensor name="gnss_sensor" type="navsat">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <navsat>
+          <position_sensing>
+            <horizontal><noise type="gaussian"><mean>0</mean><stddev>0.25</stddev></noise></horizontal>
+            <vertical><noise type="gaussian"><mean>0</mean><stddev>0.40</stddev></noise></vertical>
+          </position_sensing>
+        </navsat>
+      </sensor>
+      <sensor name="magnetometer" type="magnetometer">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+        <magnetometer>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.005</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.005</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.005</stddev></noise></z>
+        </magnetometer>
+      </sensor>
+      <sensor name="air_pressure" type="air_pressure">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+      </sensor>
+    </link>
+
+    <!-- 4 physical Quad-X rotors (rotor_0..3) wired to Gazebo multicopter motor plugins -->
+    <link name="rotor_0">
+      <pose>0.174 -0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_0_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_0_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.85 0.25 0.15 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute"><parent>base_link</parent><child>rotor_0</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <link name="rotor_1">
+      <pose>-0.174 0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_1_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_1_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute"><parent>base_link</parent><child>rotor_1</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <link name="rotor_2">
+      <pose>0.174 0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_2_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_2_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.85 0.25 0.15 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute"><parent>base_link</parent><child>rotor_2</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <link name="rotor_3">
+      <pose>-0.174 -0.174 0.06 0 0 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>1e-5</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <collision name="rotor_3_col"><geometry><cylinder><radius>0.128</radius><length>0.01</length></cylinder></geometry></collision>
+      <visual name="rotor_3_vis"><geometry><box><size>0.256 0.025 0.004</size></box></geometry><material><diffuse>0.15 0.15 0.18 1</diffuse></material></visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute"><parent>base_link</parent><child>rotor_3</child><axis><xyz>0 0 1</xyz></axis></joint>
+
+    <!-- Active 2-axis stabilized gimbal (roll + pitch) + 6-face exposure-locked cubemap rig -->
+    <link name="gimbal_roll_link">
+      <pose>0 0 0.08 0 0 0</pose>
+      <inertial><mass>0.03</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+    </link>
+    <joint name="gimbal_roll_joint" type="revolute">
+      <parent>base_link</parent><child>gimbal_roll_link</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-0.785</lower><upper>0.785</upper></limit><dynamics><damping>0.08</damping></dynamics></axis>
+    </joint>
+
+    <link name="camera_link">
+      <pose>0 0 0.08 0 0 0</pose>
+      <inertial><mass>0.18</mass><inertia><ixx>0.0005</ixx><iyy>0.0005</iyy><izz>0.0005</izz></inertia></inertial>
+      <sensor name="gimbal_imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+      </sensor>
+      <!-- Common-trigger 90 deg FOV, 1024x1024 (configurable to 1280), 30 fps, AE/AWB/ISO locked -->
+      <sensor name="cubemap_front" type="camera">
+        <pose>0.05 0 0 0 0 0</pose><update_rate>30</update_rate>
+        <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1024</width><height>1024</height><format>R8G8B8</format></image></camera>
+      </sensor>
+      <sensor name="cubemap_right" type="camera">
+        <pose>0 -0.05 0 0 0 -1.5708</pose><update_rate>30</update_rate>
+        <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1024</width><height>1024</height><format>R8G8B8</format></image></camera>
+      </sensor>
+      <sensor name="cubemap_back" type="camera">
+        <pose>-0.05 0 0 0 0 3.14159</pose><update_rate>30</update_rate>
+        <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1024</width><height>1024</height><format>R8G8B8</format></image></camera>
+      </sensor>
+      <sensor name="cubemap_left" type="camera">
+        <pose>0 0.05 0 0 0 1.5708</pose><update_rate>30</update_rate>
+        <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1024</width><height>1024</height><format>R8G8B8</format></image></camera>
+      </sensor>
+      <sensor name="cubemap_up" type="camera">
+        <pose>0 0 0.05 0 -1.5708 0</pose><update_rate>30</update_rate>
+        <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1024</width><height>1024</height><format>R8G8B8</format></image></camera>
+      </sensor>
+      <sensor name="cubemap_down" type="camera">
+        <pose>0 0 -0.05 0 1.5708 0</pose><update_rate>30</update_rate>
+        <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1024</width><height>1024</height><format>R8G8B8</format></image></camera>
+      </sensor>
+    </link>
+    <joint name="gimbal_pitch_joint" type="revolute">
+      <parent>gimbal_roll_link</parent><child>camera_link</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-0.785</lower><upper>0.785</upper></limit><dynamics><damping>0.08</damping></dynamics></axis>
+    </joint>
+
+    <!-- 3D 360-degree GPU LiDAR -->
+    <link name="lidar_link">
+      <pose>0 0 0.11 0 0 0</pose>
+      <inertial><mass>0.12</mass><inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia></inertial>
+      <sensor name="gpu_lidar" type="gpu_lidar">
+        <update_rate>10</update_rate>
+        <ray>
+          <scan>
+            <horizontal><samples>360</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+            <vertical><samples>16</samples><resolution>1</resolution><min_angle>-0.26</min_angle><max_angle>0.26</max_angle></vertical>
+          </scan>
+          <range><min>0.25</min><max>20.0</max><resolution>0.02</resolution></range>
+        </ray>
+      </sensor>
+    </link>
+    <joint name="lidar_joint" type="fixed"><parent>base_link</parent><child>lidar_link</child></joint>
+
+    <!-- Short-range ToF/stereo depth sensor (mitigates thin-wire/glass blind spots <2 cm) -->
+    <link name="tof_link">
+      <pose>0.18 0 0.02 0 0 0</pose>
+      <inertial><mass>0.04</mass><inertia><ixx>0.00005</ixx><iyy>0.00005</iyy><izz>0.00005</izz></inertia></inertial>
+      <sensor name="thin_wire_tof" type="gpu_lidar">
+        <update_rate>20</update_rate>
+        <ray>
+          <scan><horizontal><samples>64</samples><min_angle>-0.785</min_angle><max_angle>0.785</max_angle></horizontal></scan>
+          <range><min>0.1</min><max>6.0</max><resolution>0.01</resolution></range>
+        </ray>
+      </sensor>
+    </link>
+    <joint name="tof_joint" type="fixed"><parent>base_link</parent><child>tof_link</child></joint>
+
+    <!-- Downward AGL rangefinder -->
+    <link name="agl_link">
+      <pose>0 0 -0.08 0 1.5708 0</pose>
+      <inertial><mass>0.02</mass><inertia><ixx>0.00002</ixx><iyy>0.00002</iyy><izz>0.00002</izz></inertia></inertial>
+      <sensor name="agl_rangefinder" type="gpu_lidar">
+        <update_rate>50</update_rate>
+        <ray>
+          <scan><horizontal><samples>1</samples><min_angle>0</min_angle><max_angle>0</max_angle></horizontal></scan>
+          <range><min>0.05</min><max>30.0</max><resolution>0.01</resolution></range>
+        </ray>
+      </sensor>
+    </link>
+    <joint name="agl_joint" type="fixed"><parent>base_link</parent><child>agl_link</child></joint>
+
+    <!-- Stereo VIO + downward optical flow for GPS-denied VIO_LOCAL_NAV -->
+    <link name="vio_left_link">
+      <pose>0.16 0.05 -0.03 0 0 0</pose>
+      <inertial><mass>0.02</mass><inertia><ixx>0.00002</ixx><iyy>0.00002</iyy><izz>0.00002</izz></inertia></inertial>
+      <sensor name="vio_left" type="camera">
+        <update_rate>30</update_rate>
+        <camera><horizontal_fov>1.57</horizontal_fov><image><width>640</width><height>480</height></image></camera>
+      </sensor>
+    </link>
+    <joint name="vio_left_joint" type="fixed"><parent>base_link</parent><child>vio_left_link</child></joint>
+
+    <link name="vio_right_link">
+      <pose>0.16 -0.05 -0.03 0 0 0</pose>
+      <inertial><mass>0.02</mass><inertia><ixx>0.00002</ixx><iyy>0.00002</iyy><izz>0.00002</izz></inertia></inertial>
+      <sensor name="vio_right" type="camera">
+        <update_rate>30</update_rate>
+        <camera><horizontal_fov>1.57</horizontal_fov><image><width>640</width><height>480</height></image></camera>
+      </sensor>
+    </link>
+    <joint name="vio_right_joint" type="fixed"><parent>base_link</parent><child>vio_right_link</child></joint>
+
+    <link name="optflow_link">
+      <pose>-0.04 0 -0.08 0 1.5708 0</pose>
+      <inertial><mass>0.015</mass><inertia><ixx>0.00001</ixx><iyy>0.00001</iyy><izz>0.00001</izz></inertia></inertial>
+      <sensor name="optical_flow_cam" type="camera">
+        <update_rate>50</update_rate>
+        <camera><horizontal_fov>0.75</horizontal_fov><image><width>128</width><height>128</height></image></camera>
+      </sensor>
+    </link>
+    <joint name="optflow_joint" type="fixed"><parent>base_link</parent><child>optflow_link</child></joint>
+
+    <!-- Gazebo Harmonic multicopter motor plugins (wired to PX4 actuator_motors topics) -->
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName><linkName>rotor_0</linkName><turningDirection>ccw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>0</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName><linkName>rotor_1</linkName><turningDirection>ccw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>1</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName><linkName>rotor_2</linkName><turningDirection>cw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>2</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName><linkName>rotor_3</linkName><turningDirection>cw</turningDirection>
+      <motorConstant>8.54858e-06</motorConstant><momentConstant>0.016</momentConstant><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorNumber>3</motorNumber><rotorDragCoefficient>8.06428e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorType>velocity</motorType>
+    </plugin>
+
+    <!-- Active 2-axis gimbal stabilization PID plugins -->
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>gimbal_roll_joint</joint_name><p_gain>2.5</p_gain><i_gain>0.05</i_gain><d_gain>0.2</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>gimbal_pitch_joint</joint_name><p_gain>2.5</p_gain><i_gain>0.05</i_gain><d_gain>0.2</d_gain>
+    </plugin>
+  </model>
+</sdf>

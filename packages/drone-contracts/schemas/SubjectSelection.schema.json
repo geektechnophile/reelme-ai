@@ -1,0 +1,217 @@
+{
+  "$defs": {
+    "ClockSource": {
+      "enum": [
+        "FC_SYNC",
+        "COMPANION_NTP",
+        "PHONE_EST"
+      ],
+      "title": "ClockSource",
+      "type": "string"
+    },
+    "DualTimestamp": {
+      "additionalProperties": false,
+      "description": "Separates monotonic ordering (same clock domain) from UTC wall sync/audit.",
+      "properties": {
+        "clock_source": {
+          "$ref": "#/$defs/ClockSource"
+        },
+        "clock_uncertainty_ms": {
+          "minimum": 0.0,
+          "title": "Clock Uncertainty Ms",
+          "type": "number"
+        },
+        "monotonic_ns": {
+          "minimum": 0,
+          "title": "Monotonic Ns",
+          "type": "integer"
+        },
+        "utc_wall_ns": {
+          "exclusiveMinimum": 0,
+          "title": "Utc Wall Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "monotonic_ns",
+        "utc_wall_ns",
+        "clock_source",
+        "clock_uncertainty_ms"
+      ],
+      "title": "DualTimestamp",
+      "type": "object"
+    },
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "description": "Multi-tenant correlation, pilot/UIN identity, and audit envelope.",
+      "properties": {
+        "command_id": {
+          "minLength": 1,
+          "title": "Command Id",
+          "type": "string"
+        },
+        "correlation_id": {
+          "minLength": 1,
+          "title": "Correlation Id",
+          "type": "string"
+        },
+        "drone_id": {
+          "minLength": 1,
+          "title": "Drone Id",
+          "type": "string"
+        },
+        "mission_id": {
+          "minLength": 1,
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "org_id": {
+          "minLength": 1,
+          "title": "Org Id",
+          "type": "string"
+        },
+        "pilot_rpl_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pilot Rpl Id"
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Plan Id"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "uin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uin"
+        },
+        "user_id": {
+          "minLength": 1,
+          "title": "User Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "org_id",
+        "user_id",
+        "drone_id",
+        "session_id",
+        "mission_id",
+        "command_id",
+        "correlation_id"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    },
+    "SubjectClass": {
+      "enum": [
+        "person",
+        "group",
+        "vehicle",
+        "pet"
+      ],
+      "title": "SubjectClass",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "bbox_norm": {
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Bbox Norm",
+      "type": "array"
+    },
+    "beacon_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Beacon Id"
+    },
+    "context": {
+      "$ref": "#/$defs/ExecutionContext"
+    },
+    "minor_guardian_consent_verified": {
+      "default": false,
+      "title": "Minor Guardian Consent Verified",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "subject_class": {
+      "$ref": "#/$defs/SubjectClass"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/DualTimestamp"
+    },
+    "track_id": {
+      "minLength": 1,
+      "title": "Track Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "timestamp",
+    "context",
+    "track_id",
+    "subject_class",
+    "bbox_norm"
+  ],
+  "title": "SubjectSelection",
+  "type": "object"
+}

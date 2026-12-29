@@ -1,0 +1,15 @@
+preset_id: fake_fpv_dive
+display_name: Fake FPV Dive
+fov_start_deg: 112.0
+fov_end_deg: 78.0
+roll_flip_deg: 25.0
+shader_mode: tiny_planet_pull_in
+polish:
+  lut_enabled: true
+  lut_name: crisp_sport
+  speed_ramp_enabled: true
+  slow_mo_factor: 0.4
+  transition_enabled: true
+  transition_type: whip_pan
+  captions_enabled: true
+  cover_picker_enabled: true

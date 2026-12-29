@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "drone-fc-bridge"
+version = "1.0.0"
+description = "Frame-safe DroneAdapter ABC, transforms, MAVLink2 signing & multi-vendor adapters"
+requires-python = ">=3.11"
+dependencies = [
+  "drone-contracts",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drone_fc_bridge"]

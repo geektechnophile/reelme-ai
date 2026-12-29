@@ -1,0 +1,37 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Node / PWA
+node_modules/
+dist/
+apps/operator-pwa/coverage/
+
+# Secrets / Local TLS
+infra/tls/*.pem
+infra/tls/*.key
+*.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime / Sim artifacts
+*.bag
+*.db3
+*.mp4
+*.mkv
+*.insv
+sim/logs/

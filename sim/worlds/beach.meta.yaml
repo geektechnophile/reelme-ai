@@ -1,0 +1,12 @@
+world_id: beach
+frame_id: WORLD_ENU
+wgs84_anchor: { lat_deg: 13.0499, lon_deg: 80.2824, alt_amsl_m: 2.0 }
+dem_slope_max_rise_m: 3.0
+wind_zones:
+  - { zone_id: coastal_crosswind, vx_mps: -2.0, vy_mps: 9.5, gust_std_mps: 3.0 }
+nfz_prisms:
+  - { nfz_id: ocean_water_nfz, min_alt_amsl_m: 0.0, max_alt_amsl_m: 150.0, poly_enu: [[20, -120], [120, -120], [120, 120], [20, 120]] }
+acoustic_quiet_zones: []
+gps_denied_zones: []
+default_lighting: bright_glare
+replay_seed: 202603

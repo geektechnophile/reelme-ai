@@ -1,0 +1,16 @@
+preset_id: horizon_flip
+display_name: Horizon Flip
+fov_start_deg: 95.0
+fov_end_deg: 82.0
+roll_flip_deg: 180.0
+shader_mode: equirect_roll_ramp
+polish:
+  lut_enabled: true
+  lut_name: cinematic
+  speed_ramp_enabled: true
+  slow_mo_factor: 0.5
+  transition_enabled: true
+  transition_type: whip_pan
+  captions_enabled: true
+  hook_title: "Wait for the flip"
+  cover_picker_enabled: true

@@ -1,0 +1,15 @@
+preset_id: world_anchored_loop
+display_name: World Anchored Loop
+fov_start_deg: 86.0
+fov_end_deg: 86.0
+roll_flip_deg: 0.0
+shader_mode: seamless_loop
+polish:
+  lut_enabled: true
+  lut_name: golden_hour
+  speed_ramp_enabled: true
+  slow_mo_factor: 0.5
+  transition_enabled: true
+  transition_type: match_cut
+  captions_enabled: false
+  cover_picker_enabled: true

@@ -1,0 +1,13 @@
+world_id: park
+frame_id: WORLD_ENU
+wgs84_anchor: { lat_deg: 13.6288, lon_deg: 79.4192, alt_amsl_m: 160.0 }
+dem_slope_max_rise_m: 4.0
+wind_zones:
+  - { zone_id: open_lawn, vx_mps: 2.0, vy_mps: -1.0, gust_std_mps: 1.5 }
+nfz_prisms:
+  - { nfz_id: heritage_pavilion_nfz, min_alt_amsl_m: 160.0, max_alt_amsl_m: 220.0, poly_enu: [[38, 12], [52, 12], [52, 26], [38, 26]] }
+acoustic_quiet_zones:
+  - { zone_id: heritage_walkway_quiet, poly_enu: [[30, 5], [58, 5], [58, 32], [30, 32]], max_tip_speed_ratio: 0.72, min_standoff_m: 10.0 }
+gps_denied_zones: []
+default_lighting: daylight
+replay_seed: 202601

@@ -1,0 +1,15 @@
+preset_id: split_reality_dual
+display_name: Split Reality Dual
+fov_start_deg: 90.0
+fov_end_deg: 90.0
+roll_flip_deg: 0.0
+shader_mode: dual_viewport_split
+polish:
+  lut_enabled: true
+  lut_name: cinematic
+  speed_ramp_enabled: false
+  slow_mo_factor: 1.0
+  transition_enabled: true
+  transition_type: mask_wipe
+  captions_enabled: true
+  cover_picker_enabled: true

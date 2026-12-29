@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "drone-failsafe-monitor"
+version = "1.0.0"
+description = "NED-safe dynamic health watchdog & shared Wh RTH energy feasibility model (S3-T3)"
+requires-python = ">=3.11"
+dependencies = [
+  "drone-contracts",
+  "drone-fc-bridge",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drone_failsafe_monitor"]

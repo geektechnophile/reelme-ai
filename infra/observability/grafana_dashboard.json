@@ -1,0 +1,12 @@
+{
+  "title": "Drone-Reel-Me SRE & Flight Safety Overview",
+  "schemaVersion": 39,
+  "panels": [
+    {"id": 1, "title": "Arbiter Preemption Latency p99 (ms)", "type": "timeseries"},
+    {"id": 2, "title": "Gateway Control RTT p95/p99 (ms)", "type": "timeseries"},
+    {"id": 3, "title": "WebRTC Packet Loss (%)", "type": "timeseries"},
+    {"id": 4, "title": "GPU Render Queue Depth & Cost ($/hr)", "type": "timeseries"},
+    {"id": 5, "title": "SLO Error Budget Remaining (%)", "type": "gauge"},
+    {"id": 6, "title": "Black-Box Ledger Integrity", "type": "stat"}
+  ]
+}

@@ -1,0 +1,7 @@
+preset_id: backlit_golden_hour
+sun_elevation_deg: 8.5
+sun_azimuth_deg: 262.0
+glare_intensity: 0.85
+exposure_bias_ev: -0.7
+dynamic_range_stops: 10.5
+notes: Forces closed-loop AI Director (S7-T4) to shift orbit azimuth off direct sun to avoid subject silhouette.

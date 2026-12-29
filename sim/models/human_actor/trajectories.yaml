@@ -1,0 +1,113 @@
+# Deterministic 30 Hz ENU actor trajectories + distractor bystanders + beacon dropouts (S2-T4)
+sample_rate_hz: 30
+default_duration_s: 320.0
+frame_id: WORLD_ENU
+
+trajectories:
+  walk_loop:
+    kind: loop_ellipse
+    radius_x_m: 14.0
+    radius_y_m: 9.0
+    speed_mps: 1.5
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    bystanders: [{ id: bys_1, offset_x_m: 4.0, offset_y_m: -3.0, speed_mps: 1.1 }]
+    beacon_dropout_windows_s: []
+    action_events: []
+
+  sprint_and_stop:
+    kind: sprint_stop_cycle
+    speed_mps: 6.0
+    sprint_s: 10.0
+    stop_s: 5.0
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    bystanders: []
+    beacon_dropout_windows_s: []
+    action_events: [{ at_s: 9.5, event_type: SPRINT_PEAK, confidence: 0.94 }]
+
+  sprint_bike_15mps:
+    kind: linear_track
+    speed_mps: 15.0
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    bystanders: [{ id: bys_cyclist_2, offset_x_m: 0.0, offset_y_m: 5.0, speed_mps: 8.0 }]
+    beacon_dropout_windows_s: [[40.0, 44.0]]
+    action_events: [{ at_s: 20.0, event_type: SPRINT_PEAK, confidence: 0.97 }]
+
+  jump_and_wave:
+    kind: loop_ellipse
+    radius_x_m: 8.0
+    radius_y_m: 6.0
+    speed_mps: 1.6
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    bystanders: []
+    beacon_dropout_windows_s: []
+    action_events:
+      - { at_s: 12.0, event_type: JUMP, confidence: 0.92 }
+      - { at_s: 28.0, event_type: ARM_WAVE, confidence: 0.90 }
+
+  summit_stop_pose:
+    kind: sprint_stop_cycle
+    speed_mps: 2.2
+    sprint_s: 18.0
+    stop_s: 12.0
+    z_m: 4.0
+    beacon_id: bcn_primary_01
+    bystanders: []
+    beacon_dropout_windows_s: []
+    action_events: [{ at_s: 18.5, event_type: SUMMIT_STOP, confidence: 0.95 }]
+
+  zigzag_trees:
+    kind: sine_slalom
+    speed_mps: 3.0
+    amp_y_m: 4.5
+    wavelength_m: 14.0
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    bystanders: []
+    beacon_dropout_windows_s: [[25.0, 27.0]]
+    action_events: [{ at_s: 14.0, event_type: HARD_TURN, confidence: 0.88 }]
+
+  occlusion_behind_pillar:
+    kind: linear_track
+    speed_mps: 2.0
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    occlusion_windows_s: [[8.0, 11.0]]
+    bystanders: []
+    beacon_dropout_windows_s: []
+    action_events: []
+
+  crowd_crossing_ambiguity:
+    kind: linear_track
+    speed_mps: 1.6
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    bystanders:
+      - { id: bys_match_a, offset_x_m: 0.0, offset_y_m: 0.4, speed_mps: 1.6 }
+      - { id: bys_match_b, offset_x_m: -0.3, offset_y_m: -0.5, speed_mps: 1.5 }
+    beacon_dropout_windows_s: [[15.0, 19.0]]
+    action_events: []
+
+  couple_side_by_side:
+    kind: loop_ellipse
+    radius_x_m: 10.0
+    radius_y_m: 7.0
+    speed_mps: 1.4
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    bystanders: [{ id: bys_partner, offset_x_m: 0.0, offset_y_m: 0.9, speed_mps: 1.4 }]
+    beacon_dropout_windows_s: []
+    action_events: []
+
+  forest_canopy_gps_denied:
+    kind: linear_track
+    speed_mps: 2.4
+    z_m: 0.0
+    beacon_id: bcn_primary_01
+    gps_denied_windows_s: [[16.0, 32.0]]
+    bystanders: []
+    beacon_dropout_windows_s: [[20.0, 23.0]]
+    action_events: []
