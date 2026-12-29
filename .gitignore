@@ -19,6 +19,7 @@ apps/operator-pwa/coverage/
 infra/tls/*.pem
 infra/tls/*.key
 *.env
+.env
 .env.*
 !.env.example
 
@@ -27,6 +28,12 @@ infra/tls/*.key
 Thumbs.db
 .vscode/
 .idea/
+
+# Supply-chain / CI artifacts
+.audit-requirements.txt
+sbom-requirements.txt
+sbom.cdx.json
+pip-audit.json
 
 # Runtime / Sim artifacts
 *.bag

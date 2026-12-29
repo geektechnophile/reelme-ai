@@ -114,12 +114,10 @@ Key directories:
 
 ### 3.1 Python Workspace (`.venv/`)
 ```bash
-# Create .venv and install all 16 workspace packages (editable) + dev tooling from uv.lock
+# Create .venv and install all 16 workspace packages (editable) + the gateway web stack
+# (fastapi, uvicorn, httpx are declared in pyproject.toml and pinned in uv.lock) + dev tooling.
+uv lock --check          # proves pyproject.toml and uv.lock agree (CI gate)
 uv sync --frozen --all-packages --dev
-
-# IMPORTANT: fastapi, uvicorn, starlette, and httpx are NOT currently pinned inside uv.lock.
-# Install them into .venv explicitly so services/gateway/app.py and FastAPI TestClient tests run:
-uv pip install --python .venv/bin/python "fastapi>=0.115" "uvicorn[standard]>=0.30" "httpx>=0.27"
 
 # Sanity-check installed versions
 .venv/bin/python -c "import drone_contracts, fastapi, uvicorn, pydantic, yaml, cryptography, jsonschema; print('Python env OK')"
@@ -213,7 +211,18 @@ bash sim/scripts/launch_sim.sh --world park --profile micro_under_2kg --dry-run
 
 ## 6. Environment Variables & Local Secrets
 
-Never commit secrets to Git. Export these in your shell or keep a local untracked `.env` file (add to `.gitignore` check before committing).
+**[`.env.example`](../.env.example) is the single source of truth** — it is annotated, grouped
+and complete; `services/platform/settings.py` validates every value at startup and aborts with
+the variable name plus the rule that failed (values are never echoed).
+
+```bash
+cp .env.example .env
+sed -i "s|^REELME_JWT_SECRET=.*|REELME_JWT_SECRET=$(openssl rand -hex 32)|" .env
+set -a && . ./.env && set +a
+```
+
+Never commit secrets to Git. `.env` is git-ignored; `.env.example` contains names and safe
+local defaults only.
 
 | Variable | Read By | Default / Requirement | Example (Dev Only) |
 |---|---|---|---|
@@ -468,20 +477,28 @@ Tables created (`18` total): `tenants`, `orgs`, `roles`, `users`, `drones`, `cre
 ## 12. Container Build, Kubernetes/KEDA, Observability & Release Security
 
 ### 12.1 Build & Run the Gateway Container (`Dockerfile`)
-> **Known `Dockerfile` Mismatches (Fix Before Prod Deployment):**
-> 1. `Dockerfile` runs `uv sync --frozen --no-dev --all-packages`, which currently does **not** install `fastapi`/`uvicorn` because they are not yet added to `pyproject.toml` / `uv.lock`.
-> 2. `Dockerfile`'s `CMD` references `services.gateway.app:app`, whereas `services/gateway/app.py` exports the factory `create_gateway_app() -> tuple[FastAPI, GatewayRuntime]` (not a module-level `app`).
->
-> **Recommended fix when shipping the container:**
-> - Add `fastapi>=0.115` and `uvicorn[standard]>=0.30` to `pyproject.toml` + re-lock with `uv lock`, and
-> - Add a thin ASGI module (e.g., `services/gateway/main.py`: `app, _ = create_gateway_app()`), and point `CMD` to `services.gateway.main:app`.
 
-Once updated, build and run:
+The image is a **multi-stage, non-root, healthchecked** build:
+
+| Property | Implementation |
+|---|---|
+| Reproducible deps | `uv sync --frozen --all-packages --no-install-project` against the committed `uv.lock`; the build fails if the lock drifts |
+| Pinned toolchain | `ARG PYTHON_IMAGE=python:3.11-slim-bookworm` + `ARG UV_VERSION=0.14.0` (pass a digest for immutable deploys) |
+| Small runtime | builders/wheels stay in stage 1; stage 2 has no compiler and no pip cache |
+| Non-root | `USER 10001:10001`, files owned by root and read-only to the app |
+| Signal handling | `tini` as PID 1 → SIGTERM reaches uvicorn, graceful drain bounded by `REELME_SHUTDOWN_GRACE_S` |
+| Health | `HEALTHCHECK` polls `/readyz` (readiness, not the ledger-scanning `/v1/healthz`) |
+| Entrypoint | `python -m services.gateway.main` → configuration is validated before the socket opens |
+
 ```bash
-docker build -t reelme-gateway:dev .
-docker run --rm -p 8080:8080 \
-  -e REELME_JWT_SECRET="$(openssl rand -hex 32)" \
-  reelme-gateway:dev
+docker build -t reelme-gateway:dev .            # or: make docker-build
+docker run --rm -p 8080:8080 --env-file .env reelme-gateway:dev
+# non-root + probes verified automatically by:  make docker-smoke   (also a CI job)
+
+# Immutable deploy (digest-pinned base, digest-pinned image tag recommended):
+docker build \
+  --build-arg PYTHON_IMAGE=python:3.11.10-slim-bookworm@sha256:<digest> \
+  --build-arg UV_VERSION=0.14.0 -t reelme-gateway:0.2.0 .
 ```
 
 ### 12.2 Kubernetes + KEDA GPU Render-Worker Autoscaler
@@ -541,8 +558,8 @@ Scales `reelme-render-worker` from `1` to `16` replicas on SQS queue length (`3`
 
 | Symptom / Gotcha | Cause | Resolution |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'fastapi'` or `'uvicorn'` after `uv sync` | `fastapi`, `uvicorn`, and `httpx` are not yet locked in `uv.lock` | Run `uv pip install --python .venv/bin/python "fastapi>=0.115" "uvicorn[standard]>=0.30" "httpx>=0.27"` (or add to `pyproject.toml` + `uv lock`) |
-| `Error loading ASGI app. Attribute "app" not found in module "services.gateway.app"` | `services/gateway/app.py` exports factory `create_gateway_app()` returning `(app, runtime)` | Launch via the Python wrapper in [Section 7.1](#71-start-the-gateway) (or add a thin `main.py` ASGI module before building `Dockerfile`) |
+| `ModuleNotFoundError: No module named 'fastapi'` or `'uvicorn'` after `uv sync` | A stale `.venv` predating the lockfile fix (the pre-hardening `uv.lock` omitted `fastapi`/`uvicorn`/`httpx`) | `uv lock --check && uv sync --frozen --all-packages --dev` — the lock now pins the web stack |
+| `Error loading ASGI app. Attribute "app" not found in module "services.gateway.app"` | `services/gateway/app.py` exports the factory `create_gateway_app()` returning `(app, runtime)`; the ASGI module is `services/gateway/main.py` | Run `python -m services.gateway.main`, or point uvicorn at `services.gateway.main:app` |
 | `ValueError: Gateway jwt_secret must be >= 16 bytes` | `REELME_JWT_SECRET` unset or too short | `export REELME_JWT_SECRET="$(openssl rand -hex 32)"` |
 | Caddy returns `502` on `/v1/ws/signaling` vs `/v1/*` | `sim/configs/caddy/Caddyfile` proxies `/v1/ws/signaling*` → `:8080` and `/v1/*` → `:8000` | Either run a second gateway instance on `:8080` or change the `/v1/ws/signaling*` target in `Caddyfile` to `host.docker.internal:8000` |
 | Phone browser blocks Mic / WebRTC / Service Worker | Non-HTTPS origin breaks Secure Context requirement | Generate certs via `bash sim/scripts/gen_local_tls.sh <LAN_IP>`, trust `rootCA.pem` on the phone, and access `https://<LAN_IP>:8443` |

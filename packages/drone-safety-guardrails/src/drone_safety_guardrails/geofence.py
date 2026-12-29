@@ -132,7 +132,16 @@ def make_cylinder_zone(
 ) -> AirspaceZone:
     if radius_m <= 0.0:
         raise GeofenceGeometryError("Cylinder radius_m must be > 0")
-    poly = orient(Point(center_enu[0], center_enu[1]).buffer(radius_m, quad_segs=max(4, segments // 4)), sign=1.0)
+    buffered = Point(center_enu[0], center_enu[1]).buffer(
+        radius_m, quad_segs=max(4, segments // 4)
+    )
+    if isinstance(buffered, MultiPolygon):
+        raise GeofenceGeometryError(
+            "Cylinder buffer produced a multi-part geometry; reduce radius or increase segments"
+        )
+    if not isinstance(buffered, Polygon):
+        raise GeofenceGeometryError("Cylinder buffer did not produce a polygonal geometry")
+    poly = orient(buffered, sign=1.0)
     return AirspaceZone(
         zone_id=zone_id,
         kind=kind,

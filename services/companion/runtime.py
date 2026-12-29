@@ -1,37 +1,38 @@
-"""Wired CompanionRuntime orchestrating gateway <-> agentic AI <-> guardrails <-> arbiter <-> FC (P0-P3)."""
+"""Wired CompanionRuntime orchestrating gateway <-> agentic AI <-> guardrails <-> arbiter <-> FC.
+
+Responsibilities (unchanged externally): own the safety policy, planner, guardrail
+negotiator, arbiter, failsafe monitor, FC adapter and black-box ledger, and expose
+``submit_prompt`` / ``apply_plan_control`` / ``current_telemetry``.
+
+What changed in this refactor (see ``docs/architecture/production_hardening_audit.md``):
+
+* construction is delegated to :mod:`services.companion.config` (no more 150-line
+  constructor and no ``os.getenv`` inside it),
+* the pilot home datum comes from validated settings instead of hardcoded coordinates,
+* telemetry streaming goes through :class:`TelemetrySource` (one generator, closed on
+  shutdown) instead of spawning an async generator per request,
+* the ledger is bounded, and the runtime exposes ``aclose()`` for graceful shutdown.
+"""
 
 from __future__ import annotations
 
 import hashlib
-import os
 import time
 from dataclasses import dataclass
 
 from infra.observability.black_box import FlightBlackBoxLedger
 
-from agentic_flight_director.negotiator import GuardrailNegotiator
-from agentic_flight_director.planner import (
-    DeterministicTemplateProvider,
-    LLMProvider,
-    PIIScrubber,
-    PromptPlanner,
-    TenantBudgetLimiter,
-)
+from agentic_flight_director.negotiator import GuardrailNegotiator, NegotiationOutcome
+from agentic_flight_director.planner import LLMProvider
 from drone_contracts.common import DualTimestamp, ExecutionContext
 from drone_contracts.enums import (
-    ActivityProfile,
     ArbiterMode,
     ClockSource,
     CommandSource,
     CoordinateFrame,
     GuardrailStatus,
 )
-from drone_contracts.telemetry import (
-    AcousticQuietProfile,
-    SafetyProfile,
-    TelemetryFrame,
-    VelocityCommand,
-)
+from drone_contracts.telemetry import SafetyProfile, TelemetryFrame, VelocityCommand
 from drone_control_arbiter.arbiter import (
     PRIORITY_MANUAL_APP,
     ArbiterConfig,
@@ -39,28 +40,23 @@ from drone_control_arbiter.arbiter import (
     ControlArbiter,
     SelfTestReport,
 )
-from drone_failsafe_monitor.energy_model import EnergyModelParams
-from drone_failsafe_monitor.monitor import FailsafeMonitor, WatchdogConfig
+from drone_failsafe_monitor.monitor import FailsafeMonitor
 from drone_fc_bridge.adapter import DroneAdapter
-from drone_fc_bridge.adapters.mavsdk import MavlinkSigningConfig
-from drone_fc_bridge.adapters.mavsdk_live import MavsdkLiveConfig, MavsdkLiveTransport
-from drone_fc_bridge.adapters.mock import MockDroneAdapter
-from drone_safety_guardrails.validator import (
-    AircraftState,
-    ConstantDem,
-    GuardrailValidator,
-    ValidatorConfig,
+from drone_safety_guardrails.validator import AircraftState, ConstantDem
+from services.companion.config import (
+    CompanionDeployment,
+    build_fc_adapter,
+    build_negotiator,
+    build_planner,
+    build_policy,
+    build_skill_registry,
+    build_watchdog_config,
 )
-from flight_skill_library.base import SignedAllowlist, SkillRegistry
-from flight_skill_library.cinematic import (
-    MVP_CINEMATIC_SKILL_IDS,
-    ClimbRevealSkill,
-    DollyPullbackSkill,
-    FollowBehindSkill,
-    HoldPositionSkill,
-    OrbitSubjectSkill,
-    ReturnToHomeSkill,
-)
+from services.companion.telemetry_source import TelemetrySource
+from services.platform.settings import Settings, get_settings
+
+# Altitudes below this are treated as "on the ground" when synthesising guardrail state.
+_MIN_EVAL_AGL_M = 3.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,82 +71,6 @@ class PromptSubmissionResult:
     audit_integrity_ok: bool
 
 
-def _default_policy() -> SafetyProfile:
-    return SafetyProfile(
-        profile_id="companion_default",
-        activity_profile=ActivityProfile.CASUAL,
-        max_speed_mps=6.0,
-        max_alt_agl_m=40.0,
-        min_safe_alt_agl_m=1.5,
-        max_tilt_deg=35.0,
-        max_descent_rate_mps=6.0,
-        max_wind_mps=10.0,
-        min_clearance_m=2.0,
-        hard_stop_clearance_m=1.0,
-        min_cell_voltage_v=3.45,
-        reserve_energy_wh=10.0,
-        min_gps_fix=3,
-        min_sats=8,
-        max_hdop=2.0,
-        manual_heartbeat_timeout_ms=1500,
-        link_loss_hover_wait_s=5.0,
-        command_ttl_ms=250,
-        telemetry_stale_ms=500,
-        min_free_storage_mb=2048,
-        vlos_max_range_m=300.0,
-        allow_crowd_overflight=False,
-        bystander_blur_mandatory=True,
-        acoustic_quiet_profile=AcousticQuietProfile(enabled=False, max_tip_speed_ratio=0.9, min_standoff_m=5.0),
-        retention_ttl_days=30,
-    )
-
-
-def _energy_params() -> EnergyModelParams:
-    return EnergyModelParams(
-        mass_kg=1.28,
-        hover_power_w=160.0,
-        cruise_speed_mps=6.0,
-        climb_speed_mps=2.5,
-        descent_speed_mps=2.0,
-        climb_power_multiplier=1.35,
-        descent_power_multiplier=0.85,
-        propulsion_efficiency=0.78,
-        cold_temp_threshold_c=5.0,
-        cold_temp_penalty_per_c=0.015,
-        warn_margin_wh=6.0,
-    )
-
-
-def _build_skill_registry() -> SkillRegistry:
-    allow = SignedAllowlist.from_names(MVP_CINEMATIC_SKILL_IDS, signature_valid=True)
-    reg = SkillRegistry(allow)
-    for cls in (
-        FollowBehindSkill,
-        OrbitSubjectSkill,
-        ClimbRevealSkill,
-        DollyPullbackSkill,
-        HoldPositionSkill,
-        ReturnToHomeSkill,
-    ):
-        reg.register(cls)
-    return reg
-
-
-def _build_fc_adapter(ctx: ExecutionContext) -> DroneAdapter:
-    backend = os.getenv("REELME_FC_BACKEND", "mock").strip().lower()
-    if backend == "mavsdk":
-        key_hex = os.getenv("REELME_MAVLINK_KEY_HEX", "").strip()
-        key_bytes = bytes.fromhex(key_hex) if len(key_hex) >= 64 else None
-        return MavsdkLiveTransport(
-            ctx,
-            MavsdkLiveConfig(
-                system_address=os.getenv("REELME_MAVSDK_URL", "udpin://0.0.0.0:14540"),
-                signing=MavlinkSigningConfig(link_id=1, secret_key=key_bytes, required=key_bytes is not None),
-            ),
-        )
-    return MockDroneAdapter(ctx, base_home_amsl_m=160.0)
-
-
 class CompanionRuntime:
     """Single executable runtime wiring AI planner, guardrails, arbiter, failsafe, FC & ledger."""
 
@@ -160,8 +80,11 @@ class CompanionRuntime:
         policy: SafetyProfile | None = None,
         llm_provider: LLMProvider | None = None,
         fc_adapter: DroneAdapter | None = None,
+        settings: Settings | None = None,
     ) -> None:
-        self.policy = policy or _default_policy()
+        self.settings = settings or get_settings()
+        self.deployment = CompanionDeployment.from_settings(self.settings)
+        self.policy = policy or build_policy()
         self.policy_hash = "sha256:" + hashlib.sha256(self.policy.model_dump_json().encode()).hexdigest()
         self.context = ExecutionContext(
             tenant_id="tnt_companion",
@@ -173,22 +96,11 @@ class CompanionRuntime:
             command_id="cmd_01",
             correlation_id="cor_01",
         )
-        self.fc_adapter: DroneAdapter = fc_adapter or _build_fc_adapter(self.context)
-        self._fc_connected = False
-        self.registry = _build_skill_registry()
-        self.ledger = FlightBlackBoxLedger()
-        self.monitor = FailsafeMonitor(
-            WatchdogConfig(
-                energy_params=_energy_params(),
-                safe_rth_alt_agl_m=10.0,
-                max_ekf_variance=0.4,
-                min_rc_rssi_pct=20.0,
-                max_battery_temp_c=60.0,
-                debounce_ms=200,
-                hysteresis_clear_ms=500,
-                min_vio_confidence=0.45,
-            )
-        )
+        self.fc_adapter: DroneAdapter = fc_adapter or build_fc_adapter(self.context, self.settings)
+        self.telemetry = TelemetrySource(self.fc_adapter)
+        self.registry = build_skill_registry()
+        self.ledger = FlightBlackBoxLedger(max_entries=self.settings.ledger_max_entries)
+        self.monitor = FailsafeMonitor(build_watchdog_config(self.deployment.aircraft_mass_kg))
         self.arbiter = ControlArbiter(
             ArbiterConfig(
                 obstacle_resume_hysteresis_ms=400,
@@ -201,28 +113,13 @@ class CompanionRuntime:
                 manage_gc=False,
             )
         )
-        validator = GuardrailValidator(
-            ValidatorConfig(
-                expected_policy_hash=self.policy_hash,
-                energy_params=_energy_params(),
-                aircraft_mass_kg=1.28,
-                max_excess_thrust_n=18.0,
-                gravity_mps2=9.81,
-                reaction_time_s=0.25,
-                sensor_lookahead_m=16.0,
-                airspace_ceiling_agl_m=120.0,
-                safe_rth_alt_agl_m=15.0,
-                step_power_multiplier=1.1,
-            )
+        self.negotiator: GuardrailNegotiator = build_negotiator(
+            policy_hash=self.policy_hash, mass_kg=self.deployment.aircraft_mass_kg
         )
-        self.negotiator = GuardrailNegotiator(validator)
-        fallback = DeterministicTemplateProvider(provider_name="local_template_fallback", model_version="template-v1")
-        self.planner = PromptPlanner(
-            primary_provider=llm_provider or fallback,
-            fallback_provider=fallback,
-            scrubber=PIIScrubber(home_lat_deg=13.6288, home_lon_deg=79.4192),
+        self.planner = build_planner(
+            primary_provider=llm_provider,
             registry=self.registry,
-            budget_limiter=TenantBudgetLimiter(max_requests_per_min=120, max_tokens_per_min=120_000),
+            deployment=self.deployment,
         )
         self.armed = False
         self._last_mode = ArbiterMode.IDLE
@@ -230,31 +127,46 @@ class CompanionRuntime:
         self.prompts_processed = 0
         self.prompts_blocked = 0
         self.guardrail_rejections = 0
-        boot_ts = DualTimestamp(
-            monotonic_ns=time.monotonic_ns(),
-            utc_wall_ns=time.time_ns(),
-            clock_source=ClockSource.FC_SYNC,
-            clock_uncertainty_ms=1.0,
-        )
+        self._closed = False
         self.arbiter.run_self_test(
             SelfTestReport(
                 config_signature_valid=True,
                 fc_link_healthy=True,
                 frame_check_ok=True,
             ),
-            timestamp=boot_ts,
+            timestamp=self._boot_timestamp(),
             context=self.context,
             policy_hash=self.policy_hash,
         )
 
+    # --- lifecycle -------------------------------------------------------------
+    def _boot_timestamp(self) -> DualTimestamp:
+        return DualTimestamp(
+            monotonic_ns=time.monotonic_ns(),
+            utc_wall_ns=time.time_ns(),
+            clock_source=ClockSource.FC_SYNC,
+            clock_uncertainty_ms=1.0,
+        )
+
+    async def aclose(self) -> None:
+        """Release flight-controller resources (idempotent, safe on SIGTERM)."""
+        if self._closed:
+            return
+        self._closed = True
+        await self.telemetry.aclose()
+
+    @property
+    def fc_connected(self) -> bool:
+        return self.telemetry.connected
+
+    # --- public API ------------------------------------------------------------
     async def current_telemetry(self) -> TelemetryFrame:
-        if not self._fc_connected:
-            await self.fc_adapter.connect()
-            self._fc_connected = True
-        frame = await self.fc_adapter.telemetry_stream().__anext__()
+        frame = await self.telemetry.current()
         return frame.model_copy(update={"armed": self.armed, "active_mode": self._last_mode})
 
-    async def submit_prompt(self, *, prompt: str, actor_id: str, tenant_id: str) -> PromptSubmissionResult:
+    async def submit_prompt(
+        self, *, prompt: str, actor_id: str, tenant_id: str
+    ) -> PromptSubmissionResult:
         now_ns = time.monotonic_ns()
         utc_ns = time.time_ns()
         frame = await self.current_telemetry()
@@ -269,27 +181,12 @@ class CompanionRuntime:
             context=ctx,
             now_utc_ns=utc_ns,
         )
-        agl = float(frame.agl_m) if frame.agl_m is not None else 3.0
-        wind = frame.wind_est_vx_vy_mps if frame.wind_est_vx_vy_mps is not None else (0.0, 0.0)
-        state = AircraftState(
-            position_enu_m=(0.0, 0.0, max(agl, 3.0)),
-            alt_amsl_m=frame.alt_m,
-            agl_rangefinder_m=max(agl, 3.0),
-            wind_ned_mps=wind,
-            battery_remaining_wh=frame.energy_remaining_wh,
-            battery_soh_pct=frame.battery_soh_pct,
-            battery_temp_c=frame.battery_temp_c,
-            battery_cell_voltages_v=tuple(frame.battery_cell_voltages_v),
-            home_enu_m=(0.0, 0.0),
-            home_amsl_m=160.0,
-            now_utc_ns=utc_ns,
-        )
-        outcome = self.negotiator.negotiate(
+        outcome: NegotiationOutcome = self.negotiator.negotiate(
             planner_result=planner_res,
-            state=state,
+            state=self._aircraft_state(frame, utc_ns),
             policy=self.policy,
             policy_hash=self.policy_hash,
-            dem=ConstantDem(160.0),
+            dem=ConstantDem(self.deployment.home_amsl_m),
             context=ctx,
             monotonic_ns=now_ns,
         )
@@ -327,12 +224,7 @@ class CompanionRuntime:
 
     async def apply_plan_control(self, action: str, actor_id: str) -> ArbiterMode:
         now_ns = time.monotonic_ns()
-        ts = DualTimestamp(
-            monotonic_ns=now_ns,
-            utc_wall_ns=time.time_ns(),
-            clock_source=ClockSource.FC_SYNC,
-            clock_uncertainty_ms=1.0,
-        )
+        ts = self._boot_timestamp()
         frame = await self.current_telemetry()
         events = self.monitor.evaluate(frame, self.policy, (0.0, 0.0), now_ns)
         out = self.arbiter.step(
@@ -374,3 +266,22 @@ class CompanionRuntime:
             payload={"action": action, "active_mode": out.active_mode.value},
         )
         return out.active_mode
+
+    # --- internals -------------------------------------------------------------
+    def _aircraft_state(self, frame: TelemetryFrame, utc_ns: int) -> AircraftState:
+        agl = float(frame.agl_m) if frame.agl_m is not None else _MIN_EVAL_AGL_M
+        eval_agl = max(agl, _MIN_EVAL_AGL_M)
+        wind = frame.wind_est_vx_vy_mps if frame.wind_est_vx_vy_mps is not None else (0.0, 0.0)
+        return AircraftState(
+            position_enu_m=(0.0, 0.0, eval_agl),
+            alt_amsl_m=frame.alt_m,
+            agl_rangefinder_m=eval_agl,
+            wind_ned_mps=wind,
+            battery_remaining_wh=frame.energy_remaining_wh,
+            battery_soh_pct=frame.battery_soh_pct,
+            battery_temp_c=frame.battery_temp_c,
+            battery_cell_voltages_v=tuple(frame.battery_cell_voltages_v),
+            home_enu_m=(0.0, 0.0),
+            home_amsl_m=self.deployment.home_amsl_m,
+            now_utc_ns=utc_ns,
+        )
