@@ -4,7 +4,13 @@ import json
 import sys
 from pathlib import Path
 
-from drone_contracts import CONTRACT_SCHEMA_VERSION
+# Standalone-friendly: works whether the workspace packages are installed
+# (`uv sync --all-packages`) or the script is run straight from a checkout.
+for _src in sorted((Path(__file__).resolve().parents[2] / "packages").glob("*/src")):
+    if str(_src) not in sys.path:
+        sys.path.insert(0, str(_src))
+
+from drone_contracts import CONTRACT_SCHEMA_VERSION  # noqa: E402
 
 SCHEMA_DIR = Path("packages/drone-contracts/schemas")
 MANIFEST_FILE = SCHEMA_DIR / "manifest.json"

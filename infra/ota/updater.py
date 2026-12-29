@@ -4,14 +4,30 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
-from typing import Literal
+from typing import Final, Literal
 
 from dynamic_config_loader.signing import PublicKeyProvider, verify_payload_signature
+
+_SHA256_HEX_RE: Final = re.compile(r"^[0-9a-f]{64}$")
+_SEMVER_RE: Final = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$")
 
 
 class OtaBlockedAirborneError(RuntimeError):
     """Raised if an OTA flash/switch is attempted while drone is armed or airborne."""
+
+
+class OtaDowngradeError(ValueError):
+    """Raised when a bundle would move the aircraft to an older version."""
+
+
+def parse_semver(version: str) -> tuple[int, int, int]:
+    """Parse ``MAJOR.MINOR.PATCH`` (prerelease/build metadata ignored for ordering)."""
+    match = _SEMVER_RE.match(version.strip())
+    if match is None:
+        raise ValueError(f"Invalid semantic version: {version!r}")
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,14 +86,27 @@ class SignedAbOtaUpdater:
             allow_unsigned=False,
         )
 
-        # Verify SHA-256 format integrity
+        # Verify SHA-256 format integrity (length *and* hex charset: a 64-char string of
+        # non-hex characters previously passed and would fail only at flash time).
         for label, digest in (
             ("rootfs", bundle.rootfs_sha256),
             ("container", bundle.container_sha256),
             ("model_weights", bundle.model_weights_sha256),
         ):
-            if len(digest) != 64:
-                raise ValueError(f"Invalid {label} SHA-256 digest length")
+            if not _SHA256_HEX_RE.match(digest):
+                raise ValueError(f"Invalid {label} SHA-256 digest (expected 64 hex characters)")
+
+        # Refuse silent downgrades: an attacker who can replay an old signed bundle must not
+        # be able to roll the fleet back to a version with a known vulnerability.
+        current_version = (
+            self.state.slot_a_version
+            if self.state.active_slot == "A"
+            else (self.state.slot_b_version or self.state.slot_a_version)
+        )
+        if parse_semver(bundle.version) < parse_semver(current_version):
+            raise OtaDowngradeError(
+                f"Bundle {bundle.version} is older than active version {current_version}"
+            )
 
         prev_slot = self.state.active_slot
         target_slot: Literal["A", "B"] = "B" if prev_slot == "A" else "A"

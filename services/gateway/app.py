@@ -1,323 +1,222 @@
-"""Hardened FastAPI /v1/ Real-Time Gateway wired to CompanionRuntime & pluggable AI/STT (S8/P0-P3)."""
+"""Composition root for the hardened FastAPI /v1/ Real-Time Gateway.
+
+This module is intentionally thin: it validates configuration, constructs the runtime
+container, installs cross-cutting middleware/handlers and mounts the routers. All route
+behaviour lives in :mod:`services.gateway.routes`, authentication in
+:mod:`services.gateway.deps`, and cross-cutting production concerns in
+:mod:`services.platform`.
+
+External behaviour is unchanged: the same ``/v1/`` paths, payloads, status codes and the
+``(app, runtime)`` return contract. Additions are limited to ``/healthz``, ``/readyz`` and
+a handful of response headers.
+"""
 
 from __future__ import annotations
 
-import os
-import time
-from dataclasses import dataclass
-from typing import Any
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any, Final
 
-from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel
 
-from drone_contracts import SubjectSelection
 from services.companion.runtime import CompanionRuntime
-from services.gateway.auth import (
-    AuthError,
-    ControlLeaseManager,
-    RateLimiter,
-    ReplayGuard,
-    Role,
-    verify_jwt,
+from services.gateway.auth import ControlLeaseManager, RateLimiter, ReplayGuard
+from services.gateway.clients import (
+    SttClient,
+    create_llm_provider_from_env,
+    create_stt_client_from_env,
 )
-from services.gateway.clients import SttClient, create_stt_client_from_env
-from services.gateway.preflight import PreflightGate, PreflightSubmission
+from services.gateway.metrics import GatewayMetrics
+from services.gateway.preflight import PreflightGate
+from services.gateway.routes import agent, auth, control, health, preflight, ws
+from services.gateway.state import GatewayRuntime
 from services.gateway.webrtc.signaling import WebRtcSignalingHub
+from services.platform.errors import install_exception_handlers
+from services.platform.http import UpstreamClient
+from services.platform.logging import configure_logging, get_logger
+from services.platform.metrics import MetricsRegistry
+from services.platform.middleware import (
+    BodySizeLimitMiddleware,
+    RequestContextMiddleware,
+    RequestHooks,
+    RequestTimeoutMiddleware,
+)
+from services.platform.settings import MIN_JWT_SECRET_BYTES_LOCAL, Settings, get_settings
 
-MAX_PAYLOAD_BYTES = 65_536
-
-
-class PromptRequest(BaseModel):
-    prompt: str
-
-
-class SttRequest(BaseModel):
-    audio_b64: str
-    language: str = "en-IN"
-
-
-class LeaseRequest(BaseModel):
-    force_takeover: bool = False
-
-
-class PlanControlRequest(BaseModel):
-    action: str  # "pause" | "resume" | "skip_step" | "retry_shot" | "stop_recording" | "abort_salvage"
+GATEWAY_VERSION: Final[str] = "1.2.0"
+_WILDCARD_ORIGIN: Final[str] = "*"
 
 
-@dataclass
-class GatewayRuntime:
-    jwt_secret: bytes
-    leases: ControlLeaseManager
-    replay: ReplayGuard
-    rate_limit: RateLimiter
-    preflight: PreflightGate
-    signaling: WebRtcSignalingHub
-    companion: CompanionRuntime
-    stt_client: SttClient
-    last_heartbeat_ns: int = 0
-    armed: bool = False
-    selected_subject: SubjectSelection | None = None
-    last_plan_action: str | None = None
-    requests_total: int = 0
+class GatewayRequestHooks(RequestHooks):
+    """Feeds the request metric families from the ASGI middleware."""
+
+    __slots__ = ("_metrics", "_runtime")
+
+    def __init__(self, metrics: GatewayMetrics) -> None:
+        self._metrics = metrics
+        self._runtime: GatewayRuntime | None = None
+
+    def bind(self, runtime: GatewayRuntime) -> None:
+        self._runtime = runtime
+
+    def on_request_start(self) -> None:
+        self._metrics.inflight_requests.inc()
+
+    def on_request_end(
+        self, *, method: str, route: str, status: int, duration_s: float
+    ) -> None:
+        self._metrics.inflight_requests.dec()
+        self._metrics.observe_request(
+            method=method, route=route, status=status, duration_s=duration_s
+        )
+        if self._runtime is not None:
+            self._runtime.requests_total += 1
+
+
+def _resolve_settings(
+    settings: Settings | None,
+    *,
+    allowed_origins: tuple[str, ...] | None,
+    rate_limit_per_s: int | None,
+) -> Settings:
+    resolved = settings or get_settings()
+    updates: dict[str, Any] = {}
+    if allowed_origins is not None:
+        cleaned = tuple(origin.strip() for origin in allowed_origins if origin.strip())
+        if _WILDCARD_ORIGIN in cleaned:
+            raise ValueError(
+                "allowed_origins cannot contain '*' while credentialed CORS is enabled"
+            )
+        updates["allowed_origins"] = cleaned or resolved.allowed_origins
+    if rate_limit_per_s is not None:
+        if rate_limit_per_s <= 0:
+            raise ValueError("rate_limit_per_s must be positive")
+        updates["rate_limit_per_s"] = rate_limit_per_s
+    return resolved.model_copy(update=updates) if updates else resolved
+
+
+def _resolve_secret(explicit: bytes | None, settings: Settings) -> bytes:
+    secret = explicit if explicit is not None else settings.jwt_secret_bytes
+    if len(secret) < MIN_JWT_SECRET_BYTES_LOCAL:
+        raise ValueError(
+            f"Gateway jwt_secret must be >= {MIN_JWT_SECRET_BYTES_LOCAL} bytes "
+            "(set REELME_JWT_SECRET)"
+        )
+    return secret
 
 
 def create_gateway_app(
     *,
     jwt_secret: bytes | None = None,
-    allowed_origins: tuple[str, ...] = ("https://cockpit.reelme.local",),
-    rate_limit_per_s: int = 40,
+    allowed_origins: tuple[str, ...] | None = None,
+    rate_limit_per_s: int | None = None,
     companion: CompanionRuntime | None = None,
     stt_client: SttClient | None = None,
+    settings: Settings | None = None,
+    metrics_registry: MetricsRegistry | None = None,
 ) -> tuple[FastAPI, GatewayRuntime]:
-    secret = jwt_secret or os.getenv("REELME_JWT_SECRET", "").encode("utf-8")
-    if len(secret) < 16:
-        raise ValueError("Gateway jwt_secret must be >= 16 bytes (set REELME_JWT_SECRET)")
+    """Build the gateway application and its runtime container."""
+    resolved = _resolve_settings(
+        settings, allowed_origins=allowed_origins, rate_limit_per_s=rate_limit_per_s
+    )
+    secret = _resolve_secret(jwt_secret, resolved)
+    configure_logging(
+        level=resolved.log_level,
+        log_format=resolved.log_format,
+        service=resolved.service_name,
+    )
+    log = get_logger("gateway")
 
-    wired_companion = companion or CompanionRuntime()
-    wired_stt = stt_client or create_stt_client_from_env()
+    metrics = GatewayMetrics.build(metrics_registry)
+    http_client = UpstreamClient(resolved)
+    wired_companion = companion or CompanionRuntime(
+        llm_provider=create_llm_provider_from_env(resolved, http=http_client),
+        settings=resolved,
+    )
+    wired_stt = stt_client or create_stt_client_from_env(resolved, http=http_client)
 
     runtime = GatewayRuntime(
+        settings=resolved,
         jwt_secret=secret,
-        leases=ControlLeaseManager(),
-        replay=ReplayGuard(),
-        rate_limit=RateLimiter(max_requests=rate_limit_per_s, window_s=1.0),
+        leases=ControlLeaseManager(max_audit_entries=resolved.lease_audit_max_entries),
+        replay=ReplayGuard(
+            max_nonces=resolved.replay_nonce_max_entries,
+            max_sessions=resolved.rate_limit_max_keys,
+        ),
+        rate_limit=RateLimiter(
+            max_requests=resolved.rate_limit_per_s,
+            window_s=1.0,
+            max_keys=resolved.rate_limit_max_keys,
+        ),
         preflight=PreflightGate(),
-        signaling=WebRtcSignalingHub(),
+        signaling=WebRtcSignalingHub(
+            settings=resolved, packet_loss_gauge=metrics.webrtc_packet_loss_pct
+        ),
         companion=wired_companion,
         stt_client=wired_stt,
+        metrics=metrics,
+        http=http_client,
     )
 
-    app = FastAPI(title="drone-reel-me Real-Time Gateway", version="1.1.0")
+    hooks = GatewayRequestHooks(metrics)
+    hooks.bind(runtime)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        log.info("gateway_started", extra={"event": "gateway_started"})
+        try:
+            yield
+        finally:
+            runtime.shutting_down = True
+            await http_client.aclose()
+            await wired_companion.aclose()
+            log.info("gateway_stopped", extra={"event": "gateway_stopped"})
+
+    app = FastAPI(
+        title="drone-reel-me Real-Time Gateway",
+        version=GATEWAY_VERSION,
+        lifespan=lifespan,
+        docs_url=None if resolved.is_production else "/docs",
+        redoc_url=None if resolved.is_production else "/redoc",
+        openapi_url=None if resolved.is_production else "/openapi.json",
+    )
+    app.state.runtime = runtime
+    app.state.settings = resolved
+
+    # Starlette applies middleware in reverse registration order: the last one added is the
+    # outermost. Request context must wrap everything (so logs/metrics cover CORS
+    # preflights and rejections), and the body limit must run before the app reads a body.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=list(allowed_origins),
+        allow_origins=list(resolved.allowed_origins),
         allow_credentials=True,
         allow_methods=["GET", "POST"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "traceparent",
+            "X-Request-ID",
+            "X-Correlation-ID",
+        ],
+        expose_headers=["X-Request-ID", "X-Correlation-ID", "traceparent"],
+        max_age=600,
     )
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=resolved.max_payload_bytes,
+        overrides={"/v1/stt/transcribe": resolved.stt_max_audio_b64_chars},
+    )
+    app.add_middleware(RequestTimeoutMiddleware, timeout_s=resolved.request_timeout_s)
+    app.add_middleware(RequestContextMiddleware, hooks=hooks)
 
-    @app.middleware("http")
-    async def _cap_payload_size(request: Request, call_next: Any) -> Any:
-        runtime.requests_total += 1
-        content_len = request.headers.get("content-length")
-        if content_len and int(content_len) > MAX_PAYLOAD_BYTES:
-            raise HTTPException(status_code=413, detail="Payload exceeds max allowed size")
-        return await call_next(request)
+    install_exception_handlers(app)
 
-    def _auth(authorization: str | None) -> Any:
-        if not authorization or not authorization.startswith("Bearer "):
-            raise HTTPException(status_code=401, detail="Missing Bearer token")
-        try:
-            claims = verify_jwt(authorization[7:], runtime.jwt_secret)
-        except AuthError as exc:
-            raise HTTPException(status_code=401, detail=str(exc)) from exc
-        if not runtime.rate_limit.allow(claims.sub):
-            raise HTTPException(status_code=429, detail="Rate limit exceeded")
-        return claims
-
-    @app.get("/v1/healthz")
-    async def healthz() -> dict[str, object]:
-        ok, tampered_seq = runtime.companion.ledger.verify_integrity()
-        return {
-            "status": "ok" if ok else "degraded",
-            "black_box_integrity_ok": ok,
-            "tampered_seq_id": tampered_seq,
-            "armed": runtime.armed,
-            "prompts_processed": runtime.companion.prompts_processed,
-        }
-
-    @app.get("/v1/metrics", response_class=PlainTextResponse)
-    async def metrics() -> str:
-        ok, _ = runtime.companion.ledger.verify_integrity()
-        return "\n".join(
-            [
-                "# HELP reelme_gateway_requests_total Total HTTP requests served.",
-                "# TYPE reelme_gateway_requests_total counter",
-                f"reelme_gateway_requests_total {runtime.requests_total}",
-                "# HELP reelme_black_box_integrity_ok 1 when hash-chained ledger verifies cleanly.",
-                "# TYPE reelme_black_box_integrity_ok gauge",
-                f"reelme_black_box_integrity_ok {1 if ok else 0}",
-                "# HELP reelme_prompts_processed_total Total AI prompts routed through guardrails.",
-                "# TYPE reelme_prompts_processed_total counter",
-                f"reelme_prompts_processed_total {runtime.companion.prompts_processed}",
-                "# HELP reelme_prompts_blocked_total Prompts blocked by injection or guardrail rejection.",
-                "# TYPE reelme_prompts_blocked_total counter",
-                f"reelme_prompts_blocked_total {runtime.companion.prompts_blocked}",
-                "",
-            ]
-        )
-
-    @app.post("/v1/auth/lease")
-    async def acquire_lease(body: LeaseRequest, authorization: str | None = Header(default=None)) -> dict[str, object]:
-        claims = _auth(authorization)
-        try:
-            lease = runtime.leases.acquire(claims, force_takeover=body.force_takeover)
-        except AuthError as exc:
-            raise HTTPException(status_code=403, detail=str(exc)) from exc
-        return {
-            "pilot_lease_id": lease.pilot_lease_id,
-            "epoch": lease.epoch,
-            "holder_user_id": lease.holder_user_id,
-        }
-
-    @app.post("/v1/preflight/submit")
-    async def submit_preflight(
-        body: PreflightSubmission, authorization: str | None = Header(default=None)
-    ) -> dict[str, object]:
-        claims = _auth(authorization)
-        att = runtime.preflight.evaluate(body, now_utc_ns=time.time_ns())
-        runtime.companion.ledger.append(
-            mission_id=runtime.companion.context.mission_id,
-            correlation_id=runtime.companion.context.correlation_id,
-            stage="PREFLIGHT_SUBMIT",
-            actor_id=claims.sub,
-            payload={"passed": att.passed, "status": att.summary_card_status, "digest": att.digest_sha256},
-        )
-        return {
-            "attestation_id": att.attestation_id,
-            "passed": att.passed,
-            "summary_card_status": att.summary_card_status,
-            "summary_message": att.summary_message,
-            "blocking_items": list(att.blocking_items),
-            "digest_sha256": att.digest_sha256,
-        }
-
-    @app.post("/v1/arm")
-    async def arm_aircraft(authorization: str | None = Header(default=None)) -> dict[str, object]:
-        claims = _auth(authorization)
-        if claims.role not in (Role.PILOT, Role.SAFETY_SUPERVISOR, Role.ADMIN):
-            raise HTTPException(status_code=403, detail="Insufficient role to arm")
-        try:
-            att = runtime.preflight.require_cleared_for_arm()
-        except PermissionError as exc:
-            raise HTTPException(status_code=412, detail=str(exc)) from exc
-        runtime.armed = True
-        runtime.companion.armed = True
-        runtime.companion.ledger.append(
-            mission_id=runtime.companion.context.mission_id,
-            correlation_id=runtime.companion.context.correlation_id,
-            stage="AIRCRAFT_ARMED",
-            actor_id=claims.sub,
-            payload={"attestation_id": att.attestation_id},
-        )
-        return {"armed": True, "attestation_id": att.attestation_id}
-
-    @app.post("/v1/subject/select")
-    async def select_subject(
-        body: SubjectSelection, authorization: str | None = Header(default=None)
-    ) -> dict[str, object]:
-        _auth(authorization)
-        runtime.selected_subject = body
-        return {"accepted": True, "track_id": body.track_id}
-
-    @app.post("/v1/agent/prompt")
-    async def agent_prompt(
-        body: PromptRequest, authorization: str | None = Header(default=None)
-    ) -> dict[str, object]:
-        claims = _auth(authorization)
-        res = await runtime.companion.submit_prompt(
-            prompt=body.prompt,
-            actor_id=claims.sub,
-            tenant_id=claims.tenant_id,
-        )
-        return {
-            "accepted": not res.injection_blocked,
-            "plan_id": res.plan_id,
-            "decision_status": res.decision_status,
-            "operator_message": res.operator_message,
-            "injection_blocked": res.injection_blocked,
-            "provider_name": res.provider_name,
-            "sanitized_length": len(body.prompt),
-            "policy_hash": res.policy_hash,
-            "black_box_seq_id": res.black_box_seq_id,
-            "audit_integrity_ok": res.audit_integrity_ok,
-            "status": "REJECTED_BY_GUARDRAILS" if res.injection_blocked else "GUARDRAIL_NEGOTIATED",
-        }
-
-    @app.post("/v1/stt/transcribe")
-    async def stt_transcribe(
-        body: SttRequest, authorization: str | None = Header(default=None)
-    ) -> dict[str, object]:
-        _auth(authorization)
-        stt = await runtime.stt_client.transcribe(audio_b64=body.audio_b64, language=body.language)
-        return {
-            "engine": stt.engine,
-            "language": stt.language,
-            "transcript": stt.transcript,
-            "available": stt.available,
-            "bytes_received": stt.bytes_received,
-        }
-
-    @app.post("/v1/plan/control")
-    async def plan_control(
-        body: PlanControlRequest, authorization: str | None = Header(default=None)
-    ) -> dict[str, object]:
-        claims = _auth(authorization)
-        allowed = {"pause", "resume", "skip_step", "retry_shot", "stop_recording", "abort_salvage"}
-        if body.action not in allowed:
-            raise HTTPException(status_code=400, detail=f"Unsupported plan control action: {body.action}")
-        active_mode = await runtime.companion.apply_plan_control(body.action, claims.sub)
-        runtime.last_plan_action = body.action
-        return {"action": body.action, "status": "APPLIED", "active_mode": active_mode.value}
-
-    @app.websocket("/v1/ws/control")
-    async def ws_control(ws: WebSocket) -> None:
-        token = ws.query_params.get("token", "")
-        try:
-            claims = verify_jwt(token, runtime.jwt_secret)
-        except AuthError:
-            await ws.close(code=1008)
-            return
-        await ws.accept()
-        try:
-            while True:
-                msg = await ws.receive_json()
-                runtime.leases.validate_holder(
-                    claims.sub, str(msg.get("pilot_lease_id", "")), int(msg.get("epoch", -1))
-                )
-                runtime.replay.check(
-                    claims.sub, int(msg.get("seq_num", -1)), str(msg.get("nonce", ""))
-                )
-                runtime.last_heartbeat_ns = time.monotonic_ns()
-                await ws.send_json({"ack_seq": int(msg["seq_num"]), "recv_ns": runtime.last_heartbeat_ns})
-        except AuthError as exc:
-            await ws.send_json({"error": str(exc)})
-            await ws.close(code=1008)
-        except WebSocketDisconnect:
-            return
-
-    @app.websocket("/v1/ws/telemetry")
-    async def ws_telemetry(ws: WebSocket) -> None:
-        token = ws.query_params.get("token", "")
-        try:
-            verify_jwt(token, runtime.jwt_secret)
-        except AuthError:
-            await ws.close(code=1008)
-            return
-        await ws.accept()
-        frame = await runtime.companion.current_telemetry()
-        await ws.send_json(frame.model_dump(mode="json"))
-        await ws.close(code=1000)
-
-    @app.websocket("/v1/ws/signaling")
-    async def ws_signaling(ws: WebSocket) -> None:
-        token = ws.query_params.get("token", "")
-        try:
-            claims = verify_jwt(token, runtime.jwt_secret)
-        except AuthError:
-            await ws.close(code=1008)
-            return
-        await ws.accept()
-        msg = await ws.receive_json()
-        try:
-            reply = runtime.signaling.handle_signal(claims.sub, msg)
-        except ValueError as exc:
-            await ws.send_json({"error": str(exc)})
-            await ws.close(code=1003)
-            return
-        await ws.send_json(reply)
-        await ws.close(code=1000)
+    app.include_router(health.router)
+    app.include_router(auth.router)
+    app.include_router(preflight.router)
+    app.include_router(control.router)
+    app.include_router(agent.router)
+    app.include_router(ws.router)
 
     return app, runtime

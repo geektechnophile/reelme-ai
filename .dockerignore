@@ -1,0 +1,48 @@
+# Keep the build context minimal and free of secrets/artifacts.
+.git
+.gitignore
+.github
+.venv
+.arena
+__pycache__
+**/__pycache__
+*.py[cod]
+*.egg-info
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage
+coverage.xml
+htmlcov
+
+# JS toolchains (the PWA is built separately; the image only serves the API)
+**/node_modules
+dist
+build
+**/dist
+**/build
+
+# Local secrets / TLS material
+.env
+.env.*
+!.env.example
+infra/tls
+*.pem
+*.key
+
+# Simulation + runtime artifacts
+sim/logs
+*.bag
+*.db3
+*.mp4
+*.mkv
+*.insv
+docs
+
+# Local databases / scratch
+*.db
+*.db-wal
+*.db-shm
+/tmp
+sbom-requirements.txt
+sbom.cdx.json
