@@ -22,7 +22,9 @@ several of our dependencies (`yaml` -> `pyyaml`, `opentelemetry` -> the SDK).
 from __future__ import annotations
 
 import ast
+import importlib.util
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -100,9 +102,19 @@ def main() -> int:
             "untyped and every annotation in it becomes decoration"
         )
 
+    # Prefer the uv executable on PATH; fall back to the module form used by some CI images.
+    uv_cmd: list[str] | None = None
+    if (uv_binary := shutil.which("uv")) is not None:
+        uv_cmd = [uv_binary]
+    elif importlib.util.find_spec("uv") is not None:
+        uv_cmd = [sys.executable, "-m", "uv"]
+    if uv_cmd is None:
+        print("[check_kit_packaging] SKIP — uv not available, cannot build the wheel here")
+        return 0 if not problems else 1
+
     with tempfile.TemporaryDirectory() as tmp:
         build = subprocess.run(
-            [sys.executable, "-m", "uv", "build", "--package",
+            [*uv_cmd, "build", "--package",
              "regulated-robotics-reliability-kit", "--out-dir", tmp],
             cwd=ROOT,
             capture_output=True,
