@@ -27,6 +27,7 @@ lint: ## Ruff + import/kit boundaries + kit packaging + zero-hardcoding + RLS + 
 	$(PYTHON) infra/ci/check_kit_boundaries.py
 	$(PYTHON) infra/ci/check_kit_packaging.py
 	$(PYTHON) infra/ci/check_workflows.py
+	$(PYTHON) infra/ci/check_ci_parity.py
 	$(PYTHON) infra/ci/check_zero_hardcoding.py
 	$(PYTHON) infra/ci/check_rls_coverage.py
 	$(PYTHON) infra/ci/check_iac.py
@@ -41,9 +42,11 @@ format: ## Apply ruff formatting/fixes
 typecheck: ## MyPy strict over every package + service, then the PWA
 	$(MYPY) --explicit-package-bases packages/reliability-kit/src packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src packages/drone-safety-guardrails/src packages/flight-skill-library/src packages/agentic-flight-director/src packages/drone-obstacle-avoid/src packages/scene-env-classifier/src packages/video-360-stitcher/src packages/mission-bundle-sdk/src packages/vision-subject-tracker/src packages/media-beat-director/src packages/privacy-compliance/src packages/ai-reframe-engine/src apps/drone_reel_me services infra/ci infra/observability infra/ota sim/physics_engine.py sim/netem.py sim/scripts/render_bridge_config.py
 	npm --prefix apps/operator-pwa run typecheck
+	npm --prefix apps/operator-pwa run build
 
 test: ## Unit + integration + scenario tests, contract gates, gateway soak, PWA tests
 	$(PYTEST) $(COV_PACKAGES) --cov-branch --cov-report=term-missing --cov-fail-under=90
+	$(PYTHON) infra/ci/codegen_contracts.py --check
 	$(PYTHON) infra/ci/check_protocol_compat.py
 	$(PYTHON) infra/ci/run_soak_check.py --mode gateway --duration-s 0.4
 	npm --prefix apps/operator-pwa run test

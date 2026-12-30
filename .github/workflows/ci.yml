@@ -45,6 +45,7 @@ jobs:
           uv run python infra/ci/check_kit_boundaries.py
           uv run python infra/ci/check_kit_packaging.py
           uv run python infra/ci/check_workflows.py
+          uv run python infra/ci/check_ci_parity.py
           uv run python infra/ci/check_zero_hardcoding.py
           uv run python infra/ci/check_rls_coverage.py
           uv run python infra/ci/check_iac.py
