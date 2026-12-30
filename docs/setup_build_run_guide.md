@@ -198,12 +198,15 @@ bash sim/scripts/launch_sim.sh --world park --profile micro_under_2kg --dry-run
 ### Expected Baseline Results
 - `ruff check` — **All checks passed**
 - `check_import_boundaries.py` — **OK**
+- `check_kit_boundaries.py` — **OK (kit has zero domain/service imports)**
 - `check_zero_hardcoding.py` — **OK**
-- `mypy --strict --explicit-package-bases` — **Success: no issues found in 86 source files**
-- `codegen_contracts.py --check` — **OK (18 artifacts, v1.1.0)**
+- `check_rls_coverage.py` — **OK (16 tenant tables forced-RLS guarded)**
+- `check_iac.py` — **OK (terraform modules + helm chart hardening invariants hold)**
+- `mypy --strict --explicit-package-bases` — **Success: no issues found in 137 source files**
+- `codegen_contracts.py --check` — **OK (19 artifacts, v1.1.0)**
 - `check_protocol_compat.py` — **OK (v1.1.0)**
-- `pytest --cov-branch --cov-fail-under=90` — **172 passed · 94.66% branch coverage** *(1 non-blocking `StarletteDeprecationWarning` regarding `httpx`)*
-- `apps/operator-pwa` (`eslint`, `tsc --noEmit`, `vitest run`) — **2 test files, 10 tests passed**
+- `pytest --cov-branch --cov-fail-under=90` — **311 passed, 1 skipped · ≥90% branch coverage** *(the skip is the live-Postgres RLS test; set `REELME_TEST_DATABASE_URL` to run it)*
+- `apps/operator-pwa` (`eslint`, `tsc --noEmit`, `vitest run`) — **3 test files, 16 tests passed**
 - `apps/policy-studio/src/index.ts` strict `tsc` — **0 errors**
 - `run_soak_check.py --duration-s 0.25` — **`rss_drift_pct <= 5.0%`, `"passed": true`**
 

@@ -41,3 +41,19 @@ from reliability_kit.physics.energy import EnergyModelParams, compute_rth_energy
 * `infra/ci/check_kit_boundaries.py` — import purity (no domain modules, no service modules)
 * `pytest packages/reliability-kit/tests` — behaviour contracts of every primitive
 * `mypy --strict` and `ruff` run over this package in `make typecheck` / `make lint`
+| `otel` | C50 | 
+
+## OpenTelemetry
+
+`reliability_kit.otel` is the only module that imports the SDK. It is optional (`pip install
+regulated-robotics-reliability-kit[otel]` / the `otel` extra) and every call degrades to a
+documented no-op, so a service can ship without an exporter configured.
+
+```python
+from reliability_kit.otel import OtelConfig, configure_otel, instrument_fastapi
+
+runtime = configure_otel(OtelConfig.from_env())   # OTEL_EXPORTER_OTLP_ENDPOINT enables OTLP
+instrument_fastapi(app, runtime)
+...
+runtime.shutdown()                                # flush on SIGTERM
+```

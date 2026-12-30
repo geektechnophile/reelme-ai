@@ -20,10 +20,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# OpenTelemetry SDK bridge — installed by services that export OTLP, not by the kit itself.
+# The SDK ships as a hard dependency (a regulated platform must be able to trace by default);
+# `protocol="none"` keeps local runs and tests export-free, and the import guard degrades to a
+# no-op if a stripped image omits it.
 otel = [
   "opentelemetry-api>=1.27",
   "opentelemetry-sdk>=1.27",
+  "opentelemetry-exporter-otlp-proto-http>=1.27,<2",
 ]
 
 [project.urls]

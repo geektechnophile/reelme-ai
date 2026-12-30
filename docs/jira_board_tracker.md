@@ -37,7 +37,7 @@
 
 ### Final Monorepo Verification Snapshot (All 16 Packages + Services + Infra + PWA)
 - `ruff check packages apps/drone_reel_me services infra/ci infra/observability infra/ota tests sim` → **All checks passed**
-- `check_import_boundaries.py` & `check_zero_hardcoding.py` → **OK**
+- `check_import_boundaries.py`, `check_kit_boundaries.py`, `check_zero_hardcoding.py`, `check_rls_coverage.py` & `check_iac.py` → **OK**
 - `mypy --strict --explicit-package-bases` (**84 source files**, 16 packages + `apps/drone_reel_me` + `services` + `infra/{ci,observability,ota}`) → **Success: no issues found**
 - `codegen_contracts.py --check` & `check_protocol_compat.py` → **OK (18 artifacts, v1.1.0)**
 - `pytest --cov-branch --cov-fail-under=90` → **`170 passed in 6.76 s · 94.66%` branch coverage** (`4852 stmts, 166 miss, 988 branch, 122 brpart`)

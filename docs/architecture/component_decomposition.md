@@ -1,0 +1,130 @@
+# ReelMe — 88-component decomposition
+
+**Status:** authoritative. This table used to exist only in review chat; it now lives in the
+repository so the extraction roadmap (which components are reusable, which are domain-coupled)
+is reviewable in a pull request and gated by CI.
+
+**How to read it**
+
+| Column | Meaning |
+| --- | --- |
+| `C##` | Stable component id. Never renumbered; a retired component stays and is marked retired. |
+| Layer/Type | `PKG` = installable Python package · `SVC` = deployable service · `PWA` = browser module · `INF` = infrastructure/CI · `SIM` = simulation harness · `DOC` = documentation/process artefact. |
+| Feature & Responsibility | The behaviour it owns, in one line. |
+| Reusable | `Yes` = zero domain imports, candidate/current member of `regulated-robotics-reliability-kit` (or another generic package). `No` = domain-coupled by design. |
+| Rationale & Dependencies | Why it sits where it sits, and what it may import. |
+
+**Extraction state (v0.1.0 of the kit):** `regulated-robotics-reliability-kit` currently ships
+C08, C50 and C52–C57 (`packages/reliability-kit/`, module→component map in its README). The
+remaining `Reusable = Yes` rows are the committed extraction backlog; the boundary gate
+(`infra/ci/check_kit_boundaries.py`) is what keeps the kit clean as they land, and the
+compatibility shims keep in-repo imports working during each move.
+
+---
+
+| ID | Component | Layer/Type | Feature & Responsibility | Reusable | Rationale & Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| C01 | contracts-schema-sdk | PKG | Frozen Pydantic contracts + JSON Schema for every cross-process payload (bundle, telemetry, skills, preflight, audit) | Yes | Root of the dependency graph; must never import a service. `drone_contracts` |
+| C02 | contract-codegen | INF | Emits TS types + Zod validators from the JSON Schemas; `--check` fails on drift | Yes | Keeps PWA and Python on one contract. Depends on C01 only |
+| C03 | config-signing | PKG | Signed dynamic config: signature verify, staged rollout, kill-switch | Yes | Generic "signed config" primitive. `dynamic_config_loader` |
+| C04 | policy-merge-engine | PKG | Three-layer safety policy merge with hard Layer-1 ceilings | Yes | Pure set logic over typed policy; no drone IO. `drone_safety_guardrails` |
+| C05 | control-arbiter | PKG | 6-tier priority multiplexer + 11-state control machine | Yes | Deterministic, IO-free state machine; runs inside C06 |
+| C06 | arbiter-ipc | PKG | UDS command channel, ring buffers, companion watchdog | Yes | The transport the kernel and companion share; no domain types |
+| C07 | failsafe-monitor | PKG | Battery/GPS/link/VIO threshold evaluation & RTH triggers | Yes | Threshold logic on telemetry contracts only |
+| C08 | energy-model | PKG | RTH energy budget with wind + cold-temperature penalties | Yes | **In kit** (`reliability_kit.physics.energy`) |
+| C09 | geofence-rth | PKG | PostGIS-backed geofence, NFZ-aware RTH planning | No | Encodes Indian airspace/NFZ policy and geometry conventions |
+| C10 | fc-bridge-core | PKG | `DroneAdapter` protocol, frame checks, adapter conformance harness hooks | Yes | Vendor-neutral seam; adapters C11–C14 plug in |
+| C11 | mavsdk-live-adapter | PKG | MAVSDK transport for real ArduPilot/PX4 links | No | Vendor SDK surface + link specifics |
+| C12 | ardupilot-adapter | PKG | ArduCopter dialect/mode mapping, RC override state | No | Vendor dialect table |
+| C13 | dji-adapter | PKG | DJI PSDK adapter (ENU control frame) | No | Vendor dialect table |
+| C14 | mock-adapter | PKG | Deterministic in-memory adapter for sim/CI | Yes | Used by every scenario test; no hardware |
+| C15 | fc-frame-transforms | PKG | NED/ENU conversion, unit and yaw-rate normalisation | Yes | Pure math over contracts |
+| C16 | manual-clamp | PKG | Joystick input clamping to policy envelope | No | Coupled to cockpit stick semantics |
+| C17 | nfz-aware-rth | PKG | RTH path that avoids notified zones | No | Depends on C09 airspace data |
+| C18 | adapter-conformance-harness | INF | Runs every adapter against the same behaviour contract | Yes | The reason a vendor adapter cannot silently regress |
+| C19 | mission-bundle-sdk | PKG | Bundle record/load/sign/verify and manifest validation | Yes | Bundle is a data format, not a drone behaviour. `mission_bundle_sdk` |
+| C20 | bundle-manifest | PKG | Manifest schema, segment index, integrity digests | Yes | Contract-level artefact; used by C43–C45 |
+| C21 | mission-planner | PKG | Waypoint/segment planning for a capture session | No | Encodes shot grammar |
+| C22 | guardrail-negotiator | PKG | Negotiates requested manoeuvres down to the allowed envelope | No | Policy language is domain policy |
+| C23 | adaptive-director | PKG | Closed-loop scene evaluation → replan decisions | No | Depends on C29/C30 and shot grammar |
+| C24 | skill-registry | PKG | Signed-allowlist registry + entry-point discovery for skills | Yes | Generic plugin registry with allowlist security model |
+| C25 | cinematic-skill-pack | PKG | Six MVP manoeuvres (orbit, follow, climb, dolly, hold, RTH) | No | Shot grammar is the product |
+| C26 | enterprise-skill-constructs | PKG | Grid scan + helical inspect skills (feature-flagged) | No | Enterprise manoeuvre semantics; still generic execution via C24 |
+| C27 | obstacle-replanner | PKG | Depth/point-cloud obstacle avoidance and replanning | Yes | Geometry + control only; no scene semantics |
+| C28 | vio-nav | PKG | Visual-inertial local navigation with confidence gating | Yes | Navigation primitive; consumes telemetry contracts |
+| C29 | scene-env-classifier | PKG | Scene/environment classification with pluggable backends | Yes | Protocol-based; domain thresholds live in config |
+| C30 | tracker-360 | PKG | Subject tracking across 360 frames | Yes | Tracking maths; subject identity is C31 |
+| C31 | ephemeral-reid | PKG | Short-lived re-identification without persistent biometrics | Yes | Generic privacy-preserving similarity; no DPDP policy |
+| C32 | vision-subject-selection | PKG | Operator subject selection + hysteresis | No | Product interaction semantics |
+| C33 | action-event-detector | PKG | Detects action peaks used for cut points | Yes | Signal processing over pose/telemetry |
+| C34 | cubemap-compositor | PKG | Cubemap → equirect compositing primitives | Yes | Pure image maths |
+| C35 | fisheye-adapter | PKG | Fisheye lens model / dewarp for specific optics | No | Hardware-specific calibration |
+| C36 | encoder-adapters | PKG | NVENC / x264 / cloud-offload encoder selection | Yes | Capability-based selection, no product logic |
+| C37 | ffmpeg-media-pipeline | PKG | Exact ffmpeg/ffprobe command construction and verification | Yes | Media engineering; no product presets |
+| C38 | reframer | PKG | Subject-aware reframing decisions (crop/keyframe choice) | No | Product framing taste |
+| C39 | preset-library | PKG | Versioned export presets (speed, safe zones, audio bed rules) | Yes | Data-driven presets; no code coupling |
+| C40 | export-spec-exporter | PKG | Platform export specs (codec, bitrate ladder, aspect) | Yes | Spec tables change independently of product logic |
+| C41 | polish-engine | PKG | Colour/LUT, loudness-normalisation and stabilisation polish | Yes | Media maths |
+| C42 | beat-director | PKG | Beat detection → cut timing | No | Music/edit taste is product |
+| C43 | bundle-recorder | PKG | Streams capture into a signed bundle while recording | Yes | Format writer; no product grammar |
+| C44 | bundle-loader | PKG | Verified streaming read of a bundle | Yes | Format reader |
+| C45 | bundle-uploader | PKG | Resumable, checksum-verified bundle upload | Yes | Transport only; storage policy stays in services |
+| C46 | frame-redactor | PKG | Face/plate redaction with pluggable detector + recall harness | Yes | Detector is a Protocol; DPDP policy lives in C47 |
+| C47 | consent-ledger | PKG | Consent capture, versioning and revocation state | Yes | Generic consent state machine; jurisdiction rules externalised |
+| C48 | cascading-erasure | PKG | Erasure fan-out across bundle, derived reels and caches | Yes | Generic cascade with pluggable targets |
+| C49 | black-box-ledger | PKG | Append-only hash-chained audit ledger | Yes | Cryptographic audit primitive |
+| C50 | telemetry-bridge (OTel) | PKG | Native OpenTelemetry SDK bridge, W3C propagation, RED metrics | Yes | **In kit** (`reliability_kit.otel`) |
+| C51 | settings-validator | PKG | Typed startup configuration validation with actionable errors | Yes | **In kit** (pattern); services own their field set |
+| C52 | bounded-containers | PKG | Bounded dict/list/set + TTL map (no unbounded growth) | Yes | **In kit** (`reliability_kit.bounded`) |
+| C53 | structured-logging | PKG | JSON logs with PII/secret redaction and correlation ids | Yes | **In kit** (`reliability_kit.logging`) |
+| C54 | problem-details-errors | PKG | RFC 9457 problem documents, sanitised 5xx, exception handlers | Yes | **In kit** (`reliability_kit.errors`) |
+| C55 | metrics-registry | PKG | Prometheus-family registry with fixed metric names | Yes | **In kit** (`reliability_kit.metrics`) |
+| C56 | request-middleware | PKG | Correlation ids, timeouts, rate limiting, access logs | Yes | **In kit** (`reliability_kit.middleware`) |
+| C57 | upstream-http-client | PKG | Pooled HTTP client with retries, jitter and circuit breaker | Yes | **In kit** (`reliability_kit.http`) |
+| C58 | gateway-metrics | SVC | Gateway-specific metric families (leases, preflight, arm) | No | Product counters |
+| C59 | gateway-control-routes | SVC | `/v1/arm`, `/v1/control`, lease and replay enforcement | No | Product API surface |
+| C60 | gateway-agent-routes | SVC | `/v1/agent/*`, plan control, prompt budgets | No | Product API surface |
+| C61 | gateway-capture-routes | SVC | `/v1/preflight/*`, `/v1/subject/*`, telemetry stream | No | Product API surface |
+| C62 | webrtc-signaling-hub | SVC | Session-scoped offer/answer/ICE relay with auth | No | Ties signalling to control leases |
+| C63 | pwa-preflight-gate | PWA | Blocking-item summary card and arm gating | No | Operator UX |
+| C64 | pwa-manual-pad | PWA | Mode-2 joystick, guarded E-STOP, heartbeat | No | Operator UX |
+| C65 | companion-runtime | SVC | Wires planner, skills, tracker and telemetry into one runtime | No | Composition root for the aircraft side |
+| C66 | companion-telemetry | SVC | Telemetry fan-out, staleness tracking, HUD snapshots | No | Product state |
+| C67 | companion-config | SVC | Signed-config application and hot reload | No | Product config surface |
+| C68 | planner-integration | SVC | Prompt → plan → guardrail negotiation loop | No | LLM product behaviour |
+| C69 | stt-client | SVC | Speech-to-text upstream client with timeout/circuit breaker | No | Vendor + product grammar |
+| C70 | voice-pipeline | PWA | Wake word, STT engine choice, TTS reply handling | No | Browser/UX semantics |
+| C71 | agent-chat-ui | PWA | Chat transcript, message states, guardrail surfacing | No | Operator UX |
+| C72 | fleet-ops-service | SVC | Drone lifecycle, maintenance blockers, refund/credit ops | No | Operational policy |
+| C73 | policy-studio-service | SVC | Layer-1 ceilings diff, Ed25519 signing of org policies | No | Governance product |
+| C74 | db-migrations | SVC | Postgres/PostGIS schema + enforced RLS policies | No | Schema is product data model |
+| C75 | pwa-shell | PWA | App shell, routing, service-worker registration | No | Product UX |
+| C76 | pwa-review-export | PWA | Draft review, edit-and-publish, platform hand-off | No | Product UX |
+| C77 | pwa-hud | PWA | Telemetry HUD badges, colour-blind safe palette | No | Product UX |
+| C78 | pwa-service-worker | PWA | Offline cache + background sync policy | No | Product UX |
+| C79 | policy-studio-ui | PWA | Policy editor, diff view, approval flow | No | Governance UX |
+| C80 | pwa-contracts-client | PWA | Generated Zod validators shared with the gateway | Yes | Generated from C01/C02; no product logic |
+| C81 | observability-stack | INF | Prometheus/Grafana provisioning and dashboards | No | Deployment-specific |
+| C82 | dev-compose-stack | INF | Local sim + services compose topology | No | Developer convenience |
+| C83 | chaos-fault-injector | SIM | Deterministic netem/fault injection for safety scenarios | Yes | Generic fault injection harness |
+| C84 | sim-rig-assets | SIM | Gazebo worlds, models, ros_gz bridge config | No | Environment-specific assets |
+| C85 | ci-quality-gates | INF | Boundary, kit, RLS, IaC, codegen, compose-digest, soak gates | Yes | **Partial in kit** (kit boundary gate); rest is repo CI |
+| C86 | ota-ab-updater | PKG | Signed OTA update with staged A/B rollout and rollback | Yes | Update mechanics with signature verification |
+| C87 | docs-set | DOC | BRD/HLD/LLD, ADRs, safety case, setup guide | No | Product/regulatory narrative |
+| C88 | sprint-artefacts | DOC | Backlog CSVs, sprint board, traceability matrix | No | Process artefacts |
+
+---
+
+## Cross-cutting rules this table encodes
+
+1. **`Reusable = Yes` may not import `Reusable = No`.** Enforced by
+   `infra/ci/check_import_boundaries.py` (package level) and
+   `infra/ci/check_kit_boundaries.py` (kit purity).
+2. **Contracts point down only.** C01/C02 have no dependencies on the rest of the graph; every
+   service and package may depend on them.
+3. **Domain policy lives in services, mechanics live in packages.** A package that needs a
+   jurisdiction rule takes it as configuration or a Protocol implementation (C46 detector,
+   C47 consent rules, C39 presets).
+4. **A component marked `Reusable = Yes` that is still in-repo must be importable without the
+   service tree**, which is why the extraction ships compatibility shims rather than moving
+   import sites in one commit.

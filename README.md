@@ -10,6 +10,13 @@ multi-tenant cloud ops, and signed A/B OTA updates — as one production-hardene
 > multi-stage container, reproducible lockfile). Findings, priorities and the mapping to
 > the applied changes live in
 > [`docs/architecture/production_hardening_audit.md`](docs/architecture/production_hardening_audit.md).
+>
+> **Architecture remediation:** all 17 misalignments from the 88-component review are closed —
+> real 50 Hz safety-kernel process, cloud-api HTTP surface, render pipeline, OpenTelemetry SDK
+> bridge, Remote ID/NPNT seams, forced-RLS tenant policies, face/plate detector with a
+> measured ≥98% recall gate, Terraform + Helm, aligned Caddy upstreams. Per-item evidence:
+> [`docs/architecture/misalignment_remediation.md`](docs/architecture/misalignment_remediation.md);
+> component map: [`docs/architecture/component_decomposition.md`](docs/architecture/component_decomposition.md).
 
 ---
 
@@ -251,6 +258,8 @@ physical phones/BT earbuds, GPU/`ffmpeg` staging, Orin/Pixhawk HIL, 24 h soak �
 
 ## 8. Further reading
 
+* [`docs/architecture/misalignment_remediation.md`](docs/architecture/misalignment_remediation.md) — the 17 misalignments, what changed, and the evidence
+* [`docs/architecture/component_decomposition.md`](docs/architecture/component_decomposition.md) — 88-component map with the reusable/domain split
 * [`docs/architecture/production_hardening_audit.md`](docs/architecture/production_hardening_audit.md) — prioritized findings + fixes
 * [`docs/setup_build_run_guide.md`](docs/setup_build_run_guide.md) — long-form build/run guide
 * [`docs/architecture/adr-001-safety-kernel-isolation.md`](docs/architecture/adr-001-safety-kernel-isolation.md) — safety-kernel boundary
