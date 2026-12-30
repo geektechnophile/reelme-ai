@@ -825,3 +825,152 @@ def test_ephemeral_reid_kinematic_gate_and_scene_tightening_defaults() -> None:
     default = SceneTightening()
     assert default.speed_factor == 1.0 and default.clearance_factor == 1.0
     assert default.altitude_factor is None and default.forbid_crowd_overflight is False
+
+
+# --- batch 4 extraction contracts ------------------------------------------------
+
+
+def test_latches_debounce_then_hold_through_hysteresis() -> None:
+    """C07: breach must persist to latch, then persist clear to unlatch; noise cannot add up."""
+    from reliability_kit.safety.hysteresis import RuleLatchBank
+
+    bank = RuleLatchBank(debounce_ms=100.0, hysteresis_clear_ms=200.0)
+    ms = 1_000_000
+
+    assert bank.update("BATTERY", False, 0) is False
+    assert bank.update("BATTERY", True, 10 * ms) is False, "one sample must not latch"
+    assert bank.update("BATTERY", False, 60 * ms) is False, "a clear sample resets the window"
+    assert bank.update("BATTERY", True, 100 * ms) is False
+    assert bank.update("BATTERY", True, 200 * ms) is True, "100 ms of breach latches"
+    assert bank.update("BATTERY", False, 300 * ms) is True, "hysteresis holds the alert"
+    assert bank.update("BATTERY", False, 500 * ms) is False, "200 ms of clear unlatches"
+
+    # Intermittent breaches spread across separate bursts never accumulate into a latch.
+    noisy = RuleLatchBank(debounce_ms=100.0, hysteresis_clear_ms=50.0)
+    for index in range(5):
+        base = index * 1000 * ms
+        assert noisy.update("GPS", True, base) is False
+        assert noisy.update("GPS", False, base + 90 * ms) is False
+    assert noisy.active_codes() == ()
+
+    # Immediate rules latch on the first breaching sample.
+    assert bank.update("GEOFENCE", True, 900 * ms, immediate=True) is True
+    assert "GEOFENCE" in bank.active_codes()
+
+
+def test_replanner_fuses_thin_wires_and_brakes_at_hard_stop() -> None:
+    """C27: short-range hits inflate, and a hard-stop breach brakes instead of planning."""
+    from reliability_kit.planning.replanner import (
+        DynamicObstacle,
+        HybridVfhVoReplanner,
+        Point3D,
+        ReplannerParams,
+        fuse_sensor_layers,
+    )
+
+    params = ReplannerParams(
+        min_clearance_m=2.0,
+        hard_stop_clearance_m=1.0,
+        max_speed_mps=5.0,
+        sector_count_az=24,
+        sector_count_el=3,
+    )
+    fused = fuse_sensor_layers(
+        drone_pos=(0.0, 0.0, 0.0),
+        lidar_points=[Point3D(10.0, 0.0, 0.0)],
+        short_range_hits=[Point3D(3.0, 0.0, 0.0, source="MMWAVE", radius_m=0.05)],
+        cfg=params,
+    )
+    assert fused.thin_wire_detected is True, "a mmWave hit inside range means thin wire"
+    assert any(point.radius_m == params.thin_wire_inflation_m for point in fused.points)
+
+    planner = HybridVfhVoReplanner(params)
+    brake = planner.plan(
+        drone_pos=(0.0, 0.0, 0.0),
+        goal_pos=(20.0, 0.0, 0.0),
+        desired_vel=(2.0, 0.0, 0.0),
+        lidar_points=[Point3D(1.2, 0.0, 0.0, radius_m=0.3)],
+    )
+    assert brake.source == "OBSTACLE_BRAKE" and brake.brake_triggered is True
+    assert brake.reason == "HARD_STOP_CLEARANCE_BREACHED"
+
+    clear = planner.plan(
+        drone_pos=(0.0, 0.0, 0.0),
+        goal_pos=(20.0, 0.0, 0.0),
+        desired_vel=(2.0, 0.0, 0.0),
+        lidar_points=[],
+    )
+    assert clear.source == "AUTO_FOLLOW" and clear.reason == "CLEAR_CORRIDOR"
+
+    # A dynamic obstacle on a collision course makes the direct corridor unsafe.
+    avoided = planner.plan(
+        drone_pos=(0.0, 0.0, 0.0),
+        goal_pos=(20.0, 0.0, 0.0),
+        desired_vel=(2.0, 0.0, 0.0),
+        lidar_points=[],
+        dynamic_obstacles=[
+            DynamicObstacle("o1", 6.0, 0.0, 0.0, vx=-2.0, vy=0.0, vz=0.0, radius_m=0.6)
+        ],
+    )
+    assert avoided.reason != "CLEAR_CORRIDOR"
+
+
+def test_ring_buffer_and_command_channel_contracts(tmp_path) -> None:
+    """C06: drop-oldest without blocking, and a UDS channel that round-trips JSON."""
+    from reliability_kit.ipc import CompanionWatchdog, RingBuffer, UdsCommandChannel
+
+    ring: RingBuffer[int] = RingBuffer(2)
+    ring.push(1)
+    ring.push(2)
+    ring.push(3)
+    assert ring.dropped_count == 1
+    assert ring.drain_all() == [2, 3]
+    assert ring.drain_all() == []
+
+    assert tmp_path.exists()
+    server, client, tmpdir = UdsCommandChannel.create_pair()
+    try:
+        client.send({"cmd": "ping"})
+        received: dict[str, object] | None = None
+        for _attempt in range(50):
+            received = server.recv_nowait()
+            if received is not None:
+                break
+        assert received == {"cmd": "ping"}, "the UDS channel must round-trip JSON payloads"
+        assert server.path == tmpdir / "arbiter.sock"
+    finally:
+        client.close()
+        server.close()
+
+    watchdog = CompanionWatchdog(timeout_ms=50)
+    watchdog.beat(now_monotonic_ns=0)
+    assert watchdog.is_expired(now_monotonic_ns=1_000_000) is False
+    assert watchdog.is_expired(now_monotonic_ns=200_000_000) is True
+
+
+def test_link_emulator_is_seeded_and_reproducible() -> None:
+    """C83: the same seed replays the same blackout pattern, and clear profiles never drop."""
+    from reliability_kit.chaos.netem import LinkEmulator, LinkFaultProfile, tc_netem_command
+
+    bursty = LinkFaultProfile(
+        name="rf-blackout", p_enter_blackout=0.2, p_exit_blackout=0.4, packet_loss_prob=0.1
+    )
+    first = [LinkEmulator(bursty, seed=7).transmit() for _ in range(1)]
+    assert len(first) == 1
+
+    def run(seed: int) -> list[bool]:
+        emulator = LinkEmulator(bursty, seed=seed)
+        return [emulator.transmit().delivered for _ in range(50)]
+
+    assert run(11) == run(11), "a chaos scenario must be replayable"
+    assert run(11) != run(12), "different seeds must explore different loss patterns"
+
+    clean = LinkEmulator(LinkFaultProfile(name="clean"), seed=1)
+    deliveries = [clean.transmit() for _ in range(20)]
+    assert all(delivery.delivered for delivery in deliveries)
+    assert clean.loss_ratio == 0.0
+    assert deliveries[0].delay_ms >= 0.5
+
+    command = tc_netem_command(bursty, iface="wlan0")
+    assert command[:5] == ["tc", "qdisc", "replace", "dev", "wlan0"]
+    assert "netem" in command

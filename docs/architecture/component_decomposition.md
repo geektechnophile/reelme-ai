@@ -15,16 +15,22 @@ is reviewable in a pull request and gated by CI.
 | Rationale & Dependencies | Why it sits where it sits, and what it may import. |
 
 **Extraction state (v0.1.0 of the kit):** `regulated-robotics-reliability-kit` currently ships
-**29 of the 37 `Reusable = Yes` components** — C08, C15, C18, C24, C28, C29, C30, C31, C33, C34,
-C36, C37, C40, C41, C45, C46, C47, C48, C49, C50, C51, C52–C57, C86 (`packages/reliability-kit/`,
-module→component map in its README). Rows marked *In kit* carry the module path; everything else
-in the `Yes` column is the committed backlog (**8 rows**: C03, C04, C05, C06, C07, C27, C83, C85).
+**33 of the 35 `Reusable = Yes` components** — C06, C07, C08, C15, C18, C24, C27, C28, C29, C30,
+C31, C33, C34, C36, C37, C40, C41, C45, C46, C47, C48, C49, C50, C51, C52–C57, C83, C86
+(`packages/reliability-kit/`, module→component map in its README). Rows marked *In kit* carry the
+module path. The `Yes` column is down to its final two rows: **C05 control-arbiter** and
+**C85 ci-quality-gates** (kit gate shipped; the repo-specific gates stay).
 
-Nine rows moved `Yes → Partial` across batches 2–3 (C01, C02, C14, C19, C20, C39, C43, C44, C80).
-Each was counted as an extraction target but *is* this product's schema, its generated artifacts,
-its bundle format or its FC double. A zero-domain kit cannot host them without becoming
-domain-specific, which would defeat the split. The denominator is now 37 so the "reusable backlog"
-number stops overstating the remaining work.
+Eleven rows moved `Yes → Partial` across batches 2–4 (C01, C02, C03, C04, C14, C19, C20, C39,
+C43, C44, C80). Each was counted as an extraction target but *is* this product's schema, its
+generated artifacts, its bundle format, its config document or its FC double — a zero-domain kit
+cannot host them without becoming domain-specific. Reclassifying them is the correction, not the
+shortcut: the "reusable backlog" number now means something.
+
+**C05 is deliberately still open.** `arbiter.py` is an 852-line 6-tier priority multiplexer *and*
+the process supervisor, and it is the one component where a bad refactor is directly a flight
+risk. It needs its own review cycle with the tier-precedence table property-tested before and
+after, not a slice of a batch.
 The boundary gate (`infra/ci/check_kit_boundaries.py`) keeps the kit clean as each row lands, and
 compatibility shims keep in-repo imports working during every move.
 
@@ -38,7 +44,9 @@ compatibility shims keep in-repo imports working during every move.
 | 3 | C18, C28, C29, C30, C31 | `kit/conformance.py`, `kit/navigation/vio.py`, `kit/classification/scene_env.py`, `kit/tracking/{tracker360,reid}.py` + adapters in `drone_fc_bridge`, `drone_obstacle_avoid`, `scene_env_classifier`, `vision_subject_tracker` |
 | 3 (reclassified) | C14, C19, C20, C39 | `Yes → Partial`: FC double, bundle format, preset data |
 | 3 (deferred) | C27 | Replanner is ~400 lines of pure geometry and *is* extractable; it needs the same config/command seam C28 just got, and rushing a 400-line control-path move in the same batch as four other moves is how regressions ship. Batch 4, alone. |
-| 4 (next) | C27, C03–C07, C83, C85 | the remaining `Yes` rows |
+| 4 | C06, C07, C27, C83 | `kit/ipc.py`, `kit/safety/hysteresis.py`, `kit/planning/replanner.py`, `kit/chaos/netem.py` + adapters in `drone_control_arbiter`, `drone_failsafe_monitor`, `drone_obstacle_avoid`, `sim` |
+| 4 (reclassified) | C03, C04 | `Yes → Partial`: policy/config *document* schemas (the crypto is already in the kit) |
+| 5 (next, alone) | C05 | control-arbiter: property-test the tier precedence first, then extract |
 
 ---
 
@@ -46,11 +54,11 @@ compatibility shims keep in-repo imports working during every move.
 | --- | --- | --- | --- | --- | --- |
 | C01 | contracts-schema-sdk | PKG | Frozen Pydantic contracts + JSON Schema for every cross-process payload (bundle, telemetry, skills, preflight, audit) | Partial | Root of the dependency graph; must never import a service. `drone_contracts` (Domain schema by definition — the *pattern* (frozen pydantic contracts + JSON Schema) is reusable, the payloads are not)
 | C02 | contract-codegen | INF | Emits TS types + Zod validators from the JSON Schemas; `--check` fails on drift | Partial | Keeps PWA and Python on one contract. Depends on C01 only (Codegen pipeline is reusable; it emits this repo's contracts)
-| C03 | config-signing | PKG | Signed dynamic config: signature verify, staged rollout, kill-switch | Yes | Generic "signed config" primitive. `dynamic_config_loader` |
-| C04 | policy-merge-engine | PKG | Three-layer safety policy merge with hard Layer-1 ceilings | Yes | Pure set logic over typed policy; no drone IO. `drone_safety_guardrails` |
+| C03 | config-signing | PKG | Signed dynamic config: signature verify, staged rollout, kill-switch | Partial | Generic "signed config" primitive. `dynamic_config_loader` (The Ed25519 verifier **is** in the kit (C86 row); what remains is the config *document* — `SafetyProfile`/`SafetyProfilePatch`/`ConfigBundle` schemas plus staged rollout. Those are this platform's policy schema)
+| C04 | policy-merge-engine | PKG | Three-layer safety policy merge with hard Layer-1 ceilings | Partial | Pure set logic over typed policy; no drone IO. `drone_safety_guardrails` (The merge is 'pure set logic' only because `SafetyProfile` is a fixed field set; a generic merge would just be `dict.update` with a redundant abstraction)
 | C05 | control-arbiter | PKG | 6-tier priority multiplexer + 11-state control machine | Yes | Deterministic, IO-free state machine; runs inside C06 |
-| C06 | arbiter-ipc | PKG | UDS command channel, ring buffers, companion watchdog | Yes | The transport the kernel and companion share; no domain types |
-| C07 | failsafe-monitor | PKG | Battery/GPS/link/VIO threshold evaluation & RTH triggers | Yes | Threshold logic on telemetry contracts only |
+| C06 | arbiter-ipc | PKG | UDS command channel, ring buffers, companion watchdog | Yes | The transport the kernel and companion share; no domain types — **In kit** (`ipc`) |
+| C07 | failsafe-monitor | PKG | Battery/GPS/link/VIO threshold evaluation & RTH triggers | Yes | Threshold logic on telemetry contracts only — **In kit** (`safety.hysteresis`); telemetry thresholds stay in `drone_failsafe_monitor` |
 | C08 | energy-model | PKG | RTH energy budget with wind + cold-temperature penalties | Yes | **In kit** (`reliability_kit.physics.energy`) |
 | C09 | geofence-rth | PKG | PostGIS-backed geofence, NFZ-aware RTH planning | No | Encodes Indian airspace/NFZ policy and geometry conventions |
 | C10 | fc-bridge-core | PKG | `DroneAdapter` protocol, frame checks, adapter conformance harness hooks | Yes | Vendor-neutral seam; adapters C11–C14 plug in |
@@ -70,7 +78,7 @@ compatibility shims keep in-repo imports working during every move.
 | C24 | skill-registry | PKG | Signed-allowlist registry + entry-point discovery for skills | Yes | Generic plugin registry with allowlist security model — **In kit** (`plugins`) + `skill_id` adapter in `flight_skill_library` |
 | C25 | cinematic-skill-pack | PKG | Six MVP manoeuvres (orbit, follow, climb, dolly, hold, RTH) | No | Shot grammar is the product |
 | C26 | enterprise-skill-constructs | PKG | Grid scan + helical inspect skills (feature-flagged) | No | Enterprise manoeuvre semantics; still generic execution via C24 |
-| C27 | obstacle-replanner | PKG | Depth/point-cloud obstacle avoidance and replanning | Yes | Geometry + control only; no scene semantics |
+| C27 | obstacle-replanner | PKG | Depth/point-cloud obstacle avoidance and replanning | Yes | Geometry + control only; no scene semantics — **In kit** (`planning.replanner`); `AvoidanceConfig`/`CommandSource` adapter in `drone_obstacle_avoid` |
 | C28 | vio-nav | PKG | Visual-inertial local navigation with confidence gating | Yes | Navigation primitive; consumes telemetry contracts — **In kit** (`navigation.vio`) + `AvoidanceConfig`/`ArbiterMode` adapter in `drone_obstacle_avoid` |
 | C29 | scene-env-classifier | PKG | Scene/environment classification with pluggable backends | Yes | Protocol-based; domain thresholds live in config — **In kit** (`classification.scene_env` + `scene_tightening`); patch builder stays with the profile |
 | C30 | tracker-360 | PKG | Subject tracking across 360 frames | Yes | Tracking maths; subject identity is C31 — **In kit** (`tracking.tracker360`) + `SubjectClass` adapter in `vision_subject_tracker` |
@@ -126,7 +134,7 @@ compatibility shims keep in-repo imports working during every move.
 | C80 | pwa-contracts-client | PWA | Generated Zod validators shared with the gateway | Partial | Generated from C01/C02; no product logic (Generated artifact of C01/C02, published to the PWA — nothing generic to move)
 | C81 | observability-stack | INF | Prometheus/Grafana provisioning and dashboards | No | Deployment-specific |
 | C82 | dev-compose-stack | INF | Local sim + services compose topology | No | Developer convenience |
-| C83 | chaos-fault-injector | SIM | Deterministic netem/fault injection for safety scenarios | Yes | Generic fault injection harness |
+| C83 | chaos-fault-injector | SIM | Deterministic netem/fault injection for safety scenarios | Yes | Generic fault injection harness — **In kit** (`chaos.netem`); `sim/netem.py` is a shim |
 | C84 | sim-rig-assets | SIM | Gazebo worlds, models, ros_gz bridge config | No | Environment-specific assets |
 | C85 | ci-quality-gates | INF | Boundary, kit, RLS, IaC, codegen, compose-digest, soak gates | Yes | **Partial in kit** (kit boundary gate); rest is repo CI |
 | C86 | ota-ab-updater | PKG | Signed OTA update with staged A/B rollout and rollback | Yes | Update mechanics with signature verification — **In kit** (`ota` + `crypto.signing`) + key-provider wiring in `infra/ota` |
