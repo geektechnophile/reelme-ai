@@ -1,0 +1,88 @@
+{{- $root := . -}}
+{{- range $key, $svc := .Values.services }}
+{{- if $svc.enabled }}
+{{- $image := printf "%s/%s:%s" $root.Values.global.imageRegistry (printf "reelme-%s" (kebabcase $key)) $root.Values.image.tag }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $root.Release.Name }}-{{ kebabcase $key }}
+  labels:
+    app.kubernetes.io/name: {{ kebabcase $key }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+spec:
+  replicas: {{ $svc.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ kebabcase $key }}
+      app.kubernetes.io/instance: {{ $root.Release.Name }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ kebabcase $key }}
+        app.kubernetes.io/instance: {{ $root.Release.Name }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ default 8080 $svc.port | quote }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml $root.Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ kebabcase $key }}
+          image: {{ $image }}
+          imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml $root.Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ default 8080 $svc.port }}
+          envFrom:
+            - secretRef:
+                name: {{ $root.Values.secrets.existingSecret }}
+          env:
+            {{- range $name, $value := $svc.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- if $svc.port }}
+            - name: PORT
+              value: {{ $svc.port | quote }}
+            {{- end }}
+            {{- if $root.Values.telemetry.otelEndpoint }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ $root.Values.telemetry.otelEndpoint | quote }}
+            - name: OTEL_TRACES_SAMPLE_RATIO
+              value: {{ $root.Values.telemetry.sampleRatio | quote }}
+            {{- end }}
+          {{- if $svc.probes }}
+          livenessProbe:
+            httpGet:
+              path: {{ $svc.probes.liveness }}
+              port: http
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: {{ $svc.probes.readiness }}
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          {{- end }}
+          resources:
+            {{- toYaml $svc.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+      terminationGracePeriodSeconds: 30
+{{- end }}
+{{- end }}

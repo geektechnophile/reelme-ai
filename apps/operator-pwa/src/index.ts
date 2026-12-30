@@ -139,5 +139,12 @@ export function createApiEndpointMap(): Readonly<Record<string, string>> {
     sttTranscribe: "/v1/stt/transcribe",
     planControl: "/v1/plan/control",
     subjectSelect: "/v1/subject/select",
+    // Built from the page origin so a reverse proxy/preview host works unchanged; the
+    // legacy `/v1/ws/signaling` form remains the default path.
+    signalingUrl: `${typeof window === "undefined" ? "" : window.location.origin.replace(/^http/, "ws")}/v1/ws/signaling`,
+    stunUrl: "stun:stun.l.google.com:19302",
+    turnUrl: "",
+    turnUser: "",
+    turnCredential: "",
   };
 }

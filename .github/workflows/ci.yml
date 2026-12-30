@@ -44,6 +44,8 @@ jobs:
           uv run python infra/ci/check_import_boundaries.py
           uv run python infra/ci/check_kit_boundaries.py
           uv run python infra/ci/check_zero_hardcoding.py
+          uv run python infra/ci/check_rls_coverage.py
+          uv run python infra/ci/check_iac.py
           uv run python infra/ci/verify_compose_digests.py
           bash -n infra/docker/netem_apply.sh
           npm --prefix apps/operator-pwa run lint

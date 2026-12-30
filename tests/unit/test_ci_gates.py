@@ -51,3 +51,16 @@ def test_codegen_check_and_compat_gate(tmp_path: Path) -> None:
     )
     errs = check_compat(fake_dir)
     assert any("removed fields" in e for e in errs)
+
+
+def test_rls_and_iac_gates_pass() -> None:
+    """Misalignments #3 (no IaC) and #14 (unverified RLS) are gated, not documented."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "infra" / "ci"))
+    import check_iac
+    import check_rls_coverage
+
+    assert check_rls_coverage.problems() == []
+    assert check_iac.problems() == []

@@ -26,6 +26,8 @@ lint: ## Ruff + import boundaries + zero-hardcoding + compose gates + PWA eslint
 	$(PYTHON) infra/ci/check_import_boundaries.py
 	$(PYTHON) infra/ci/check_kit_boundaries.py
 	$(PYTHON) infra/ci/check_zero_hardcoding.py
+	$(PYTHON) infra/ci/check_rls_coverage.py
+	$(PYTHON) infra/ci/check_iac.py
 	$(PYTHON) infra/ci/verify_compose_digests.py
 	bash -n infra/docker/netem_apply.sh
 	npm --prefix apps/operator-pwa run lint

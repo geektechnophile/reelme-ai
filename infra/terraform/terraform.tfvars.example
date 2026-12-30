@@ -1,0 +1,5 @@
+aws_region              = "ap-south-1"
+environment             = "staging"
+db_instance_class       = "db.r6g.large"
+db_allocated_storage_gb = 200
+db_multi_az             = true
