@@ -1,5 +1,23 @@
 # Local TLS 1.3 Reverse Proxy (Fixes Chrome/iOS Secure Context requirement for PWA/Mic/WebRTC)
 # Generate dev certs via: bash sim/scripts/gen_local_tls.sh <LAN_IP>
+#
+# ---------------------------------------------------------------------------
+# Upstream alignment (misalignment #16)
+# ---------------------------------------------------------------------------
+# Every hop used to point at ``host.docker.internal:8000`` while the gateway
+# actually listens on ``companion:8000`` inside the compose network (and the
+# image defaults to ``:8080`` when ``PORT`` is unset). That meant a container
+# -to-container proxy hop went out to the host and back — broken on Linux
+# (no ``host.docker.internal`` without ``extra_hosts``) and silently wrong when
+# ``PORT`` was customised.
+#
+# Both upstreams are now env-templated so a single value drives the proxy:
+#   COMPANION_UPSTREAM  service DNS name + the *same* port as ``PORT``/REELME_PORT
+#   PWA_UPSTREAM        the host-side Vite dev server (PWA is not containerised)
+#
+# ``sim/docker-compose.yml`` sets COMPANION_UPSTREAM=companion:8000 and adds
+# ``extra_hosts: host.docker.internal:host-gateway`` so the PWA hop works on Linux.
+# ---------------------------------------------------------------------------
 
 :8443 {
     tls /etc/caddy/tls/dev.pem /etc/caddy/tls/dev-key.pem {
@@ -10,20 +28,26 @@
         respond "ok" 200
     }
 
-    # All gateway REST & WebSocket traffic (including /v1/ws/signaling) unified on :8000
+    # Gateway REST + WebSocket (signalling included) — one upstream, one port.
     handle /v1/* {
-        reverse_proxy host.docker.internal:8000
+        reverse_proxy {$COMPANION_UPSTREAM:companion:8000}
     }
 
     handle /api/* {
-        reverse_proxy host.docker.internal:8000
+        reverse_proxy {$COMPANION_UPSTREAM:companion:8000}
     }
 
     handle /ws/* {
-        reverse_proxy host.docker.internal:8000
+        reverse_proxy {$COMPANION_UPSTREAM:companion:8000}
     }
 
+    # Cloud control-plane API (jobs/bundles/policies/fleet) when it is deployed in-compose.
+    handle /cloud/* {
+        reverse_proxy {$CLOUD_API_UPSTREAM:cloud_api:8001}
+    }
+
+    # PWA dev server (not containerised in the sim stack).
     handle {
-        reverse_proxy host.docker.internal:5173
+        reverse_proxy {$PWA_UPSTREAM:host.docker.internal:5173}
     }
 }

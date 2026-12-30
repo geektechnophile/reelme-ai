@@ -1,9 +1,14 @@
-"""Lightweight pose & velocity-spike ActionEvent detector (S12-T4, BR-29)."""
+"""Pose & velocity-spike action detector over the contract enums (component C33 adapter).
+
+The peak maths lives in ``reliability_kit.media.actions``; this module maps the contract's
+``ActionEventType`` onto it so the tracker keeps its typed record surface.
+"""
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
+
+from reliability_kit.media.actions import ActionPeakDetector, KinematicSample
 
 from drone_contracts.enums import ActionEventType
 
@@ -17,6 +22,17 @@ class SubjectKinematicSample:
     heading_deg: float
     wrist_above_head: bool = False
     is_summit_plateau: bool = False
+
+    def to_kinematic_sample(self) -> KinematicSample:
+        return KinematicSample(
+            utc_ns=self.utc_ns,
+            vx_mps=self.vx_mps,
+            vy_mps=self.vy_mps,
+            vz_mps=self.vz_mps,
+            heading_deg=self.heading_deg,
+            wrist_above_head=self.wrist_above_head,
+            is_summit_plateau=self.is_summit_plateau,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,31 +54,20 @@ class ActionEventDetector:
         hard_turn_dps: float = 95.0,
         stop_speed_mps: float = 0.4,
     ) -> None:
-        self._jump_vz = jump_vz_mps
-        self._sprint_v = sprint_speed_mps
-        self._turn_dps = hard_turn_dps
-        self._stop_v = stop_speed_mps
-        self._prev: SubjectKinematicSample | None = None
+        self._detector = ActionPeakDetector(
+            jump_vz_mps=jump_vz_mps,
+            sprint_speed_mps=sprint_speed_mps,
+            hard_turn_dps=hard_turn_dps,
+            stop_speed_mps=stop_speed_mps,
+        )
 
     def process(self, sample: SubjectKinematicSample) -> list[ActionEventRecord]:
-        events: list[ActionEventRecord] = []
-        speed = math.hypot(sample.vx_mps, sample.vy_mps)
-
-        if sample.vz_mps >= self._jump_vz:
-            events.append(ActionEventRecord(ActionEventType.JUMP, sample.utc_ns, 0.92, "slow_mo_ramp"))
-        if speed >= self._sprint_v:
-            events.append(ActionEventRecord(ActionEventType.SPRINT_PEAK, sample.utc_ns, 0.90, "speed_whip"))
-        if sample.wrist_above_head:
-            events.append(ActionEventRecord(ActionEventType.ARM_WAVE, sample.utc_ns, 0.88, "hero_hold"))
-
-        if self._prev is not None:
-            dt_s = max(1e-3, (sample.utc_ns - self._prev.utc_ns) / 1_000_000_000.0)
-            dh = abs(((sample.heading_deg - self._prev.heading_deg + 180.0) % 360.0) - 180.0)
-            if dh / dt_s >= self._turn_dps and speed >= 1.0:
-                events.append(ActionEventRecord(ActionEventType.HARD_TURN, sample.utc_ns, 0.86, "whip_pan"))
-            prev_speed = math.hypot(self._prev.vx_mps, self._prev.vy_mps)
-            if sample.is_summit_plateau and prev_speed > self._stop_v and speed <= self._stop_v:
-                events.append(ActionEventRecord(ActionEventType.SUMMIT_STOP, sample.utc_ns, 0.94, "climb_reveal"))
-
-        self._prev = sample
-        return events
+        return [
+            ActionEventRecord(
+                event_type=ActionEventType(peak.event_type),
+                utc_ns=peak.utc_ns,
+                confidence=peak.confidence,
+                reel_hint=peak.reel_hint,
+            )
+            for peak in self._detector.process(sample.to_kinematic_sample())
+        ]

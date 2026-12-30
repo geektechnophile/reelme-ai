@@ -5,7 +5,7 @@
 **Date:** December 22, 2026  
 **Companion Specifications:**
 - High-Level Design (HLD): `docs/drone_reel_me_hld.md` (v2.1)
-- Low-Level Design & Execution Plan (LLD): `docs/drone_reel_me_15_sprints_lld_plan.md` (v2.1)
+- Low-Level Design & Execution Plan (LLD): `docs/drone_reel_me_16_sprints_lld_plan.md` (v2.1)
 
 ---
 

@@ -3,6 +3,8 @@
 import math
 from dataclasses import dataclass
 
+from reliability_kit.safety.hysteresis import RuleLatchBank
+
 from drone_contracts.enums import ArbiterMode, HealthStatus
 from drone_contracts.telemetry import SafetyEvent, SafetyProfile, TelemetryFrame
 from drone_failsafe_monitor.energy_model import EnergyModelParams, compute_rth_energy_wh
@@ -23,57 +25,27 @@ class WatchdogConfig:
     min_vio_confidence: float
 
 
-@dataclass
-class _RuleState:
-    active: bool = False
-    first_breach_ns: int | None = None
-    first_clear_ns: int | None = None
-
-
 class FailsafeMonitor:
     """Pure-Python failsafe evaluator (zero ML/LLM/Web imports, zero hardcoded thresholds)."""
 
     def __init__(self, config: WatchdogConfig) -> None:
         self._cfg = config
-        self._states: dict[str, _RuleState] = {}
+        # Debounce/hysteresis mechanics live in the kit (component C07); this class owns the
+        # telemetry thresholds and the SafetyEvent vocabulary.
+        self._latches = RuleLatchBank(
+            debounce_ms=config.debounce_ms,
+            hysteresis_clear_ms=config.hysteresis_clear_ms,
+        )
         self._event_seq = 0
 
     def _next_id(self, code: str) -> str:
         self._event_seq += 1
         return f"fe_{code.lower()}_{self._event_seq}"
 
-    def _debounce(self, code: str, breached: bool, now_monotonic_ns: int, *, immediate: bool = False) -> bool:
-        st = self._states.setdefault(code, _RuleState())
-        if immediate and breached:
-            st.active = True
-            st.first_breach_ns = now_monotonic_ns
-            st.first_clear_ns = None
-            return True
-
-        if breached:
-            st.first_clear_ns = None
-            if st.active:
-                return True
-            if st.first_breach_ns is None:
-                st.first_breach_ns = now_monotonic_ns
-            elapsed_ms = (now_monotonic_ns - st.first_breach_ns) / 1_000_000.0
-            if elapsed_ms >= self._cfg.debounce_ms:
-                st.active = True
-                return True
-            return False
-
-        # Condition cleared -> require hysteresis_clear_ms before dropping active alert
-        st.first_breach_ns = None
-        if not st.active:
-            return False
-        if st.first_clear_ns is None:
-            st.first_clear_ns = now_monotonic_ns
-        clear_ms = (now_monotonic_ns - st.first_clear_ns) / 1_000_000.0
-        if clear_ms >= self._cfg.hysteresis_clear_ms:
-            st.active = False
-            st.first_clear_ns = None
-            return False
-        return True
+    def _debounce(
+        self, code: str, breached: bool, now_monotonic_ns: int, *, immediate: bool = False
+    ) -> bool:
+        return self._latches.update(code, breached, now_monotonic_ns, immediate=immediate)
 
     def evaluate(
         self,

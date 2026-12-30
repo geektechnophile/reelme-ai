@@ -1,0 +1,9 @@
+apiVersion: v2
+name: reelme
+description: ReelMe control plane (gateway, cloud API, render workers) with hardening defaults
+type: application
+version: 0.1.0
+appVersion: "0.2.0"
+keywords: [drone, reel, fastapi, regulated-robotics]
+maintainers:
+  - name: ReelMe Platform

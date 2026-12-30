@@ -75,14 +75,12 @@ async def metrics(runtime: Runtime) -> Response:
         raise NotFoundError("Metrics endpoint is disabled")
     ledger_ok, _ = runtime.companion.ledger.verify_integrity()
     runtime.metrics.black_box_integrity_ok.set(1.0 if ledger_ok else 0.0)
-    legacy_block = "\n".join(
-        [
-            f"reelme_prompts_processed_total {runtime.companion.prompts_processed}",
-            f"reelme_prompts_blocked_total {runtime.companion.prompts_blocked}",
-            f"reelme_gateway_uptime_seconds {runtime.uptime_s():.3f}",
-        ]
-    )
-    body = runtime.metrics.registry.render() + legacy_block + "\n"
+    # Mirror the runtime-owned tallies into the registry so every family is exported with
+    # its # HELP/# TYPE header (promtool check metrics rejects untyped samples).
+    runtime.metrics.prompts_processed_total.set_total(runtime.companion.prompts_processed)
+    runtime.metrics.prompts_blocked_total.set_total(runtime.companion.prompts_blocked)
+    runtime.metrics.uptime_seconds.set(runtime.uptime_s())
+    body = runtime.metrics.registry.render()
     return PlainTextResponse(
         content=body,
         media_type="text/plain; version=0.0.4; charset=utf-8",

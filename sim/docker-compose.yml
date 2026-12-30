@@ -147,6 +147,13 @@ services:
   caddy_tls:
     image: caddy:2.9.1-alpine
     container_name: drm_caddy_tls
+    # The proxy must use the same service DNS + port the gateway actually binds.
+    environment:
+      COMPANION_UPSTREAM: ${COMPANION_UPSTREAM:-companion:8000}
+      CLOUD_API_UPSTREAM: ${CLOUD_API_UPSTREAM:-cloud_api:8001}
+      PWA_UPSTREAM: ${PWA_UPSTREAM:-host.docker.internal:5173}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8443:8443"
     volumes:
@@ -158,6 +165,8 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
+    depends_on:
+      - companion
     restart: unless-stopped
     networks: [sim_net]
 
@@ -191,7 +200,7 @@ services:
       POSTGRES_USER: reelme
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your .env}
     volumes:
-      - ../services/cloud-api/db/migrations/0001_initial_schema.sql:/docker-entrypoint-initdb.d/0001_initial_schema.sql:ro
+      - ../services/cloud_api/db/migrations/0001_initial_schema.sql:/docker-entrypoint-initdb.d/0001_initial_schema.sql:ro
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:

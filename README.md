@@ -10,6 +10,13 @@ multi-tenant cloud ops, and signed A/B OTA updates — as one production-hardene
 > multi-stage container, reproducible lockfile). Findings, priorities and the mapping to
 > the applied changes live in
 > [`docs/architecture/production_hardening_audit.md`](docs/architecture/production_hardening_audit.md).
+>
+> **Architecture remediation:** all 17 misalignments from the 88-component review are closed —
+> real 50 Hz safety-kernel process, cloud-api HTTP surface, render pipeline, OpenTelemetry SDK
+> bridge, Remote ID/NPNT seams, forced-RLS tenant policies, face/plate detector with a
+> measured ≥98% recall gate, Terraform + Helm, aligned Caddy upstreams. Per-item evidence:
+> [`docs/architecture/misalignment_remediation.md`](docs/architecture/misalignment_remediation.md);
+> component map: [`docs/architecture/component_decomposition.md`](docs/architecture/component_decomposition.md).
 
 ---
 
@@ -45,8 +52,8 @@ multi-tenant cloud ops, and signed A/B OTA updates — as one production-hardene
              ai-reframe-engine
             │
             ▼
-  services/cloud-api (Postgres/PostGIS RLS + SQLite WAL twin, S3/KMS presign,
-  Policy Studio)  ·  services/render-worker (idempotent GPU queue, DLQ + auto-refund)
+  services/cloud_api (Postgres/PostGIS RLS + SQLite WAL twin, S3/KMS presign,
+  Policy Studio)  ·  services/render_worker (idempotent GPU queue, DLQ + auto-refund)
   ·  infra/{ci,observability,ota,k8s}  ·  sim/ (Gazebo + PX4 digital twin)
 ```
 
@@ -68,8 +75,8 @@ multi-tenant cloud ops, and signed A/B OTA updates — as one production-hardene
 | `services/platform/` | Typed settings, RFC 9457 errors, JSON logging + redaction, Prometheus registry, pure-ASGI middleware, pooled HTTP client (retry + circuit breaker), bounded containers |
 | `services/gateway/` | `/v1/` HTTP + WebSocket surface, auth/RBAC, pilot lease mutex, replay guard, preflight gate, WebRTC signaling, health/readiness/metrics |
 | `services/companion/` | Wired runtime: planner → guardrails → arbiter → FC → hash-chained black box |
-| `services/cloud-api/` | Multi-tenant persistence (Postgres RLS / SQLite WAL), object-storage isolation, Policy Studio, fleet ops |
-| `services/render-worker/` | Idempotent render queue with backoff, DLQ and single-charge refunds |
+| `services/cloud_api/` | Multi-tenant persistence (Postgres RLS / SQLite WAL), object-storage isolation, Policy Studio, fleet ops |
+| `services/render_worker/` | Idempotent render queue with backoff, DLQ and single-charge refunds |
 | `infra/observability/` | PII-scrubbed telemetry, tamper-evident ledger, Grafana/Prometheus assets |
 | `infra/ota/` | Signed A/B updates with airborne lock, digest/version guards, auto-rollback |
 
@@ -225,7 +232,9 @@ Recorded on the hardened tree (Python 3.11, `uv sync --frozen --all-packages --d
 | `pytest` | **243 passed**, 0 failed |
 | Branch coverage (16 packages) | **93%** (gate: 90%) |
 | Gateway soak (`--mode gateway`) | **passed**: 0 errors, p99 ≈ 13 ms, RSS drift ≈ 1%, bounded state verified |
-| Clean-venv reproducibility | full suite passes against a venv built only from `uv.lock` |
+| Clean-venv reproducibility | full suite passes against a venv built only from `uv.lock` (`types-shapely` is now a declared dev dependency, so `make typecheck` is machine-independent) |
+| Operator PWA | `eslint` clean, `tsc --noEmit` clean, `vitest` **10 passed** |
+| Runtime check | `python -m services.gateway.main` serves `200` on `/healthz`, `/readyz`, `/v1/healthz`, `/docs`, `/v1/metrics`; authenticated lease → preflight (`GREEN`) → arm → prompt → plan-control round trip verified |
 
 Environment-restricted gates (need hardware/GPU/SITL/cloud): Docker/PX4/Gazebo hosts,
 physical phones/BT earbuds, GPU/`ffmpeg` staging, Orin/Pixhawk HIL, 24 h soak — tracked in
@@ -249,6 +258,8 @@ physical phones/BT earbuds, GPU/`ffmpeg` staging, Orin/Pixhawk HIL, 24 h soak �
 
 ## 8. Further reading
 
+* [`docs/architecture/misalignment_remediation.md`](docs/architecture/misalignment_remediation.md) — the 17 misalignments, what changed, and the evidence
+* [`docs/architecture/component_decomposition.md`](docs/architecture/component_decomposition.md) — 88-component map with the reusable/domain split
 * [`docs/architecture/production_hardening_audit.md`](docs/architecture/production_hardening_audit.md) — prioritized findings + fixes
 * [`docs/setup_build_run_guide.md`](docs/setup_build_run_guide.md) — long-form build/run guide
 * [`docs/architecture/adr-001-safety-kernel-isolation.md`](docs/architecture/adr-001-safety-kernel-isolation.md) — safety-kernel boundary

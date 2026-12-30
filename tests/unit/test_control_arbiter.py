@@ -1,6 +1,7 @@
 """Unit & IPC tests for isolated 6-tier ControlArbiter & 11-state machine (S4-T1)."""
 
 import hashlib
+import itertools
 import os
 import shutil
 import time
@@ -511,3 +512,119 @@ def test_ring_buffer_watchdog_uds_ipc_and_dedicated_os_process() -> None:
         reply_cli.close()
         reply_srv.close()
         shutil.rmtree(tmpdir2, ignore_errors=True)
+
+
+# --- priority multiplexer characterisation (pinned before the C05 extraction) -------------
+
+
+def _arbiter_in_follow() -> ControlArbiter:
+    arb = ControlArbiter(_cfg())
+    assert arb.run_self_test(
+        SelfTestReport(config_signature_valid=True, fc_link_healthy=True, frame_check_ok=True),
+        timestamp=_ts(100),
+        context=_ctx(),
+        policy_hash=POLICY_HASH,
+    )
+    arb.step(_inp(1_000_000, commands=(_cmd(CommandSource.AUTO_FOLLOW, PRIORITY_AUTO_FOLLOW, 1_000_000),)))
+    assert arb.mode == ArbiterMode.AUTO_FOLLOW
+    return arb
+
+
+def _fresh_commands(t: int) -> tuple[VelocityCommand, ...]:
+    return (
+        _cmd(CommandSource.AUTO_FOLLOW, PRIORITY_AUTO_FOLLOW, t, vx=5.0),
+        _cmd(CommandSource.SKILL_RUNNER, PRIORITY_AGENT_CHOREOGRAPHY, t, vx=4.0),
+        _cmd(CommandSource.AGENT_CHOREOGRAPHY, PRIORITY_AGENT_CHOREOGRAPHY, t, vx=3.0),
+    )
+
+
+def test_multiplexer_selection_is_order_independent() -> None:
+    """Every ordering of the same command set must select the same command (tier first)."""
+    t = 2_000_000
+    commands = _fresh_commands(t)
+    outcomes = set()
+    for permutation in itertools.permutations(commands):
+        arb = _arbiter_in_follow()
+        out = arb.step(_inp(t, commands=permutation))
+        assert out.selected_command is not None
+        outcomes.add((out.selected_command.vx_mps, out.selected_source))
+    assert len(outcomes) == 1, f"selection depended on input order: {outcomes}"
+    # SKILL_RUNNER and AGENT_CHOREOGRAPHY both sit at tier 4, so the source-name tie-break
+    # decides; before that tie-break existed this set had two members and the winner depended
+    # purely on the order the command tuple was built in.
+    assert outcomes.pop() == (3.0, CommandSource.AGENT_CHOREOGRAPHY), "tier 4 beats tier 5"
+    assert CommandSource.AGENT_CHOREOGRAPHY.value < CommandSource.SKILL_RUNNER.value
+
+
+def test_multiplexer_tie_breaks_on_priority_then_latest_seq() -> None:
+    t = 3_000_000
+    arb = _arbiter_in_follow()
+    lower_priority_number = _cmd(CommandSource.AGENT_CHOREOGRAPHY, 2, t, vx=1.0, seq=1)
+    higher_priority_number = _cmd(CommandSource.AGENT_CHOREOGRAPHY, 5, t, vx=2.0, seq=2)
+    out = arb.step(_inp(t, commands=(higher_priority_number, lower_priority_number)))
+    assert out.selected_command is not None
+    assert out.selected_command.vx_mps == 1.0, "smaller priority value wins the tier tie"
+
+    arb2 = _arbiter_in_follow()
+    older = _cmd(CommandSource.AGENT_CHOREOGRAPHY, 4, t, vx=7.0, seq=1)
+    newer = _cmd(CommandSource.AGENT_CHOREOGRAPHY, 4, t, vx=8.0, seq=2)
+    out2 = arb2.step(_inp(t, commands=(older, newer)))
+    assert out2.selected_command is not None
+    assert out2.selected_command.vx_mps == 8.0, "same tier+priority resolves to the newest seq"
+
+
+def test_multiplexer_ignores_stale_future_and_wrong_frame_commands() -> None:
+    t = 1_000_000_000
+    arb = _arbiter_in_follow()
+    stale = _cmd(CommandSource.AGENT_CHOREOGRAPHY, 4, t - 900_000_000, vx=1.0)  # 900 ms old, TTL 250
+    future = _cmd(CommandSource.AGENT_CHOREOGRAPHY, 4, t + 5_000_000, vx=2.0)
+    out = arb.step(_inp(t, commands=(stale, future)))
+    assert out.selected_command is None or out.selected_command.vx_mps == 0.0
+    assert out.selected_source != CommandSource.AGENT_CHOREOGRAPHY or out.selected_command is None
+
+    # A stale high-tier command must not shadow a fresh lower-tier one.
+    arb2 = _arbiter_in_follow()
+    fresh_follow = _cmd(CommandSource.AUTO_FOLLOW, PRIORITY_AUTO_FOLLOW, t, vx=9.0)
+    out2 = arb2.step(_inp(t, commands=(stale, fresh_follow)))
+    assert out2.selected_command is not None
+    assert out2.selected_command.vx_mps == 9.0
+
+
+def test_dual_confirmed_estop_requires_two_distinct_tokens() -> None:
+    t = 20_000_000
+    single = ControlArbiter(_cfg())
+    single.run_self_test(
+        SelfTestReport(config_signature_valid=True, fc_link_healthy=True, frame_check_ok=True),
+        timestamp=_ts(100),
+        context=_ctx(),
+        policy_hash=POLICY_HASH,
+    )
+    single.step(_inp(t, estop_confirm_token_a="tok-1", commands=(_cmd(CommandSource.AUTO_FOLLOW, 5, t),)))
+    assert single.estop_latched is False, "one operator token must never cut motors"
+
+    same = ControlArbiter(_cfg())
+    same.run_self_test(
+        SelfTestReport(config_signature_valid=True, fc_link_healthy=True, frame_check_ok=True),
+        timestamp=_ts(100),
+        context=_ctx(),
+        policy_hash=POLICY_HASH,
+    )
+    same.step(_inp(t, estop_confirm_token_a="tok", estop_confirm_token_b="tok", commands=()))
+    assert same.estop_latched is False, "duplicated tokens are one operator, not two"
+
+    both = ControlArbiter(_cfg())
+    both.run_self_test(
+        SelfTestReport(config_signature_valid=True, fc_link_healthy=True, frame_check_ok=True),
+        timestamp=_ts(100),
+        context=_ctx(),
+        policy_hash=POLICY_HASH,
+    )
+    out = both.step(
+        _inp(t, estop_confirm_token_a="tok-a", estop_confirm_token_b="tok-b", commands=())
+    )
+    assert both.estop_latched is True
+    assert out.active_mode == ArbiterMode.ESTOP
+    # ESTOP command no *velocity*: the latched state is what stops the motors, and the
+    # audit record is the evidence, so selected_command stays None.
+    assert out.selected_command is None
+    assert out.audit_record is not None and "dual_confirmed_estop" in out.audit_record.summary

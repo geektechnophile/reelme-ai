@@ -2,11 +2,14 @@
 
 import hashlib
 import json
-from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from drone_contracts.enums import OperatingMode
+
+# The attestation itself is a shared frozen contract (drone-contracts), not a service-local
+# dataclass, so the PWA and cloud API validate exactly the same shape.
+from drone_contracts.preflight import PreflightAttestation
 
 
 class PreflightSubmission(BaseModel):
@@ -41,17 +44,6 @@ class PreflightSubmission(BaseModel):
     dpdp_privacy_notice_ack: bool
     rf_link_verified: bool
     beacon_link_verified: bool
-
-
-@dataclass(frozen=True)
-class PreflightAttestation:
-    attestation_id: str
-    passed: bool
-    blocking_items: tuple[str, ...]
-    summary_card_status: str  # "GREEN" | "FIX_1_ITEM" | "NO_GO"
-    summary_message: str
-    digest_sha256: str
-    issued_utc_ns: int
 
 
 class PreflightGate:

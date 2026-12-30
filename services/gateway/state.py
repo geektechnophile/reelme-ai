@@ -11,11 +11,13 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
+from reliability_kit.otel import OtelRuntime
+
 from drone_contracts import SubjectSelection
-from services.companion.runtime import CompanionRuntime
 from services.gateway.auth import ControlLeaseManager, RateLimiter, ReplayGuard
 from services.gateway.clients import SttClient
 from services.gateway.metrics import GatewayMetrics
+from services.gateway.ports import CompanionPort
 from services.gateway.preflight import PreflightGate
 from services.gateway.webrtc.signaling import WebRtcSignalingHub
 from services.platform.http import UpstreamClient
@@ -33,10 +35,11 @@ class GatewayRuntime:
     rate_limit: RateLimiter
     preflight: PreflightGate
     signaling: WebRtcSignalingHub
-    companion: CompanionRuntime
+    companion: CompanionPort
     stt_client: SttClient
     metrics: GatewayMetrics
     http: UpstreamClient
+    otel: OtelRuntime | None = None
     started_monotonic_s: float = field(default_factory=time.monotonic)
     last_heartbeat_ns: int = 0
     armed: bool = False

@@ -13,6 +13,10 @@ from typing import Any
 
 from pydantic import ValidationError
 
+# Canonical breaker lives in the kit; re-exported explicitly so ``planner.CircuitBreaker``
+# keeps working for existing importers (mypy ``no_implicit_reexport`` safe).
+from reliability_kit.http import CircuitBreaker as CircuitBreaker
+
 from drone_contracts.common import ExecutionContext
 from drone_contracts.enums import ArbiterMode, OperatingMode, PlanFallback
 from drone_contracts.skills import FlightPlan, FlightSkillCall, HoldPositionParams
@@ -294,34 +298,6 @@ class TenantBudgetLimiter:
         return True
 
 
-class CircuitBreaker:
-    """Trips after consecutive cloud errors/timeouts to fail over cleanly offline."""
-
-    def __init__(self, *, failure_threshold: int = 3, cooldown_s: float = 30.0) -> None:
-        self._threshold = failure_threshold
-        self._cooldown_s = cooldown_s
-        self._failures = 0
-        self._opened_at: float | None = None
-
-    def is_open(self, now_s: float) -> bool:
-        if self._opened_at is None:
-            return False
-        if (now_s - self._opened_at) >= self._cooldown_s:
-            self._opened_at = None
-            self._failures = 0
-            return False
-        return True
-
-    def record_success(self) -> None:
-        self._failures = 0
-        self._opened_at = None
-
-    def record_failure(self, now_s: float) -> None:
-        self._failures += 1
-        if self._failures >= self._threshold:
-            self._opened_at = now_s
-
-
 @dataclass(frozen=True)
 class PlannerResult:
     plan: FlightPlan
@@ -396,7 +372,9 @@ class PromptPlanner:
         self._scrubber = scrubber
         self._registry = registry
         self._budget = budget_limiter
-        self._cb = circuit_breaker or CircuitBreaker()
+        self._cb = circuit_breaker or CircuitBreaker(
+            name="cloud_llm", failure_threshold=3, reset_timeout_s=30.0
+        )
         self._timeout_s = timeout_s
         self._seq = 0
 

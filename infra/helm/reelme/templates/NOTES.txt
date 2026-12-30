@@ -1,0 +1,8 @@
+{{ .Chart.Name }} {{ .Chart.Version }} deployed as release {{ .Release.Name }}.
+
+1. Secrets are NOT created by this chart: create {{ .Values.secrets.existingSecret }} with
+   REELME_JWT_SECRET (>= 32 bytes), REELME_DATABASE_URL, REELME_S3_SIGNING_SECRET and
+   REELME_TURN_PASSWORD before installing.
+2. Apply the Postgres migrations (0001 schema, 0002 RLS policies) from
+   services/cloud_api/db/migrations against the database in that secret.
+3. Verify: kubectl get deploy,pdb -l app.kubernetes.io/instance={{ .Release.Name }}

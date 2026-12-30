@@ -22,10 +22,12 @@ dev = [
   "ruff>=0.7",
   "types-PyYAML>=6.0",
   "types-jsonschema>=4.23",
+  "types-shapely>=2.0",
 ]
 
 [tool.uv.workspace]
 members = [
+  "packages/reliability-kit",
   "packages/drone-contracts",
   "packages/dynamic-config-loader",
   "packages/drone-fc-bridge",
@@ -61,6 +63,7 @@ vision-subject-tracker = { workspace = true }
 media-beat-director = { workspace = true }
 privacy-compliance = { workspace = true }
 ai-reframe-engine = { workspace = true }
+regulated-robotics-reliability-kit = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -137,10 +140,11 @@ packages = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "packages/reliability-kit/tests"]
 addopts = "-q --tb=short"
 pythonpath = [
   ".",
+  "packages/reliability-kit/src",
   "packages/drone-contracts/src",
   "packages/dynamic-config-loader/src",
   "packages/drone-fc-bridge/src",

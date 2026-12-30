@@ -91,8 +91,8 @@ Key directories:
 │   └── policy-studio/         # Policy governance UI shell & preview logic
 ├── services/
 │   ├── gateway/               # Hardened FastAPI /v1/ gateway, JWT/RBAC, lease mutex, WebRTC signaling
-│   ├── cloud-api/             # PostGIS RLS SQL migration, KMS S3 isolation, policy & fleet ops
-│   └── render-worker/         # Async render queue, idempotency, DLQ & auto-refund credits
+│   ├── cloud_api/             # PostGIS RLS SQL migration, KMS S3 isolation, policy & fleet ops
+│   └── render_worker/         # Async render queue, idempotency, DLQ & auto-refund credits
 ├── infra/
 │   ├── ci/                    # Boundary check, zero-hardcoding check, codegen, compat, soak runner
 │   ├── cicd/                  # release_promotion.yml (Syft/Trivy/Cosign -> staging -> canary -> prod)
@@ -198,12 +198,15 @@ bash sim/scripts/launch_sim.sh --world park --profile micro_under_2kg --dry-run
 ### Expected Baseline Results
 - `ruff check` — **All checks passed**
 - `check_import_boundaries.py` — **OK**
+- `check_kit_boundaries.py` — **OK (kit has zero domain/service imports)**
 - `check_zero_hardcoding.py` — **OK**
-- `mypy --strict --explicit-package-bases` — **Success: no issues found in 86 source files**
-- `codegen_contracts.py --check` — **OK (18 artifacts, v1.1.0)**
+- `check_rls_coverage.py` — **OK (16 tenant tables forced-RLS guarded)**
+- `check_iac.py` — **OK (terraform modules + helm chart hardening invariants hold)**
+- `mypy --strict --explicit-package-bases` — **Success: no issues found in 137 source files**
+- `codegen_contracts.py --check` — **OK (19 artifacts, v1.1.0)**
 - `check_protocol_compat.py` — **OK (v1.1.0)**
-- `pytest --cov-branch --cov-fail-under=90` — **172 passed · 94.66% branch coverage** *(1 non-blocking `StarletteDeprecationWarning` regarding `httpx`)*
-- `apps/operator-pwa` (`eslint`, `tsc --noEmit`, `vitest run`) — **2 test files, 10 tests passed**
+- `pytest --cov-branch --cov-fail-under=90` — **311 passed, 1 skipped · ≥90% branch coverage** *(the skip is the live-Postgres RLS test; set `REELME_TEST_DATABASE_URL` to run it)*
+- `apps/operator-pwa` (`eslint`, `tsc --noEmit`, `vitest run`) — **3 test files, 16 tests passed**
 - `apps/policy-studio/src/index.ts` strict `tsc` — **0 errors**
 - `run_soak_check.py --duration-s 0.25` — **`rss_drift_pct <= 5.0%`, `"passed": true`**
 
@@ -462,7 +465,7 @@ docker run -d --name reelme-postgis \
 # Wait until ready, then apply the initial schema migration
 until pg_isready -h 127.0.0.1 -p 5432 -U reelme; do sleep 1; done
 PGPASSWORD=change_me_local_only psql -h 127.0.0.1 -p 5432 -U reelme -d reelme \
-  -f services/cloud-api/db/migrations/0001_initial_schema.sql
+  -f services/cloud_api/db/migrations/0001_initial_schema.sql
 
 # Verify all 18 tables exist
 PGPASSWORD=change_me_local_only psql -h 127.0.0.1 -p 5432 -U reelme -d reelme -c '\dt'
@@ -561,7 +564,7 @@ Scales `reelme-render-worker` from `1` to `16` replicas on SQS queue length (`3`
 | `ModuleNotFoundError: No module named 'fastapi'` or `'uvicorn'` after `uv sync` | A stale `.venv` predating the lockfile fix (the pre-hardening `uv.lock` omitted `fastapi`/`uvicorn`/`httpx`) | `uv lock --check && uv sync --frozen --all-packages --dev` — the lock now pins the web stack |
 | `Error loading ASGI app. Attribute "app" not found in module "services.gateway.app"` | `services/gateway/app.py` exports the factory `create_gateway_app()` returning `(app, runtime)`; the ASGI module is `services/gateway/main.py` | Run `python -m services.gateway.main`, or point uvicorn at `services.gateway.main:app` |
 | `ValueError: Gateway jwt_secret must be >= 16 bytes` | `REELME_JWT_SECRET` unset or too short | `export REELME_JWT_SECRET="$(openssl rand -hex 32)"` |
-| Caddy returns `502` on `/v1/ws/signaling` vs `/v1/*` | `sim/configs/caddy/Caddyfile` proxies `/v1/ws/signaling*` → `:8080` and `/v1/*` → `:8000` | Either run a second gateway instance on `:8080` or change the `/v1/ws/signaling*` target in `Caddyfile` to `host.docker.internal:8000` |
+| Caddy returns `502` on `/v1/*` or `/ws/*` | Resolved (misalignment #16): the `Caddyfile` now routes every hop to the env-templated `COMPANION_UPSTREAM` (default `companion:8000`), matching the port the gateway actually binds (`PORT`, default `8080` locally, `8000` in compose) | If you override `PORT`, set `COMPANION_UPSTREAM=<service>:<port>` too — one value drives both |
 | Phone browser blocks Mic / WebRTC / Service Worker | Non-HTTPS origin breaks Secure Context requirement | Generate certs via `bash sim/scripts/gen_local_tls.sh <LAN_IP>`, trust `rootCA.pem` on the phone, and access `https://<LAN_IP>:8443` |
 | Clicking buttons on `apps/operator-pwa/index.html` or `apps/policy-studio/index.html` does nothing | Both are currently static UI shells; logic lives in headless TS modules (`src/index.ts`) with no Vite bundler yet | Add Vite + DOM event binding entry script per [Section 8.3](#83-next-step-to-wire-interactive-dom-bundling-optional) |
 | `OTA rejected: unsigned bundle` | `allow_unsigned=False` enforced in `infra/ota/updater.py` | Always sign OTA bundles with the authorized Ed25519 key (`PublicKeyProvider`) |

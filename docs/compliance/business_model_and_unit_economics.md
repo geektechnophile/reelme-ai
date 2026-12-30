@@ -11,7 +11,7 @@
   2. **Consumer Self-Serve Rollout (`Mode A — Solo Recreational Micro/Nano`):** Launch once `Profile B1` bench weight/wind tests (`S0-T2`) lock a durable `IP54+` airframe under `2 kg` (or `≤250 g`).
 
 ## 2. Config-Driven Entitlement Tiers (Zero Hard-Coded Pricing!)
-*(Actual prices, quotas & flags reside in signed org/billing config loaded by `services/cloud-api/`.)*
+*(Actual prices, quotas & flags reside in signed org/billing config loaded by `services/cloud_api/`.)*
 
 | Entitlement Flag | `FREE_TRIAL` | `CREATOR_PRO` | `STUDIO_TEAM` | `ENTERPRISE` |
 |---|---|---|---|---|

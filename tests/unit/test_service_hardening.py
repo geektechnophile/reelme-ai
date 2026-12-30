@@ -13,15 +13,17 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
-import sys
 import threading
 from pathlib import Path
-from types import ModuleType
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 from infra.observability.black_box import FlightBlackBoxLedger
+from infra.ota import updater as ota_updater
+from services.cloud_api import persistence as cloud_persistence
+from services.cloud_api import storage as cloud_storage
+from services.cloud_api.admin.policies import service as policy_service
 from services.gateway.app import create_gateway_app
 from services.gateway.auth import (
     AuthError,
@@ -34,19 +36,9 @@ from services.gateway.auth import (
     verify_jwt,
 )
 from services.platform.settings import Settings, load_settings
+from services.render_worker import worker as render_worker
 
 SECRET = b"service-hardening-test-key-32-bytes"
-
-
-def load_service_module(name: str, relative_path: str) -> ModuleType:
-    """Import a service file by path (``services/cloud-api`` is not an importable package)."""
-    path = Path(relative_path)
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def _claims(**over: object) -> JwtClaims:
@@ -289,6 +281,43 @@ def test_gateway_liveness_readiness_and_metrics() -> None:
         assert family in metrics
 
 
+def test_every_exposed_metric_family_has_help_and_type() -> None:
+    """promtool check metrics rejects samples without # HELP/# TYPE headers."""
+    client, _ = _gateway_client()
+    token = issue_jwt(secret=SECRET, sub="usr_m", tenant_id="t", role=Role.PILOT)
+    client.post(
+        "/v1/agent/prompt",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"prompt": "orbit the subject at 5 m"},
+    )
+    text = client.get("/v1/metrics").text
+    declared = {
+        line.split()[2]
+        for line in text.splitlines()
+        if line.startswith("# TYPE")
+    }
+    sample_names = {
+        line.split("{", 1)[0].split(" ", 1)[0]
+        for line in text.splitlines()
+        if line and not line.startswith("#")
+    }
+    # Strip histogram suffixes back to their declared family name.
+    base_families: set[str] = set()
+    for name in sample_names:
+        for suffix in ("_bucket", "_sum", "_count"):
+            if name.endswith(suffix):
+                name = name[: -len(suffix)]
+                break
+        base_families.add(name)
+    assert base_families <= declared, base_families - declared
+    for family in (
+        "reelme_prompts_processed_total",
+        "reelme_prompts_blocked_total",
+        "reelme_gateway_uptime_seconds",
+    ):
+        assert family in declared
+
+
 def test_gateway_metrics_can_be_disabled() -> None:
     client, _ = _gateway_client(REELME_METRICS_ENABLED="false")
     assert client.get("/v1/metrics").status_code == 404
@@ -362,11 +391,11 @@ def test_signaling_rejects_oversized_sdp_and_candidate_flood() -> None:
 
 @pytest.fixture()
 def persistence_module() -> object:
-    return load_service_module("hardening_persistence", "services/cloud-api/persistence.py")
+    return cloud_persistence
 
 
 def test_audit_chain_survives_concurrent_appends(tmp_path: Path, persistence_module: object) -> None:
-    store = persistence_module.SqliteCloudStore(tmp_path / "audit.db")  # type: ignore[attr-defined]
+    store = persistence_module.SqliteCloudStore(tmp_path / "audit.db")
     errors: list[BaseException] = []
 
     def writer(worker: int) -> None:
@@ -390,7 +419,7 @@ def test_audit_chain_survives_concurrent_appends(tmp_path: Path, persistence_mod
 
 
 def test_dead_letter_and_refund_are_atomic(tmp_path: Path, persistence_module: object) -> None:
-    store = persistence_module.SqliteCloudStore(tmp_path / "dlq.db")  # type: ignore[attr-defined]
+    store = persistence_module.SqliteCloudStore(tmp_path / "dlq.db")
     store.submit_job(
         idempotency_key="job_1",
         tenant_id="tnt_a",
@@ -412,7 +441,7 @@ def test_dead_letter_and_refund_are_atomic(tmp_path: Path, persistence_module: o
 
 
 def test_persistence_pagination_and_validation(tmp_path: Path, persistence_module: object) -> None:
-    store = persistence_module.SqliteCloudStore(tmp_path / "page.db")  # type: ignore[attr-defined]
+    store = persistence_module.SqliteCloudStore(tmp_path / "page.db")
     for index in range(5):
         store.submit_job(
             idempotency_key=f"job_{index}",
@@ -444,21 +473,23 @@ def test_persistence_pagination_and_validation(tmp_path: Path, persistence_modul
         preset_id="p",
         platform_id="ig",
     )
-    with pytest.raises(PermissionError):
-        store.submit_job(
-            idempotency_key="shared",
-            tenant_id="tnt_b",
-            bundle_id="b",
-            preset_id="p",
-            platform_id="ig",
-        )
+    # Fixed: the composite (tenant_id, idempotency_key) key means a second tenant can reuse
+    # the key instead of being blocked by (or shadowing) the first tenant's row.
+    other, created_other = store.submit_job(
+        idempotency_key="shared",
+        tenant_id="tnt_b",
+        bundle_id="b",
+        preset_id="p",
+        platform_id="ig",
+    )
+    assert created_other is True and other.tenant_id == "tnt_b"
+    assert store.get_job(tenant_id="tnt_a", idempotency_key="shared").tenant_id == "tnt_a"
     store.close()
 
 
 def test_postgres_store_is_lazy_and_actionable() -> None:
-    module = load_service_module("hardening_pg", "services/cloud-api/persistence.py")
-    store = module.PostgresCloudStore("postgresql://u:p@localhost:5432/db")  # type: ignore[attr-defined]
-    import importlib.util
+    module = cloud_persistence
+    store = module.PostgresCloudStore("postgresql://u:p@localhost:5432/db")
 
     if importlib.util.find_spec("psycopg") is None:
         with pytest.raises(RuntimeError, match="psycopg"):
@@ -473,8 +504,8 @@ def test_postgres_store_is_lazy_and_actionable() -> None:
 
 
 def test_presigned_urls_are_actually_signed() -> None:
-    module = load_service_module("hardening_storage", "services/cloud-api/storage.py")
-    store = module.TenantIsolatedS3Store(  # type: ignore[attr-defined]
+    module = cloud_storage
+    store = module.TenantIsolatedS3Store(
         bucket="reelme-media",
         kms_key_id="kms-1",
         endpoint_base="https://s3.example.test",
@@ -496,8 +527,8 @@ def test_presigned_urls_are_actually_signed() -> None:
 
 
 def test_storage_rejects_traversal_and_unknown_kinds() -> None:
-    module = load_service_module("hardening_storage2", "services/cloud-api/storage.py")
-    store = module.TenantIsolatedS3Store(  # type: ignore[attr-defined]
+    module = cloud_storage
+    store = module.TenantIsolatedS3Store(
         bucket="b", kms_key_id="k", endpoint_base="https://s3.example.test"
     )
     for bad in ("../secret", "a/b", "a\\b", "", "x" * 200, ".hidden"):
@@ -517,8 +548,8 @@ def test_storage_rejects_traversal_and_unknown_kinds() -> None:
 
 
 def test_render_worker_permanent_failure_skips_retries_and_redacts() -> None:
-    module = load_service_module("hardening_worker", "services/render-worker/worker.py")
-    queue = module.AsyncRenderQueue(max_attempts=3, max_tracked_jobs=4, dlq_max_entries=2)  # type: ignore[attr-defined]
+    module = render_worker
+    queue = module.AsyncRenderQueue(max_attempts=3, max_tracked_jobs=4, dlq_max_entries=2)
     queue.submit(
         idempotency_key="bad_input",
         tenant_id="t1",
@@ -529,7 +560,7 @@ def test_render_worker_permanent_failure_skips_retries_and_redacts() -> None:
     )
 
     def render(_job: object) -> tuple[str, float]:
-        raise module.PermanentRenderError("bundle preflight failed: pilot@example.com")  # type: ignore[attr-defined]
+        raise module.PermanentRenderError("bundle preflight failed: pilot@example.com")
 
     job = queue.process_job("bad_input", render)
     assert job.state == "DEAD_LETTER"
@@ -539,10 +570,10 @@ def test_render_worker_permanent_failure_skips_retries_and_redacts() -> None:
 
 
 def test_render_worker_retry_backoff_and_due_jobs() -> None:
-    module = load_service_module("hardening_worker2", "services/render-worker/worker.py")
+    module = render_worker
     now = {"t": 0.0}
-    queue = module.AsyncRenderQueue(  # type: ignore[attr-defined]
-        max_attempts=3, clock=lambda: now["t"], retry_policy=module.RetryPolicy(base_s=10.0, jitter=lambda: 1.0)  # type: ignore[attr-defined]
+    queue = module.AsyncRenderQueue(
+        max_attempts=3, clock=lambda: now["t"], retry_policy=module.RetryPolicy(base_s=10.0, jitter=lambda: 1.0)
     )
     queue.submit(idempotency_key="j", tenant_id="t1", bundle_id="b", preset_id="p", platform_id="ig")
 
@@ -562,8 +593,8 @@ def test_render_worker_retry_backoff_and_due_jobs() -> None:
 
 
 def test_render_worker_dlq_and_billed_sets_are_bounded() -> None:
-    module = load_service_module("hardening_worker3", "services/render-worker/worker.py")
-    queue = module.AsyncRenderQueue(max_attempts=1, max_tracked_jobs=5, dlq_max_entries=3)  # type: ignore[attr-defined]
+    module = render_worker
+    queue = module.AsyncRenderQueue(max_attempts=1, max_tracked_jobs=5, dlq_max_entries=3)
 
     def boom(_job: object) -> tuple[str, float]:
         raise RuntimeError("always")
@@ -590,8 +621,8 @@ def test_render_worker_dlq_and_billed_sets_are_bounded() -> None:
 def test_policy_studio_rejects_duplicate_oversized_and_non_numeric_documents() -> None:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    module = load_service_module("hardening_policy", "services/cloud-api/admin/policies/service.py")
-    service = module.PolicyStudioService(  # type: ignore[attr-defined]
+    module = policy_service
+    service = module.PolicyStudioService(
         layer1_ceilings={"max_speed_mps": 15.0},
         signing_key=Ed25519PrivateKey.generate(),
         max_document_bytes=512,
@@ -610,7 +641,7 @@ def test_policy_studio_rejects_duplicate_oversized_and_non_numeric_documents() -
     deep = "root:\n" + "".join(
         f"{'  ' * index}k{index}:\n" for index in range(1, 40)
     ) + "  " * 40 + "leaf: 1\n"
-    deep_service = module.PolicyStudioService(  # type: ignore[attr-defined]
+    deep_service = module.PolicyStudioService(
         layer1_ceilings={"max_speed_mps": 15.0},
         signing_key=Ed25519PrivateKey.generate(),
         max_document_bytes=1_000_000,
@@ -637,7 +668,7 @@ def test_ota_rejects_non_hex_digest_and_downgrade() -> None:
 
     from dynamic_config_loader.signing import StaticKeyProvider, sign_payload
 
-    module = load_service_module("hardening_ota", "infra/ota/updater.py")
+    module = ota_updater
     private_key = Ed25519PrivateKey.generate()
     keys = StaticKeyProvider({"k1": private_key.public_key()})
 
@@ -652,7 +683,7 @@ def test_ota_rejects_non_hex_digest_and_downgrade() -> None:
             sort_keys=True,
             separators=(",", ":"),
         ).encode()
-        return module.OtaBundle(  # type: ignore[attr-defined]
+        return module.OtaBundle(
             version=version,
             rootfs_sha256=digest,
             container_sha256=digest,
@@ -661,7 +692,7 @@ def test_ota_rejects_non_hex_digest_and_downgrade() -> None:
             key_id="k1",
         )
 
-    updater = module.SignedAbOtaUpdater(keys)  # type: ignore[attr-defined]
+    updater = module.SignedAbOtaUpdater(keys)
     with pytest.raises(ValueError, match="hex"):
         updater.apply_update(
             bundle("1.1.0", digest="z" * 64),
@@ -673,12 +704,12 @@ def test_ota_rejects_non_hex_digest_and_downgrade() -> None:
         bundle("1.1.0"), is_armed=False, is_airborne=False, boot_self_test_passed=True
     )
     assert state.active_slot == "B"
-    with pytest.raises(module.OtaDowngradeError):  # type: ignore[attr-defined]
+    with pytest.raises(module.OtaDowngradeError):
         updater.apply_update(
             bundle("1.0.0"), is_armed=False, is_airborne=False, boot_self_test_passed=True
         )
     with pytest.raises(ValueError, match="semantic version"):
-        module.parse_semver("v1")  # type: ignore[attr-defined]
+        module.parse_semver("v1")
 
 
 # ---------------------------------------------------------------------------

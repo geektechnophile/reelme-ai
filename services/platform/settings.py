@@ -35,6 +35,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from reliability_kit.settings import EnvReader
 
 Environment = Literal["local", "dev", "staging", "production"]
 LogFormat = Literal["json", "text"]
@@ -150,6 +151,9 @@ class Settings(BaseModel):
     s3_endpoint_base: str = ""
     s3_kms_key_id: str = ""
     s3_presign_max_ttl_s: Annotated[int, Field(ge=60, le=43_200)] = 3_600
+    # HMAC secret shared by every replica that mints/verifies presigned URLs. Without it each
+    # replica derives an ephemeral secret and URLs cannot be verified by its peers.
+    s3_signing_secret: str = ""
 
     # --- render worker ---------------------------------------------------------
     render_max_attempts: PositiveInt = 3
@@ -251,6 +255,11 @@ class Settings(BaseModel):
                     f"REELME_JWT_SECRET must be >= {MIN_JWT_SECRET_BYTES_PROD} bytes in "
                     "staging/production"
                 )
+            if self.s3_bucket and not self.s3_signing_secret:
+                raise ValueError(
+                    "REELME_S3_SIGNING_SECRET is required in staging/production when "
+                    "REELME_S3_BUCKET is set (presigned URLs must verify across replicas)"
+                )
             if not self.turn_url:
                 raise ValueError("REELME_TURN_URL is required in staging/production")
             if self.stun_url.startswith("stun:stun.local"):
@@ -298,57 +307,42 @@ class Settings(BaseModel):
 
 
 def _read(env: Mapping[str, str], key: str, default: str = "") -> str:
-    return env.get(key, default).strip()
+    return EnvReader(env).text(key, default)
 
 
 def _read_int(env: Mapping[str, str], key: str, default: int, problems: list[str]) -> int:
-    raw = _read(env, key)
-    if not raw:
-        return default
-    try:
-        return int(raw)
-    except ValueError:
-        problems.append(f"{key} must be an integer")
-        return default
+    """All generic parsing lives in ``reliability_kit.settings`` (component C51)."""
+    reader = EnvReader(env)
+    value = reader.integer(key, default)
+    problems.extend(reader.problems)
+    return value
 
 
 def _read_float(env: Mapping[str, str], key: str, default: float, problems: list[str]) -> float:
-    raw = _read(env, key)
-    if not raw:
-        return default
-    try:
-        return float(raw)
-    except ValueError:
-        problems.append(f"{key} must be a number")
-        return default
+    reader = EnvReader(env)
+    value = reader.number(key, default)
+    problems.extend(reader.problems)
+    return value
 
 
 def _read_optional_float(env: Mapping[str, str], key: str, problems: list[str]) -> float | None:
-    raw = _read(env, key)
-    if not raw:
-        return None
-    try:
-        return float(raw)
-    except ValueError:
-        problems.append(f"{key} must be a number")
-        return None
+    reader = EnvReader(env)
+    value = reader.optional_number(key)
+    problems.extend(reader.problems)
+    return value
 
 
 def _read_bool(env: Mapping[str, str], key: str, default: bool, problems: list[str]) -> bool:
-    raw = _read(env, key).lower()
-    if not raw:
-        return default
-    if raw in ("1", "true", "yes", "on"):
-        return True
-    if raw in ("0", "false", "no", "off"):
-        return False
-    problems.append(f"{key} must be a boolean (true/false)")
-    return default
+    reader = EnvReader(env)
+    value = reader.boolean(key, default)
+    problems.extend(reader.problems)
+    return value
 
 
 def _read_origins(
     env: Mapping[str, str], key: str, default: tuple[str, ...], problems: list[str]
 ) -> tuple[str, ...]:
+    """Origin lists keep their service-specific diagnostic wording ("origin", not "value")."""
     raw = _read(env, key)
     if not raw:
         return default
@@ -455,6 +449,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         "s3_endpoint_base": _read(source, "REELME_S3_ENDPOINT_BASE"),
         "s3_kms_key_id": _read(source, "REELME_S3_KMS_KEY_ID"),
         "s3_presign_max_ttl_s": _read_int(source, "REELME_S3_PRESIGN_MAX_TTL_S", 3_600, problems),
+        "s3_signing_secret": _read(source, "REELME_S3_SIGNING_SECRET"),
         "render_max_attempts": _read_int(source, "REELME_RENDER_MAX_ATTEMPTS", 3, problems),
         "render_attempt_timeout_s": _read_float(
             source, "REELME_RENDER_ATTEMPT_TIMEOUT_S", 900.0, problems
