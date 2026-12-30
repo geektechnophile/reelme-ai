@@ -24,7 +24,8 @@ ALLOWED_THIRD_PARTY: Final[frozenset[str]] = frozenset(
         "httpx",
         "pydantic",
         "anyio",
-        # OpenTelemetry is a vendor-neutral standard (C50 telemetry), not a domain package.
+        # Vendor-neutral standards, not domain packages: OTel (C50) and Ed25519 (C86).
+        "cryptography",
         "opentelemetry",
         # Numeric/array maths (media + tracking components) and YAML preset data.
         "numpy",

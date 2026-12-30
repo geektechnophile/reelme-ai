@@ -405,3 +405,212 @@ def test_env_reader_collects_every_problem_then_raises_once() -> None:
         reader.raise_if_invalid()
     assert "PORT must be an integer" in str(excinfo.value)
     assert "DEBUG must be a boolean" in str(excinfo.value)
+
+
+# --- batch 2 extraction contracts ------------------------------------------------
+
+
+def test_hash_chain_ledger_is_tamper_evident() -> None:
+    """C49: identical payloads chain deterministically; editing history is detectable."""
+    from reliability_kit.audit import GENESIS_HASH, HashChainLedger
+
+    ledger = HashChainLedger(id_prefix="tr_", id_width=8)
+    first = ledger.append({"b": 2, "a": 1})
+    second = ledger.append({"a": 1, "b": 2})
+    assert first.record_id == "tr_00000001"
+    assert first.prev_hash == GENESIS_HASH
+    assert second.record_id == "tr_00000002"
+    assert second.prev_hash == first.entry_hash
+    # key order must not matter: canonical encoding, not dict order
+    assert first.payload_digest == second.payload_digest
+    assert ledger.length == 2
+
+    assert HashChainLedger.verify_chain([({"a": 1, "b": 2}, first), ({"b": 2, "a": 1}, second)])
+    assert not HashChainLedger.verify_chain([({"a": 999}, first), ({"b": 2, "a": 1}, second)])
+
+
+def test_signed_allowlist_registry_blocks_every_gate() -> None:
+    """C24: signature gate first, then allowlist; every refusal is alerted *and* raised."""
+    from reliability_kit.plugins import (
+        SignedAllowlist,
+        SignedAllowlistRegistry,
+        UntrustedPluginError,
+    )
+
+    class Plugin:
+        plugin_id = "orbit"
+        plugin_version = "1.0.0"
+
+        class params_model:
+            @staticmethod
+            def model_json_schema() -> dict[str, object]:
+                return {"type": "object"}
+
+    allowed = SignedAllowlist.from_names(["orbit"])
+    assert allowed.allowed_skills == frozenset({"orbit"})
+    alerts: list[str] = []
+    registry: SignedAllowlistRegistry[type[Plugin]] = SignedAllowlistRegistry(
+        allowed, on_security_alert=alerts.append
+    )
+    registry.register(Plugin)
+    assert registry.list_ids() == ("orbit",)
+    assert registry.get("orbit") is Plugin
+    assert registry.export_json_schemas()["orbit"]["parameters_schema"] == {
+        "type": "object",
+        "additionalProperties": False,
+    }
+
+    class Rogue(Plugin):
+        plugin_id = "rogue"
+
+    with pytest.raises(UntrustedPluginError, match="unlisted"):
+        registry.register(Rogue)
+    assert alerts, "refusals must be reported to the security-alert sink"
+
+    unsigned = SignedAllowlistRegistry(
+        SignedAllowlist.from_names(["orbit"], signature_valid=False)
+    )
+    with pytest.raises(UntrustedPluginError, match="signature invalid"):
+        unsigned.register(Plugin)
+
+
+def test_frame_and_datum_conversions_round_trip() -> None:
+    """C15: NED/ENU round trip, yaw convention, and datum chains."""
+    from reliability_kit.geometry.frames import (
+        AMSL_EGM96,
+        REL_HOME,
+        body_flu_to_frd,
+        convert_altitude,
+        enu_to_ned,
+        ned_to_enu,
+        velocity_to_ned,
+        yaw_ned_to_enu_deg,
+    )
+
+    ned = (10.0, -4.0, 3.0)
+    assert enu_to_ned(*ned_to_enu(*ned)) == ned
+    assert yaw_ned_to_enu_deg(0.0) == 90.0
+    assert body_flu_to_frd(1.0, 2.0, 3.0) == (1.0, -2.0, -3.0)
+    assert velocity_to_ned(0.0, 5.0, 0.0, "WORLD_ENU") == (5.0, 0.0, 0.0)
+    with pytest.raises(ValueError, match="Unsupported aircraft control frame"):
+        velocity_to_ned(0.0, 0.0, 0.0, "CAMERA_OPTICAL")
+
+    assert convert_altitude(100.0, REL_HOME, REL_HOME) == 100.0
+    assert convert_altitude(0.0, REL_HOME, AMSL_EGM96, home_amsl_m=500.0, geoid_undulation_m=2.0) == 498.0
+    with pytest.raises(ValueError, match="home_amsl_m is required"):
+        convert_altitude(0.0, REL_HOME, AMSL_EGM96)
+
+
+def test_signing_verifier_rejects_unsigned_and_tampered() -> None:
+    """C86/C49: Ed25519 verification is a kit primitive with explicit failure semantics."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding,
+        NoEncryption,
+        PrivateFormat,
+        PublicFormat,
+    )
+    from reliability_kit.crypto.signing import (
+        SignatureVerificationError,
+        StaticKeyProvider,
+        sign_payload,
+        verify_payload_signature,
+    )
+
+    private_key = Ed25519PrivateKey.generate()
+    raw_private = private_key.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
+    keys = StaticKeyProvider(
+        {
+            "dev": Ed25519PrivateKey.from_private_bytes(raw_private).public_key()
+        }
+    )
+    assert keys.get_public_key("dev").public_bytes(Encoding.Raw, PublicFormat.Raw)
+
+    payload = b'{"version":"1.2.3"}'
+    signature = sign_payload(payload, private_key)
+    assert verify_payload_signature(payload, signature, "dev", keys, allow_unsigned=False) is True
+    assert verify_payload_signature(payload, None, "dev", keys, allow_unsigned=True) is False
+    with pytest.raises(SignatureVerificationError, match="Unsigned"):
+        verify_payload_signature(payload, None, "dev", keys, allow_unsigned=False)
+    with pytest.raises(SignatureVerificationError, match="verification failed"):
+        verify_payload_signature(b"other", signature, "dev", keys, allow_unsigned=False)
+
+
+def test_ota_updater_locks_in_flight_and_rolls_back() -> None:
+    """C86: airborne lock precedes signature work; failed boot self-test rolls back."""
+    from reliability_kit.ota import (
+        OtaBlockedAirborneError,
+        OtaBundle,
+        OtaDowngradeError,
+        OtaSlotState,
+        SignedAbOtaUpdater,
+        parse_semver,
+    )
+
+    verified: list[tuple[bytes, str | None, str]] = []
+
+    def verifier(payload: bytes, signature: str | None, key_id: str) -> bool:
+        verified.append((payload, signature, key_id))
+        return True
+
+    bundle = OtaBundle(
+        version="1.4.0",
+        rootfs_sha256="a" * 64,
+        container_sha256="b" * 64,
+        model_weights_sha256="c" * 64,
+        signature_b64="c2ln",
+        key_id="dev",
+    )
+    updater = SignedAbOtaUpdater(verifier)
+    with pytest.raises(OtaBlockedAirborneError):
+        updater.apply_update(bundle, is_armed=False, is_airborne=True, boot_self_test_passed=True)
+    assert verified == [], "an airborne refusal must not even attempt verification"
+
+    state = updater.apply_update(bundle, is_armed=False, is_airborne=False, boot_self_test_passed=False)
+    assert isinstance(state, OtaSlotState)
+    assert state.active_slot == "A"
+    assert state.last_event == "ROLLBACK_TO_A_AFTER_FAILED_BOOT_SELF_TEST"
+
+    promoted = updater.apply_update(bundle, is_armed=False, is_airborne=False, boot_self_test_passed=True)
+    assert promoted.active_slot == "B"
+    assert promoted.last_event == "PROMOTED_B_1.4.0"
+
+    with pytest.raises(OtaDowngradeError):
+        updater.apply_update(
+            OtaBundle(
+                version="0.9.0",
+                rootfs_sha256="a" * 64,
+                container_sha256="b" * 64,
+                model_weights_sha256="c" * 64,
+                signature_b64="c2ln",
+                key_id="dev",
+            ),
+            is_armed=False,
+            is_airborne=False,
+            boot_self_test_passed=True,
+        )
+    assert parse_semver("2.0.1-rc1") == (2, 0, 1)
+
+
+def test_action_peaks_and_minor_guard() -> None:
+    """C33: velocity spikes produce cut points; hard turns need motion, not just rotation."""
+    from reliability_kit.media.actions import ActionPeakDetector, KinematicSample
+
+    detector = ActionPeakDetector()
+    first = detector.process(
+        KinematicSample(utc_ns=0, vx_mps=0.0, vy_mps=0.0, vz_mps=2.5, heading_deg=0.0)
+    )
+    assert [peak.event_type for peak in first] == ["JUMP"]
+
+    second = detector.process(
+        KinematicSample(utc_ns=1_000_000_000, vx_mps=0.2, vy_mps=0.0, vz_mps=0.0, heading_deg=180.0)
+    )
+    assert second == [], "a turn below the speed floor is not an action peak"
+
+    # 180 deg of heading change in 0.5 s at 3 m/s: a real whip pan, not just rotation.
+    third = detector.process(
+        KinematicSample(
+            utc_ns=1_500_000_000, vx_mps=3.0, vy_mps=0.0, vz_mps=0.0, heading_deg=0.0
+        )
+    )
+    assert "HARD_TURN" in [peak.event_type for peak in third]

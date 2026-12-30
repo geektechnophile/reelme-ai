@@ -5,7 +5,8 @@ regulated robotics/autonomy service without dragging in flight, media or privacy
 
 Every module in `src/reliability_kit/` may import **only** the standard library, a small
 third-party allow-list (`fastapi`, `starlette`, `httpx`, `pydantic`, `anyio`, `opentelemetry`,
-`numpy`, `yaml`, `pyyaml`) and other `reliability_kit` modules. That rule is enforced in CI by
+`numpy`, `yaml`, `pyyaml`, `cryptography`) and other `reliability_kit` modules. That rule is
+enforced in CI by
 `infra/ci/check_kit_boundaries.py`, which fails the build on any import of `drone_*`, `services.*`,
 `infra.*`, `apps.*` or a domain package such as `agentic_flight_director`.
 
@@ -22,6 +23,11 @@ third-party allow-list (`fastapi`, `starlette`, `httpx`, `pydantic`, `anyio`, `o
 | `middleware` | C56 | Correlation, timeout and access-log middleware |
 | `http` | C57 | Pooled upstream client with retries + canonical `CircuitBreaker` |
 | `settings` | C51 | Typed env parsing with aggregated, actionable errors |
+| `audit` | C49 | Hash-chained, tamper-evident audit ledger over opaque payloads |
+| `plugins` | C24 | Signed-allowlist plugin registry + entry-point discovery |
+| `crypto/signing` | C86 | Ed25519 detached-signature verification, pluggable key root |
+| `ota` | C86 | Signed A/B update state machine with airborne lock and rollback |
+| `geometry/frames` | C15 | NED/ENU/FRD/FLU transforms, yaw conventions, altitude datums |
 | `physics/energy` | C08 | RTH energy budget (wind + cold penalties) |
 | `media/encoders` | C36 | NVENC / x264 / cloud-offload encoder selection |
 | `media/ffmpeg` | C37 | Exact ffmpeg/ffprobe command construction + verification |
@@ -30,6 +36,7 @@ third-party allow-list (`fastapi`, `starlette`, `httpx`, `pydantic`, `anyio`, `o
 | `media/detector` | C46 | Pluggable region detector + labelled-corpus recall harness |
 | `media/polish` | C41 | LUT/transition/speed-ramp/caption/cover-frame polish |
 | `media/export_specs` | C40 | Export-spec + C2PA models, probe verification |
+| `media/actions` | C33 | Kinematic action-peak detection for cut points |
 | `privacy/consent` | C47 | Purpose-limited consent ledger with guardian gate |
 | `privacy/erasure` | C48 | Cascading erasure fan-out and receipt |
 | `storage/uploader` | C45 | Resumable multipart upload + offline queue |
@@ -45,6 +52,10 @@ imports keep working while the implementations live here:
 * `privacy_compliance/{dpdp,detector}.py`
 * `ai_reframe_engine/{polish,exporter}.py`
 * `mission_bundle_sdk/uploader.py`
+* `dynamic_config_loader/signing.py`, `infra/ota/updater.py`
+* `drone_fc_bridge/transforms.py` (enum adapter), `vision_subject_tracker/action_events.py`,
+  `flight_skill_library/base.py` (`SkillRegistry` adapter),
+  `drone-control-arbiter/audit.py` (record adapter)
 
 Product *data* deliberately stays with the consumer (preset YAML, export matrix, skin/anatomy
 thresholds), so the kit never needs to know which presets or platforms exist.

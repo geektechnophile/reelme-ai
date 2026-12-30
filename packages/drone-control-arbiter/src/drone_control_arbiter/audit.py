@@ -1,15 +1,17 @@
-"""Zero-loss SHA-256 hash-chained transition audit ledger (S4-T1-ST6)."""
+"""Zero-loss SHA-256 hash-chained transition audit ledger (S4-T1-ST6).
 
-import hashlib
-import json
+Chain mechanics live in ``reliability_kit.audit`` (component C49); this module supplies the
+domain payload (mode transition detail) and wraps the resulting digests in ``AuditRecord``.
+"""
+
 from dataclasses import dataclass
+
+from reliability_kit.audit import HashChainLedger
 
 from drone_contracts.common import DualTimestamp, ExecutionContext
 from drone_contracts.enums import ArbiterMode, CommandSource
 from drone_contracts.telemetry import AuditRecord
 from drone_control_arbiter.ipc import RingBuffer
-
-_GENESIS_HASH = "sha256:" + ("0" * 64)
 
 
 @dataclass(frozen=True)
@@ -29,8 +31,7 @@ class TransitionAuditLedger:
     def __init__(self, capacity: int) -> None:
         self._queue: RingBuffer[AuditRecord] = RingBuffer(capacity)
         self._details: RingBuffer[TransitionDetail] = RingBuffer(capacity)
-        self._prev_hash = _GENESIS_HASH
-        self._seq = 0
+        self._chain = HashChainLedger(id_prefix="tr_", id_width=8)
 
     @property
     def dropped_count(self) -> int:
@@ -38,7 +39,7 @@ class TransitionAuditLedger:
 
     @property
     def last_hash(self) -> str:
-        return self._prev_hash
+        return self._chain.last_hash
 
     def record(
         self,
@@ -47,8 +48,6 @@ class TransitionAuditLedger:
         context: ExecutionContext,
         detail: TransitionDetail,
     ) -> AuditRecord:
-        self._seq += 1
-        record_id = f"tr_{self._seq:08d}"
         payload = {
             "from_mode": detail.from_mode.value,
             "to_mode": detail.to_mode.value,
@@ -58,27 +57,23 @@ class TransitionAuditLedger:
             "policy_hash": detail.policy_hash,
             "command_id": detail.command_id,
         }
-        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        payload_digest = "sha256:" + hashlib.sha256(canonical).hexdigest()
-        chain_input = f"{self._prev_hash}|{record_id}|{payload_digest}".encode()
-        entry_hash = "sha256:" + hashlib.sha256(chain_input).hexdigest()
+        entry = self._chain.append(payload)
 
         rec = AuditRecord(
-            record_id=record_id,
+            record_id=entry.record_id,
             timestamp=timestamp,
             context=context,
             event_category="MODE_TRANSITION",
             policy_hash=detail.policy_hash,
-            payload_digest_sha256=payload_digest,
-            prev_hash=self._prev_hash,
-            entry_hash=entry_hash,
+            payload_digest_sha256=entry.payload_digest,
+            prev_hash=entry.prev_hash,
+            entry_hash=entry.entry_hash,
             summary=(
                 f"{detail.from_mode.value}->{detail.to_mode.value} "
                 f"via {detail.source.value} ({detail.trigger_reason}) "
                 f"in {detail.preemption_latency_ms:.3f} ms"
             ),
         )
-        self._prev_hash = entry_hash
         self._queue.push(rec)
         self._details.push(detail)
         return rec

@@ -33,6 +33,8 @@ import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from multiprocessing.context import BaseContext
+from multiprocessing.process import BaseProcess
 from pathlib import Path
 from typing import Any, Final, Protocol
 
@@ -268,10 +270,13 @@ class SafetyKernelProcess:
     ) -> None:
         self._socket_path = Path(socket_path)
         self._config = config or KernelConfig()
-        ctx = multiprocessing.get_context(start_method)
+        ctx: BaseContext = multiprocessing.get_context(start_method)
+        # typeshed models ``BaseContext`` without ``Process`` (it exists only on the concrete
+        # default/spawn/fork contexts), so pin the runtime attribute once.
+        process_cls: type[BaseProcess] = ctx.Process  # type: ignore[attr-defined]
         self._ready = ctx.Event()
         self._stop = ctx.Event()
-        self._proc = ctx.Process(
+        self._proc: BaseProcess = process_cls(
             target=_kernel_worker_main,
             args=(str(self._socket_path), self._ready, self._stop, self._config),
             daemon=True,

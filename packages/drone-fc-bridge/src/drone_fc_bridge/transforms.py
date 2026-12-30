@@ -1,60 +1,39 @@
-"""Single source of truth for NED/ENU/FRD/FLU transforms & altitude datum conversions (S3-T1).
+"""Frame/datum transforms over the contract enums (component C15 mechanism, kit-backed).
 
-Conventions:
-  - WORLD_NED: +X North, +Y East, +Z Down  (descent = +vz, climb = -vz; yaw 0=North, +CW from above)
-  - WORLD_ENU: +X East,  +Y North, +Z Up   (descent = -vz, climb = +vz; yaw 0=East,  +CCW from above)
-  - BODY_FRD : +X Forward, +Y Right, +Z Down
-  - BODY_FLU : +X Forward, +Y Left,  +Z Up
+The maths lives in ``reliability_kit.geometry.frames`` so other robotics services can reuse it
+without the drone contracts. This module is the enum-typed adapter: it maps
+``CoordinateFrame``/``AltitudeDatum`` members onto the kit's string vocabulary and keeps the
+historical function names and error messages.
 """
 
 import math
 
+from reliability_kit.geometry.frames import (
+    body_flu_to_frd,
+    body_frd_to_ned,
+    convert_altitude,
+    enu_to_ned,
+    ned_to_enu,
+    wrap_angle_deg,
+    yaw_enu_to_ned_deg,
+    yaw_ned_to_enu_deg,
+)
+
 from drone_contracts.enums import AltitudeDatum, CoordinateFrame
 
+__all__ = [
+    "altitude_datum_convert",
+    "body_flu_to_frd",
+    "body_frd_to_ned",
+    "enu_to_ned",
+    "ned_to_enu",
+    "velocity_to_ned",
+    "wrap_angle_deg",
+    "yaw_enu_to_ned_deg",
+    "yaw_ned_to_enu_deg",
+]
 
-def wrap_angle_deg(angle_deg: float) -> float:
-    """Normalize angle into [-180, 180)."""
-    return ((angle_deg + 180.0) % 360.0) - 180.0
-
-
-def ned_to_enu(x_n: float, y_e: float, z_d: float) -> tuple[float, float, float]:
-    """Convert WORLD_NED vector (North, East, Down) -> WORLD_ENU (East, North, Up)."""
-    return (y_e, x_n, -z_d)
-
-
-def enu_to_ned(x_e: float, y_n: float, z_u: float) -> tuple[float, float, float]:
-    """Convert WORLD_ENU vector (East, North, Up) -> WORLD_NED (North, East, Down)."""
-    return (y_n, x_e, -z_u)
-
-
-def yaw_ned_to_enu_deg(yaw_ned_deg: float) -> float:
-    """Convert NED yaw (0=N, +CW) to ENU yaw (0=E, +CCW)."""
-    return wrap_angle_deg(90.0 - yaw_ned_deg)
-
-
-def yaw_enu_to_ned_deg(yaw_enu_deg: float) -> float:
-    """Convert ENU yaw (0=E, +CCW) to NED yaw (0=N, +CW)."""
-    return wrap_angle_deg(90.0 - yaw_enu_deg)
-
-
-def body_flu_to_frd(vx_f: float, vy_l: float, vz_u: float) -> tuple[float, float, float]:
-    """Convert BODY_FLU (Forward, Left, Up) -> BODY_FRD (Forward, Right, Down)."""
-    return (vx_f, -vy_l, -vz_u)
-
-
-def body_frd_to_ned(
-    vx_f: float,
-    vy_r: float,
-    vz_d: float,
-    yaw_ned_deg: float,
-) -> tuple[float, float, float]:
-    """Rotate horizontal BODY_FRD velocity into WORLD_NED given NED yaw (deg, 0=North, +CW)."""
-    rad = math.radians(yaw_ned_deg)
-    c = math.cos(rad)
-    s = math.sin(rad)
-    vn = vx_f * c - vy_r * s
-    ve = vx_f * s + vy_r * c
-    return (vn, ve, vz_d)
+_MATH = math  # kept for backwards compatibility with modules that poked at this name
 
 
 def velocity_to_ned(
@@ -86,37 +65,12 @@ def altitude_datum_convert(
     ground_amsl_m: float | None = None,
     geoid_undulation_m: float = 0.0,
 ) -> float:
-    """Convert altitude between AMSL_WGS84, AMSL_EGM96, REL_HOME, and AGL datums."""
-    if from_datum == to_datum:
-        return alt_m
-
-    # Step 1: normalize source -> AMSL_WGS84
-    if from_datum == AltitudeDatum.AMSL_WGS84:
-        amsl_wgs84 = alt_m
-    elif from_datum == AltitudeDatum.AMSL_EGM96:
-        amsl_wgs84 = alt_m + geoid_undulation_m
-    elif from_datum == AltitudeDatum.REL_HOME:
-        if home_amsl_m is None:
-            raise ValueError("home_amsl_m is required to convert from REL_HOME")
-        amsl_wgs84 = home_amsl_m + alt_m
-    elif from_datum in (AltitudeDatum.AGL_RANGEFINDER, AltitudeDatum.AGL_DEM_FUSED):
-        if ground_amsl_m is None:
-            raise ValueError(f"ground_amsl_m is required to convert from {from_datum.value}")
-        amsl_wgs84 = ground_amsl_m + alt_m
-    else:
-        raise ValueError(f"Unsupported source datum: {from_datum}")
-
-    # Step 2: AMSL_WGS84 -> target datum
-    if to_datum == AltitudeDatum.AMSL_WGS84:
-        return amsl_wgs84
-    if to_datum == AltitudeDatum.AMSL_EGM96:
-        return amsl_wgs84 - geoid_undulation_m
-    if to_datum == AltitudeDatum.REL_HOME:
-        if home_amsl_m is None:
-            raise ValueError("home_amsl_m is required to convert to REL_HOME")
-        return amsl_wgs84 - home_amsl_m
-    if to_datum in (AltitudeDatum.AGL_RANGEFINDER, AltitudeDatum.AGL_DEM_FUSED):
-        if ground_amsl_m is None:
-            raise ValueError(f"ground_amsl_m is required to convert to {to_datum.value}")
-        return amsl_wgs84 - ground_amsl_m
-    raise ValueError(f"Unsupported target datum: {to_datum}")
+    """Convert altitude between AMSL_WGS84, AMSL_EGM96, REL_HOME and AGL datums."""
+    return convert_altitude(
+        alt_m,
+        str(from_datum),
+        str(to_datum),
+        home_amsl_m=home_amsl_m,
+        ground_amsl_m=ground_amsl_m,
+        geoid_undulation_m=geoid_undulation_m,
+    )

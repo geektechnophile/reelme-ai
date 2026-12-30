@@ -15,9 +15,16 @@ is reviewable in a pull request and gated by CI.
 | Rationale & Dependencies | Why it sits where it sits, and what it may import. |
 
 **Extraction state (v0.1.0 of the kit):** `regulated-robotics-reliability-kit` currently ships
-**18 of the 46 `Reusable = Yes` components** — C08, C34, C36, C37, C40, C41, C45, C46, C47, C48,
-C50, C51, C52–C57 (`packages/reliability-kit/`, module→component map in its README). Rows marked
-*In kit* carry the module path; everything else in the `Yes` column is the committed backlog.
+**24 of the 41 `Reusable = Yes` components** — C08, C15, C24, C33, C34, C36, C37, C40, C41, C45,
+C46, C47, C48, C49, C50, C51, C52–C57, C86 (`packages/reliability-kit/`, module→component map in
+its README). Rows marked *In kit* carry the module path; everything else in the `Yes` column is
+the committed backlog.
+
+Five rows were reclassified `Yes → Partial` during batch 2 (C01, C02, C43, C44, C80). They were
+counted as reusable extraction targets, but they *are* this product's schema, its generated
+artifacts, or the reader/writer of its bundle format. A zero-domain kit cannot host them without
+becoming domain-specific, which would defeat the purpose of the split. The denominator is now 41
+so the "reusable backlog" number stops overstating the remaining work.
 The boundary gate (`infra/ci/check_kit_boundaries.py`) keeps the kit clean as each row lands, and
 compatibility shims keep in-repo imports working during every move.
 
@@ -26,14 +33,16 @@ compatibility shims keep in-repo imports working during every move.
 | Batch | Components | Landed as |
 | --- | --- | --- |
 | 1 | C34, C36, C37, C40, C41, C45, C46, C47, C48, C51 | `kit/media/*`, `kit/privacy/*`, `kit/storage/uploader.py`, `kit/settings.py` + shims in `video_360_stitcher`, `privacy_compliance`, `ai_reframe_engine`, `mission_bundle_sdk` |
-| 2 (next) | C01, C02, C15, C24, C39, C43, C44, C49, C80, C86 | requires contract-decoupling adapters (see note below) |
+| 2 | C15, C24, C33, C49, C86 + Ed25519 verifier | `kit/geometry/frames.py`, `kit/plugins.py`, `kit/media/actions.py`, `kit/audit.py`, `kit/ota.py`, `kit/crypto/signing.py` + enum adapters left in `drone_fc_bridge`, `flight_skill_library`, `vision_subject_tracker`, `drone_control_arbiter` and `infra/ota` |
+| 2 (reclassified) | C01, C02, C43, C44, C80 | `Yes → Partial`: domain schema / generated artifacts, not kit material |
+| 3 (next) | C14, C18, C19, C20, C27, C28, C29, C30, C31, C39 | geometry/tracking/classification mechanisms; C29–C31 need Protocol-first seams before a move |
 
 ---
 
 | ID | Component | Layer/Type | Feature & Responsibility | Reusable | Rationale & Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| C01 | contracts-schema-sdk | PKG | Frozen Pydantic contracts + JSON Schema for every cross-process payload (bundle, telemetry, skills, preflight, audit) | Yes | Root of the dependency graph; must never import a service. `drone_contracts` |
-| C02 | contract-codegen | INF | Emits TS types + Zod validators from the JSON Schemas; `--check` fails on drift | Yes | Keeps PWA and Python on one contract. Depends on C01 only |
+| C01 | contracts-schema-sdk | PKG | Frozen Pydantic contracts + JSON Schema for every cross-process payload (bundle, telemetry, skills, preflight, audit) | Partial | Root of the dependency graph; must never import a service. `drone_contracts` (Domain schema by definition — the *pattern* (frozen pydantic contracts + JSON Schema) is reusable, the payloads are not)
+| C02 | contract-codegen | INF | Emits TS types + Zod validators from the JSON Schemas; `--check` fails on drift | Partial | Keeps PWA and Python on one contract. Depends on C01 only (Codegen pipeline is reusable; it emits this repo's contracts)
 | C03 | config-signing | PKG | Signed dynamic config: signature verify, staged rollout, kill-switch | Yes | Generic "signed config" primitive. `dynamic_config_loader` |
 | C04 | policy-merge-engine | PKG | Three-layer safety policy merge with hard Layer-1 ceilings | Yes | Pure set logic over typed policy; no drone IO. `drone_safety_guardrails` |
 | C05 | control-arbiter | PKG | 6-tier priority multiplexer + 11-state control machine | Yes | Deterministic, IO-free state machine; runs inside C06 |
@@ -46,7 +55,7 @@ compatibility shims keep in-repo imports working during every move.
 | C12 | ardupilot-adapter | PKG | ArduCopter dialect/mode mapping, RC override state | No | Vendor dialect table |
 | C13 | dji-adapter | PKG | DJI PSDK adapter (ENU control frame) | No | Vendor dialect table |
 | C14 | mock-adapter | PKG | Deterministic in-memory adapter for sim/CI | Yes | Used by every scenario test; no hardware |
-| C15 | fc-frame-transforms | PKG | NED/ENU conversion, unit and yaw-rate normalisation | Yes | Pure math over contracts |
+| C15 | fc-frame-transforms | PKG | NED/ENU conversion, unit and yaw-rate normalisation | Yes | Pure math over contracts — **In kit** (`geometry.frames`) + enum adapter in `drone_fc_bridge` |
 | C16 | manual-clamp | PKG | Joystick input clamping to policy envelope | No | Coupled to cockpit stick semantics |
 | C17 | nfz-aware-rth | PKG | RTH path that avoids notified zones | No | Depends on C09 airspace data |
 | C18 | adapter-conformance-harness | INF | Runs every adapter against the same behaviour contract | Yes | The reason a vendor adapter cannot silently regress |
@@ -55,7 +64,7 @@ compatibility shims keep in-repo imports working during every move.
 | C21 | mission-planner | PKG | Waypoint/segment planning for a capture session | No | Encodes shot grammar |
 | C22 | guardrail-negotiator | PKG | Negotiates requested manoeuvres down to the allowed envelope | No | Policy language is domain policy |
 | C23 | adaptive-director | PKG | Closed-loop scene evaluation → replan decisions | No | Depends on C29/C30 and shot grammar |
-| C24 | skill-registry | PKG | Signed-allowlist registry + entry-point discovery for skills | Yes | Generic plugin registry with allowlist security model |
+| C24 | skill-registry | PKG | Signed-allowlist registry + entry-point discovery for skills | Yes | Generic plugin registry with allowlist security model — **In kit** (`plugins`) + `skill_id` adapter in `flight_skill_library` |
 | C25 | cinematic-skill-pack | PKG | Six MVP manoeuvres (orbit, follow, climb, dolly, hold, RTH) | No | Shot grammar is the product |
 | C26 | enterprise-skill-constructs | PKG | Grid scan + helical inspect skills (feature-flagged) | No | Enterprise manoeuvre semantics; still generic execution via C24 |
 | C27 | obstacle-replanner | PKG | Depth/point-cloud obstacle avoidance and replanning | Yes | Geometry + control only; no scene semantics |
@@ -64,7 +73,7 @@ compatibility shims keep in-repo imports working during every move.
 | C30 | tracker-360 | PKG | Subject tracking across 360 frames | Yes | Tracking maths; subject identity is C31 |
 | C31 | ephemeral-reid | PKG | Short-lived re-identification without persistent biometrics | Yes | Generic privacy-preserving similarity; no DPDP policy |
 | C32 | vision-subject-selection | PKG | Operator subject selection + hysteresis | No | Product interaction semantics |
-| C33 | action-event-detector | PKG | Detects action peaks used for cut points | Yes | Signal processing over pose/telemetry |
+| C33 | action-event-detector | PKG | Detects action peaks used for cut points | Yes | Signal processing over pose/telemetry — **In kit** (`media.actions`) + enum adapter in `vision_subject_tracker` |
 | C34 | cubemap-compositor | PKG | Cubemap → equirect compositing primitives | Yes | Pure image maths — **In kit** (`media.cubemap`) |
 | C35 | fisheye-adapter | PKG | Fisheye lens model / dewarp for specific optics | No | Hardware-specific calibration |
 | C36 | encoder-adapters | PKG | NVENC / x264 / cloud-offload encoder selection | Yes | Capability-based selection, no product logic — **In kit** (`media.encoders`) |
@@ -74,13 +83,13 @@ compatibility shims keep in-repo imports working during every move.
 | C40 | export-spec-exporter | PKG | Platform export specs (codec, bitrate ladder, aspect) | Yes | Spec tables change independently of product logic — **In kit** (`media.export_specs`); preset/matrix data stays in `ai_reframe_engine` |
 | C41 | polish-engine | PKG | Colour/LUT, loudness-normalisation and stabilisation polish | Yes | Media maths — **In kit** (`media.polish`) |
 | C42 | beat-director | PKG | Beat detection → cut timing | No | Music/edit taste is product |
-| C43 | bundle-recorder | PKG | Streams capture into a signed bundle while recording | Yes | Format writer; no product grammar |
-| C44 | bundle-loader | PKG | Verified streaming read of a bundle | Yes | Format reader |
+| C43 | bundle-recorder | PKG | Streams capture into a signed bundle while recording | Partial | Format writer; no product grammar (Bundle **format** is domain data; the streaming/checksum mechanics sit in C45)
+| C44 | bundle-loader | PKG | Verified streaming read of a bundle | Partial | Format reader (Same format as C43 — reader cannot be domain-free)
 | C45 | bundle-uploader | PKG | Resumable, checksum-verified bundle upload | Yes | Transport only; storage policy stays in services — **In kit** (`storage.uploader`) |
 | C46 | frame-redactor | PKG | Face/plate redaction with pluggable detector + recall harness | Yes | Detector is a Protocol; DPDP policy lives in C47 — **In kit** (`media.redact` + `media.detector`) |
 | C47 | consent-ledger | PKG | Consent capture, versioning and revocation state | Yes | Generic consent state machine; jurisdiction rules externalised — **In kit** (`privacy.consent`) |
 | C48 | cascading-erasure | PKG | Erasure fan-out across bundle, derived reels and caches | Yes | Generic cascade with pluggable targets — **In kit** (`privacy.erasure`) |
-| C49 | black-box-ledger | PKG | Append-only hash-chained audit ledger | Yes | Cryptographic audit primitive |
+| C49 | black-box-ledger | PKG | Append-only hash-chained audit ledger | Yes | Cryptographic audit primitive — **In kit** (`audit.HashChainLedger`) + record adapter in `drone_control_arbiter` |
 | C50 | telemetry-bridge (OTel) | PKG | Native OpenTelemetry SDK bridge, W3C propagation, RED metrics | Yes | **In kit** (`reliability_kit.otel`) |
 | C51 | settings-validator | PKG | Typed startup configuration validation with actionable errors | Yes | **In kit** (`settings.EnvReader`); services keep their own field set |
 | C52 | bounded-containers | PKG | Bounded dict/list/set + TTL map (no unbounded growth) | Yes | **In kit** (`reliability_kit.bounded`) |
@@ -111,13 +120,13 @@ compatibility shims keep in-repo imports working during every move.
 | C77 | pwa-hud | PWA | Telemetry HUD badges, colour-blind safe palette | No | Product UX |
 | C78 | pwa-service-worker | PWA | Offline cache + background sync policy | No | Product UX |
 | C79 | policy-studio-ui | PWA | Policy editor, diff view, approval flow | No | Governance UX |
-| C80 | pwa-contracts-client | PWA | Generated Zod validators shared with the gateway | Yes | Generated from C01/C02; no product logic |
+| C80 | pwa-contracts-client | PWA | Generated Zod validators shared with the gateway | Partial | Generated from C01/C02; no product logic (Generated artifact of C01/C02, published to the PWA — nothing generic to move)
 | C81 | observability-stack | INF | Prometheus/Grafana provisioning and dashboards | No | Deployment-specific |
 | C82 | dev-compose-stack | INF | Local sim + services compose topology | No | Developer convenience |
 | C83 | chaos-fault-injector | SIM | Deterministic netem/fault injection for safety scenarios | Yes | Generic fault injection harness |
 | C84 | sim-rig-assets | SIM | Gazebo worlds, models, ros_gz bridge config | No | Environment-specific assets |
 | C85 | ci-quality-gates | INF | Boundary, kit, RLS, IaC, codegen, compose-digest, soak gates | Yes | **Partial in kit** (kit boundary gate); rest is repo CI |
-| C86 | ota-ab-updater | PKG | Signed OTA update with staged A/B rollout and rollback | Yes | Update mechanics with signature verification |
+| C86 | ota-ab-updater | PKG | Signed OTA update with staged A/B rollout and rollback | Yes | Update mechanics with signature verification — **In kit** (`ota` + `crypto.signing`) + key-provider wiring in `infra/ota` |
 | C87 | docs-set | DOC | BRD/HLD/LLD, ADRs, safety case, setup guide | No | Product/regulatory narrative |
 | C88 | sprint-artefacts | DOC | Backlog CSVs, sprint board, traceability matrix | No | Process artefacts |
 

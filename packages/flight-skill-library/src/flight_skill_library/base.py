@@ -1,25 +1,37 @@
-"""Typed generic BaseSkill[ParamsT], lifecycle hooks & signed-allowlist SkillRegistry (S6-T1)."""
+"""Typed generic BaseSkill[ParamsT], lifecycle hooks & signed-allowlist SkillRegistry (S6-T1).
 
-import hashlib
-import json
+The allowlist/entry-point security model lives in ``reliability_kit.plugins`` (component C24);
+:class:`SkillRegistry` is the ``skill_id``-flavoured adapter over it.
+"""
+
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import dataclass
-from importlib.metadata import EntryPoint
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel
+from reliability_kit.plugins import (
+    SignedAllowlist,
+    SignedAllowlistRegistry,
+    UntrustedPluginError,
+)
 
 from drone_contracts.common import DualTimestamp
 from drone_contracts.enums import SkillStatus
 from drone_contracts.telemetry import SafetyProfile, VelocityCommand
 from drone_failsafe_monitor.energy_model import EnergyModelParams
 
+__all__ = [
+    "BaseSkill",
+    "ParamsT",
+    "SignedAllowlist",
+    "SkillBookmark",
+    "SkillContext",
+    "SkillRegistry",
+    "UntrustedPluginError",
+]
+
 ParamsT = TypeVar("ParamsT", bound=BaseModel)
-
-
-class UntrustedPluginError(PermissionError):
-    """Raised when attempting to register or discover a skill outside the signed allowlist."""
 
 
 @dataclass(frozen=True)
@@ -153,26 +165,7 @@ class BaseSkill(ABC, Generic[ParamsT]):
         return self._status in (SkillStatus.COMPLETED, SkillStatus.SKIPPED, SkillStatus.ABORTED)
 
 
-@dataclass(frozen=True)
-class SignedAllowlist:
-    """Signed plugin allowlist constraining runtime entry-point discovery."""
-
-    allowed_skills: frozenset[str]
-    signature_valid: bool
-    digest_sha256: str
-
-    @classmethod
-    def from_names(cls, names: Iterable[str], *, signature_valid: bool = True) -> "SignedAllowlist":
-        frozen = frozenset(names)
-        payload = json.dumps(sorted(frozen), separators=(",", ":")).encode("utf-8")
-        return cls(
-            allowed_skills=frozen,
-            signature_valid=signature_valid,
-            digest_sha256="sha256:" + hashlib.sha256(payload).hexdigest(),
-        )
-
-
-class SkillRegistry:
+class SkillRegistry(SignedAllowlistRegistry[type["BaseSkill[Any]"]]):
     """Allowlist-enforced runtime skill registry + strict LLM JSON Schema exporter."""
 
     def __init__(
@@ -181,65 +174,23 @@ class SkillRegistry:
         *,
         on_security_alert: Callable[[str], None] | None = None,
     ) -> None:
-        self._allowlist = allowlist
-        self._on_alert = on_security_alert
-        self._skills: dict[str, type[BaseSkill[Any]]] = {}
-        self._security_alerts: list[str] = []
+        super().__init__(
+            allowlist,
+            id_attribute="skill_id",
+            version_attribute="skill_version",
+            params_model_attribute="params_model",
+            on_security_alert=on_security_alert,
+        )
 
-    @property
-    def security_alerts(self) -> tuple[str, ...]:
-        return tuple(self._security_alerts)
+    def register(self, skill_cls: type["BaseSkill[Any]"]) -> type["BaseSkill[Any]"]:
+        return super().register(skill_cls)
 
-    def _alert(self, msg: str) -> None:
-        self._security_alerts.append(msg)
-        if self._on_alert is not None:
-            self._on_alert(msg)
+    def register_decorator(self) -> Callable[[type["BaseSkill[Any]"]], type["BaseSkill[Any]"]]:
+        return super().register_decorator()
 
-    def register(self, skill_cls: type[BaseSkill[Any]]) -> type[BaseSkill[Any]]:
-        if not self._allowlist.signature_valid:
-            msg = f"Refused skill '{skill_cls.skill_id}': allowlist signature invalid"
-            self._alert(msg)
-            raise UntrustedPluginError(msg)
-        if skill_cls.skill_id not in self._allowlist.allowed_skills:
-            msg = f"Security alert: unlisted skill plugin '{skill_cls.skill_id}' blocked"
-            self._alert(msg)
-            raise UntrustedPluginError(msg)
-        self._skills[skill_cls.skill_id] = skill_cls
-        return skill_cls
-
-    def register_decorator(self) -> Callable[[type[BaseSkill[Any]]], type[BaseSkill[Any]]]:
-        def _wrap(cls: type[BaseSkill[Any]]) -> type[BaseSkill[Any]]:
-            return self.register(cls)
-
-        return _wrap
-
-    def discover_entry_points(self, entry_points: Iterable[EntryPoint]) -> list[str]:
-        loaded: list[str] = []
-        for ep in entry_points:
-            if not self._allowlist.signature_valid or ep.name not in self._allowlist.allowed_skills:
-                self._alert(f"Security alert: refused entry-point plugin '{ep.name}'")
-                continue
-            cls = ep.load()
-            self.register(cls)
-            loaded.append(ep.name)
-        return loaded
-
-    def get(self, skill_id: str) -> type[BaseSkill[Any]]:
-        if skill_id not in self._skills:
-            raise KeyError(f"Skill not registered: {skill_id!r}")
-        return self._skills[skill_id]
-
-    def list_ids(self) -> tuple[str, ...]:
-        return tuple(sorted(self._skills))
+    def get(self, skill_id: str) -> type["BaseSkill[Any]"]:
+        return super().get(skill_id)
 
     def export_json_schemas(self) -> dict[str, dict[str, Any]]:
-        out: dict[str, dict[str, Any]] = {}
-        for sid, cls in sorted(self._skills.items()):
-            schema = cls.params_model.model_json_schema()
-            schema["additionalProperties"] = False
-            out[sid] = {
-                "skill_id": sid,
-                "skill_version": cls.skill_version,
-                "parameters_schema": schema,
-            }
-        return out
+        return super().export_json_schemas()
+
