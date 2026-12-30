@@ -28,6 +28,11 @@ enforced in CI by
 | `crypto/signing` | C86 | Ed25519 detached-signature verification, pluggable key root |
 | `ota` | C86 | Signed A/B update state machine with airborne lock and rollback |
 | `geometry/frames` | C15 | NED/ENU/FRD/FLU transforms, yaw conventions, altitude datums |
+| `conformance` | C18 | Behaviour-contract harness (fresh target per case, full failure report) |
+| `tracking/tracker360` | C30 | Wrap-safe 360° association with seam padding |
+| `tracking/reid` | C31 | Ephemeral, purgeable re-ID with kinematic gate + ambiguity refusal |
+| `classification/scene_env` | C29 | Pluggable scene tagging + tighten-only policy factors |
+| `navigation/vio` | C28 | GPS-denied navigation, breadcrumb backtrack, dual-failure escalation |
 | `physics/energy` | C08 | RTH energy budget (wind + cold penalties) |
 | `media/encoders` | C36 | NVENC / x264 / cloud-offload encoder selection |
 | `media/ffmpeg` | C37 | Exact ffmpeg/ffprobe command construction + verification |
@@ -54,6 +59,8 @@ imports keep working while the implementations live here:
 * `mission_bundle_sdk/uploader.py`
 * `dynamic_config_loader/signing.py`, `infra/ota/updater.py`
 * `drone_fc_bridge/transforms.py` (enum adapter), `vision_subject_tracker/action_events.py`,
+  `vision_subject_tracker/tracker360.py` (typed records), `vision_subject_tracker/reid.py`,
+  `scene_env_classifier/classifier.py` (policy patch), `drone_obstacle_avoid/vio_nav.py`,
   `flight_skill_library/base.py` (`SkillRegistry` adapter),
   `drone-control-arbiter/audit.py` (record adapter)
 

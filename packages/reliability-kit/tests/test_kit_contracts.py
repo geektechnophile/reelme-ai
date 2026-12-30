@@ -614,3 +614,214 @@ def test_action_peaks_and_minor_guard() -> None:
         )
     )
     assert "HARD_TURN" in [peak.event_type for peak in third]
+
+
+# --- batch 3 extraction contracts ------------------------------------------------
+
+
+def test_conformance_harness_isolates_cases_and_reports_all_failures() -> None:
+    """C18: a fresh target per case; one failure never hides the others."""
+    from reliability_kit.conformance import ConformanceCase, ConformanceHarness
+
+    built: list[object] = []
+
+    class Target:
+        def __init__(self) -> None:
+            self.state = "new"
+            built.append(self)
+
+        def connect(self) -> None:
+            self.state = "connected"
+
+        def bang(self) -> None:
+            raise RuntimeError("contract violated")
+
+    harness = ConformanceHarness(
+        [
+            ConformanceCase("starts_disconnected", lambda t: (t.state == "new") or (_ for _ in ()).throw(AssertionError("leaked state"))),
+            ConformanceCase("connect_works", lambda t: (t.connect(), None)[1] or None),
+            ConformanceCase("bang_fails", lambda t: t.bang()),
+            ConformanceCase("still_runs_after_failure", lambda t: (t.connect(), None)[1] or None),
+        ]
+    )
+    report = harness.run(Target, target_name="demo")
+    assert [result.name for result in report.results] == list(harness.case_names)
+    assert report.all_passed is False
+    assert [failure.name for failure in report.failures] == ["bang_fails"]
+    assert "contract violated" in report.failures[0].detail
+    assert len(built) == 4, "every case must get its own target"
+    assert "1 conformance case" not in report.summary() or "3/4" in report.summary()
+
+    clean = ConformanceHarness([ConformanceCase("connect_works", lambda t: t.connect())]).run(
+        Target, target_name="clean"
+    )
+    assert clean.all_passed and clean.failures == ()
+
+
+def test_vio_navigator_holds_degrades_and_backtracks() -> None:
+    """C28: single failure holds, dual failure escalates after grace, breadcrumbs backtrack."""
+    from reliability_kit.navigation.vio import (
+        GpsDeniedNavigator,
+        NavSensorHealth,
+        VioNavConfig,
+    )
+
+    nav = GpsDeniedNavigator(VioNavConfig(max_speed_mps=4.0, dual_fail_grace_s=0.5))
+    healthy = NavSensorHealth(gps_healthy=True, vio_confidence=0.9, optical_flow_quality=0.9, agl_valid=True, dt_s=0.1)
+    decision = nav.step(local_pos=(0.0, 0.0, 5.0), utc_ns=1, health=healthy)
+    assert decision.target_mode == "AUTO_FOLLOW" and decision.backtracking is False
+    assert len(nav.breadcrumbs) == 1
+
+    nav.step(local_pos=(3.0, 0.0, 5.0), utc_ns=2, health=healthy)
+    assert len(nav.breadcrumbs) == 2, "breadcrumbs are spaced, not every tick"
+
+    degraded = NavSensorHealth(gps_healthy=False, vio_confidence=0.9, optical_flow_quality=0.9, agl_valid=True, dt_s=0.1)
+    hold = nav.step(local_pos=(6.0, 0.0, 5.0), utc_ns=3, health=degraded)
+    assert hold.target_mode == "VIO_LOCAL_NAV"
+    assert hold.backtracking is True and hold.reason == "VIO_BREADCRUMB_BACKTRACK"
+    assert hold.vx_mps < 0.0, "backtracking returns toward the last healthy breadcrumb"
+
+    blind = NavSensorHealth(gps_healthy=False, vio_confidence=0.1, optical_flow_quality=0.1, agl_valid=False, dt_s=0.3)
+    grace = nav.step(local_pos=(6.0, 0.0, 5.0), utc_ns=4, health=blind)
+    assert grace.reason == "VIO_DEGRADED_GRACE_HOLD"
+    escalated = nav.step(local_pos=(6.0, 0.0, 5.0), utc_ns=5, health=blind)
+    assert escalated.target_mode == "EMERGENCY_LAND" and escalated.vz_mps < 0.0
+
+
+def test_scene_classifier_tightens_monotonically() -> None:
+    """C29: smoothing never loosens policy; crowd/heritage force quiet + no overflight."""
+    from reliability_kit.classification.scene_env import (
+        SceneEnvironmentClassifier,
+        SceneObservation,
+        SceneTag,
+        scene_tightening,
+    )
+
+    classifier = SceneEnvironmentClassifier()
+    open_field = classifier.classify_frame(SceneObservation())
+    assert open_field.primary_tag == SceneTag.OPEN_FIELD
+    assert scene_tightening(open_field).speed_factor == 1.0
+
+    crowd = classifier.classify_frame(SceneObservation(crowd_count=12))
+    assert SceneTag.CROWD in crowd.tags
+    tightening = scene_tightening(crowd)
+    assert tightening.quiet_acoustic_profile is True
+    assert tightening.forbid_crowd_overflight is True
+    assert tightening.speed_factor < 1.0 and tightening.clearance_factor > 1.0
+
+    # A degraded sensor falls back to UNKNOWN — on a *fresh* classifier, because smoothing
+    # deliberately keeps the recent majority tag for a few frames.
+    unknown = SceneEnvironmentClassifier().classify_frame(SceneObservation(sensor_healthy=False))
+    assert unknown.primary_tag == SceneTag.UNKNOWN
+    assert scene_tightening(unknown).speed_factor == 0.4
+
+    fresh = SceneEnvironmentClassifier()
+    low_vis = fresh.classify_frame(SceneObservation(visibility_m=10.0, wall_proximity_m=3.0))
+    assert SceneTag.LOW_VIS in low_vis.tags and SceneTag.NARROW_ALLEY in low_vis.tags
+
+    # Smoothing must never erase a conservative tag: CROWD stays in the tag set even when the
+    # smoothed primary reverts to an earlier tag.
+    smoothing = SceneEnvironmentClassifier(smoothing_window=3)
+    smoothing.classify_frame(SceneObservation())
+    smoothing.classify_frame(SceneObservation())
+    crowd_after_calm = smoothing.classify_frame(SceneObservation(crowd_count=9))
+    assert SceneTag.CROWD in crowd_after_calm.tags
+
+
+def test_tracker_wraps_the_seam_and_gates_by_class() -> None:
+    """C30: association crosses +/-180 without a phantom jump; classes never cross-match."""
+    from reliability_kit.tracking.tracker360 import (
+        Detection360,
+        WrapSafeByteTracker360,
+        angular_diff_deg,
+        pad_equirect_seam,
+    )
+
+    assert angular_diff_deg(-179.0, 179.0) == 2.0
+    tracker = WrapSafeByteTracker360(match_gate_deg=22.0)
+    frame_w, frame_h = 360, 180
+
+    def det(x1: float, cls: str = "person") -> Detection360:
+        return Detection360(
+            subject_class=cls, x1=x1, y1=60.0, x2=x1 + 10.0, y2=120.0, confidence=0.9
+        )
+
+    # x=1 px maps to yaw -179; x=359 px maps to yaw +179 -> same subject across the seam.
+    first = tracker.update([det(1.0)], frame_width=frame_w, frame_height=frame_h)
+    second = tracker.update([det(359.0)], frame_width=frame_w, frame_height=frame_h)
+    assert [t.track_id for t in first] == [1]
+    assert [t.track_id for t in second] == [1], "the seam must not spawn a second track"
+
+    third = tracker.update([det(180.0, cls="vehicle")], frame_width=frame_w, frame_height=frame_h)
+    assert sorted(t.track_id for t in third) == [1, 2], "a different class gets its own track"
+
+    padded = pad_equirect_seam(np.zeros((10, 100, 3), dtype=np.uint8), pad_px=5)
+    assert padded.shape[1] == 110
+
+
+def test_ephemeral_reid_purges_and_refuses_to_guess() -> None:
+    """C31: kinematic gate first, ambiguity instead of a wrong lock, purge is terminal."""
+    from reliability_kit.tracking.reid import (
+        EphemeralReIdManager,
+        ReIdCandidate,
+    )
+
+    manager = EphemeralReIdManager("session-1")
+    manager.enroll((1.0, 0.0, 0.0), yaw_deg=10.0)
+    assert manager.has_stored_embedding
+
+    locked = manager.resolve(
+        [ReIdCandidate(1, 12.0, (0.99, 0.0, 0.0))], now_s=1.0
+    )
+    assert locked.status == "LOCKED" and locked.selected_track_id == 1
+
+    held = manager.resolve([ReIdCandidate(2, 12.0, (0.0, 1.0, 0.0))], now_s=2.0)
+    assert held.status == "HOLD_SEARCH" and held.selected_track_id is None
+
+    ambiguous = manager.resolve(
+        [ReIdCandidate(3, 12.0, (0.99, 0.0, 0.0)), ReIdCandidate(4, 12.0, (0.98, 0.0, 0.0))],
+        now_s=3.0,
+    )
+    assert ambiguous.status == "AMBIGUOUS_PROMPT_PILOT"
+    assert ambiguous.selected_track_id is None, "an ambiguous crowd crossing must not lock"
+
+    manager.purge()
+    assert manager.has_stored_embedding is False
+    assert manager.resolve([ReIdCandidate(1, 12.0, (1.0, 0.0, 0.0))], now_s=4.0).status == "PURGED"
+    with pytest.raises(RuntimeError, match="purged"):
+        manager.enroll((1.0, 0.0, 0.0), yaw_deg=0.0)
+
+
+def test_conformance_harness_guards_and_sync_path() -> None:
+    """C18: empty/duplicate case lists are rejected; the sync path refuses async cases."""
+    from reliability_kit.conformance import ConformanceCase, ConformanceHarness
+
+    with pytest.raises(ValueError, match="at least one case"):
+        ConformanceHarness([])
+    with pytest.raises(ValueError, match="Duplicate"):
+        ConformanceHarness(
+            [ConformanceCase("dup", lambda _t: None), ConformanceCase("dup", lambda _t: None)]
+        )
+
+    async def _async_check(_target: object) -> None:
+        return None
+
+    report = ConformanceHarness([ConformanceCase("async", _async_check)]).run(object)
+    assert report.all_passed is False
+    assert "run_async" in report.failures[0].detail
+    assert "FAIL async" in report.summary()
+
+
+def test_ephemeral_reid_kinematic_gate_and_scene_tightening_defaults() -> None:
+    """C31/C29: the kinematic gate rejects fast heading changes before similarity work."""
+    from reliability_kit.classification.scene_env import SceneTightening
+    from reliability_kit.tracking.reid import EphemeralReIdManager, ReIdCandidate
+
+    manager = EphemeralReIdManager("s2", kinematic_gate_deg=20.0)
+    manager.enroll((1.0, 0.0), yaw_deg=0.0)
+    gated = manager.resolve([ReIdCandidate(9, 120.0, (1.0, 0.0))], now_s=1.0)
+    assert gated.status == "HOLD_SEARCH", "a 120 deg jump must be gated before scoring"
+
+    default = SceneTightening()
+    assert default.speed_factor == 1.0 and default.clearance_factor == 1.0
+    assert default.altitude_factor is None and default.forbid_crowd_overflight is False

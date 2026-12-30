@@ -15,16 +15,16 @@ is reviewable in a pull request and gated by CI.
 | Rationale & Dependencies | Why it sits where it sits, and what it may import. |
 
 **Extraction state (v0.1.0 of the kit):** `regulated-robotics-reliability-kit` currently ships
-**24 of the 41 `Reusable = Yes` components** — C08, C15, C24, C33, C34, C36, C37, C40, C41, C45,
-C46, C47, C48, C49, C50, C51, C52–C57, C86 (`packages/reliability-kit/`, module→component map in
-its README). Rows marked *In kit* carry the module path; everything else in the `Yes` column is
-the committed backlog.
+**29 of the 37 `Reusable = Yes` components** — C08, C15, C18, C24, C28, C29, C30, C31, C33, C34,
+C36, C37, C40, C41, C45, C46, C47, C48, C49, C50, C51, C52–C57, C86 (`packages/reliability-kit/`,
+module→component map in its README). Rows marked *In kit* carry the module path; everything else
+in the `Yes` column is the committed backlog (**8 rows**: C03, C04, C05, C06, C07, C27, C83, C85).
 
-Five rows were reclassified `Yes → Partial` during batch 2 (C01, C02, C43, C44, C80). They were
-counted as reusable extraction targets, but they *are* this product's schema, its generated
-artifacts, or the reader/writer of its bundle format. A zero-domain kit cannot host them without
-becoming domain-specific, which would defeat the purpose of the split. The denominator is now 41
-so the "reusable backlog" number stops overstating the remaining work.
+Nine rows moved `Yes → Partial` across batches 2–3 (C01, C02, C14, C19, C20, C39, C43, C44, C80).
+Each was counted as an extraction target but *is* this product's schema, its generated artifacts,
+its bundle format or its FC double. A zero-domain kit cannot host them without becoming
+domain-specific, which would defeat the split. The denominator is now 37 so the "reusable backlog"
+number stops overstating the remaining work.
 The boundary gate (`infra/ci/check_kit_boundaries.py`) keeps the kit clean as each row lands, and
 compatibility shims keep in-repo imports working during every move.
 
@@ -35,7 +35,10 @@ compatibility shims keep in-repo imports working during every move.
 | 1 | C34, C36, C37, C40, C41, C45, C46, C47, C48, C51 | `kit/media/*`, `kit/privacy/*`, `kit/storage/uploader.py`, `kit/settings.py` + shims in `video_360_stitcher`, `privacy_compliance`, `ai_reframe_engine`, `mission_bundle_sdk` |
 | 2 | C15, C24, C33, C49, C86 + Ed25519 verifier | `kit/geometry/frames.py`, `kit/plugins.py`, `kit/media/actions.py`, `kit/audit.py`, `kit/ota.py`, `kit/crypto/signing.py` + enum adapters left in `drone_fc_bridge`, `flight_skill_library`, `vision_subject_tracker`, `drone_control_arbiter` and `infra/ota` |
 | 2 (reclassified) | C01, C02, C43, C44, C80 | `Yes → Partial`: domain schema / generated artifacts, not kit material |
-| 3 (next) | C14, C18, C19, C20, C27, C28, C29, C30, C31, C39 | geometry/tracking/classification mechanisms; C29–C31 need Protocol-first seams before a move |
+| 3 | C18, C28, C29, C30, C31 | `kit/conformance.py`, `kit/navigation/vio.py`, `kit/classification/scene_env.py`, `kit/tracking/{tracker360,reid}.py` + adapters in `drone_fc_bridge`, `drone_obstacle_avoid`, `scene_env_classifier`, `vision_subject_tracker` |
+| 3 (reclassified) | C14, C19, C20, C39 | `Yes → Partial`: FC double, bundle format, preset data |
+| 3 (deferred) | C27 | Replanner is ~400 lines of pure geometry and *is* extractable; it needs the same config/command seam C28 just got, and rushing a 400-line control-path move in the same batch as four other moves is how regressions ship. Batch 4, alone. |
+| 4 (next) | C27, C03–C07, C83, C85 | the remaining `Yes` rows |
 
 ---
 
@@ -54,13 +57,13 @@ compatibility shims keep in-repo imports working during every move.
 | C11 | mavsdk-live-adapter | PKG | MAVSDK transport for real ArduPilot/PX4 links | No | Vendor SDK surface + link specifics |
 | C12 | ardupilot-adapter | PKG | ArduCopter dialect/mode mapping, RC override state | No | Vendor dialect table |
 | C13 | dji-adapter | PKG | DJI PSDK adapter (ENU control frame) | No | Vendor dialect table |
-| C14 | mock-adapter | PKG | Deterministic in-memory adapter for sim/CI | Yes | Used by every scenario test; no hardware |
+| C14 | mock-adapter | PKG | Deterministic in-memory adapter for sim/CI | Partial | Used by every scenario test; no hardware (This repo's in-memory FC double: it fabricates `TelemetryFrame`/`VelocityCommand`, so it is contract-shaped by definition)
 | C15 | fc-frame-transforms | PKG | NED/ENU conversion, unit and yaw-rate normalisation | Yes | Pure math over contracts — **In kit** (`geometry.frames`) + enum adapter in `drone_fc_bridge` |
 | C16 | manual-clamp | PKG | Joystick input clamping to policy envelope | No | Coupled to cockpit stick semantics |
 | C17 | nfz-aware-rth | PKG | RTH path that avoids notified zones | No | Depends on C09 airspace data |
-| C18 | adapter-conformance-harness | INF | Runs every adapter against the same behaviour contract | Yes | The reason a vendor adapter cannot silently regress |
-| C19 | mission-bundle-sdk | PKG | Bundle record/load/sign/verify and manifest validation | Yes | Bundle is a data format, not a drone behaviour. `mission_bundle_sdk` |
-| C20 | bundle-manifest | PKG | Manifest schema, segment index, integrity digests | Yes | Contract-level artefact; used by C43–C45 |
+| C18 | adapter-conformance-harness | INF | Runs every adapter against the same behaviour contract | Yes | The reason a vendor adapter cannot silently regress — **In kit** (`conformance.ConformanceHarness`); repo suite now runs through it |
+| C19 | mission-bundle-sdk | PKG | Bundle record/load/sign/verify and manifest validation | Partial | Bundle is a data format, not a drone behaviour. `mission_bundle_sdk` (Bundle record/load is the *format* (C43/C44) plus signing (already in the kit); the schema itself is domain data)
+| C20 | bundle-manifest | PKG | Manifest schema, segment index, integrity digests | Partial | Contract-level artefact; used by C43–C45 (Manifest schema + segment index describe this bundle format, not a reusable primitive)
 | C21 | mission-planner | PKG | Waypoint/segment planning for a capture session | No | Encodes shot grammar |
 | C22 | guardrail-negotiator | PKG | Negotiates requested manoeuvres down to the allowed envelope | No | Policy language is domain policy |
 | C23 | adaptive-director | PKG | Closed-loop scene evaluation → replan decisions | No | Depends on C29/C30 and shot grammar |
@@ -68,10 +71,10 @@ compatibility shims keep in-repo imports working during every move.
 | C25 | cinematic-skill-pack | PKG | Six MVP manoeuvres (orbit, follow, climb, dolly, hold, RTH) | No | Shot grammar is the product |
 | C26 | enterprise-skill-constructs | PKG | Grid scan + helical inspect skills (feature-flagged) | No | Enterprise manoeuvre semantics; still generic execution via C24 |
 | C27 | obstacle-replanner | PKG | Depth/point-cloud obstacle avoidance and replanning | Yes | Geometry + control only; no scene semantics |
-| C28 | vio-nav | PKG | Visual-inertial local navigation with confidence gating | Yes | Navigation primitive; consumes telemetry contracts |
-| C29 | scene-env-classifier | PKG | Scene/environment classification with pluggable backends | Yes | Protocol-based; domain thresholds live in config |
-| C30 | tracker-360 | PKG | Subject tracking across 360 frames | Yes | Tracking maths; subject identity is C31 |
-| C31 | ephemeral-reid | PKG | Short-lived re-identification without persistent biometrics | Yes | Generic privacy-preserving similarity; no DPDP policy |
+| C28 | vio-nav | PKG | Visual-inertial local navigation with confidence gating | Yes | Navigation primitive; consumes telemetry contracts — **In kit** (`navigation.vio`) + `AvoidanceConfig`/`ArbiterMode` adapter in `drone_obstacle_avoid` |
+| C29 | scene-env-classifier | PKG | Scene/environment classification with pluggable backends | Yes | Protocol-based; domain thresholds live in config — **In kit** (`classification.scene_env` + `scene_tightening`); patch builder stays with the profile |
+| C30 | tracker-360 | PKG | Subject tracking across 360 frames | Yes | Tracking maths; subject identity is C31 — **In kit** (`tracking.tracker360`) + `SubjectClass` adapter in `vision_subject_tracker` |
+| C31 | ephemeral-reid | PKG | Short-lived re-identification without persistent biometrics | Yes | Generic privacy-preserving similarity; no DPDP policy — **In kit** (`tracking.reid`) |
 | C32 | vision-subject-selection | PKG | Operator subject selection + hysteresis | No | Product interaction semantics |
 | C33 | action-event-detector | PKG | Detects action peaks used for cut points | Yes | Signal processing over pose/telemetry — **In kit** (`media.actions`) + enum adapter in `vision_subject_tracker` |
 | C34 | cubemap-compositor | PKG | Cubemap → equirect compositing primitives | Yes | Pure image maths — **In kit** (`media.cubemap`) |
@@ -79,7 +82,7 @@ compatibility shims keep in-repo imports working during every move.
 | C36 | encoder-adapters | PKG | NVENC / x264 / cloud-offload encoder selection | Yes | Capability-based selection, no product logic — **In kit** (`media.encoders`) |
 | C37 | ffmpeg-media-pipeline | PKG | Exact ffmpeg/ffprobe command construction and verification | Yes | Media engineering; no product presets — **In kit** (`media.ffmpeg`) |
 | C38 | reframer | PKG | Subject-aware reframing decisions (crop/keyframe choice) | No | Product framing taste |
-| C39 | preset-library | PKG | Versioned export presets (speed, safe zones, audio bed rules) | Yes | Data-driven presets; no code coupling |
+| C39 | preset-library | PKG | Versioned export presets (speed, safe zones, audio bed rules) | Partial | Data-driven presets; no code coupling (Preset YAML **is** the product's shot grammar; the kit already owns the loader/models it feeds (C40))
 | C40 | export-spec-exporter | PKG | Platform export specs (codec, bitrate ladder, aspect) | Yes | Spec tables change independently of product logic — **In kit** (`media.export_specs`); preset/matrix data stays in `ai_reframe_engine` |
 | C41 | polish-engine | PKG | Colour/LUT, loudness-normalisation and stabilisation polish | Yes | Media maths — **In kit** (`media.polish`) |
 | C42 | beat-director | PKG | Beat detection → cut timing | No | Music/edit taste is product |
