@@ -7,9 +7,10 @@ record**: each row states what changed, where the code is, and the evidence that
 Verification baseline after remediation and the full kit extraction: `pytest` **339 passed,
 1 skipped** (the skip is the live-Postgres RLS test, which runs when `REELME_TEST_DATABASE_URL`
 is set), **91.21%** branch coverage, ruff clean, mypy strict over **183** files, contract codegen
-`--check` over 19 artefacts, import + kit + kit-packaging + workflow + RLS + IaC +
-zero-hardcoding gates green, PWA typecheck/lint clean with 16 vitest cases. `make check`
-(exactly what CI runs) is green.
+`--check` over 19 artefacts, import + kit + kit-packaging + workflow + CI-parity +
+package-manifest + RLS + IaC + zero-hardcoding gates green, PWA typecheck/lint/build clean with
+16 vitest cases. `make check` (exactly what CI runs, and now *verified* to be what CI runs) is
+green.
 
 | # | Misalignment | Resolution | Evidence |
 | --- | --- | --- | --- |
@@ -111,3 +112,18 @@ a broken CI file, which is why this one also runs locally.
 Open item: after the YAML fix the workflow schedules (four jobs appear) but the jobs sat
 `queued` with no runner in this environment. Cloud execution therefore remains unverified from
 here; the gates above are verified locally via `make check`.
+
+Three more gates close the "two hand-maintained copies drift" class of defect that the dead
+workflow exposed:
+
+* `check_ci_parity.py` — compares what `make` and `ci.yml` actually execute: gate scripts,
+  the 17-package coverage list, ruff target paths, mypy path list and PWA npm scripts. It found
+  two real gaps on first run: `codegen_contracts.py --check` ran in CI but never locally, and
+  CI's typecheck step also runs `npm run build`, so a PWA build break passed `make check`.
+* `check_package_manifests.py` — every workspace package (17) and the workspace root must
+  declare every third-party module it imports, mapped through an explicit import→distribution
+  table. This is the repo-wide version of the `pydantic` bug: inside a uv workspace an
+  undeclared dependency always works locally, because a sibling package pulled it in.
+* `test_kit_shims.py` — a shim must expose the *same objects* as the kit (`is`, not `==`) and
+  contain no functions, classes, conditionals or loops, so a shim cannot quietly become a fork
+  of the logic it forwards.

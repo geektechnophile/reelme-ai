@@ -28,6 +28,7 @@ lint: ## Ruff + import/kit boundaries + kit packaging + zero-hardcoding + RLS + 
 	$(PYTHON) infra/ci/check_kit_packaging.py
 	$(PYTHON) infra/ci/check_workflows.py
 	$(PYTHON) infra/ci/check_ci_parity.py
+	$(PYTHON) infra/ci/check_package_manifests.py
 	$(PYTHON) infra/ci/check_zero_hardcoding.py
 	$(PYTHON) infra/ci/check_rls_coverage.py
 	$(PYTHON) infra/ci/check_iac.py
