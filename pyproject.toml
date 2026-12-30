@@ -27,6 +27,7 @@ dev = [
 
 [tool.uv.workspace]
 members = [
+  "packages/reliability-kit",
   "packages/drone-contracts",
   "packages/dynamic-config-loader",
   "packages/drone-fc-bridge",
@@ -138,10 +139,11 @@ packages = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "packages/reliability-kit/tests"]
 addopts = "-q --tb=short"
 pythonpath = [
   ".",
+  "packages/reliability-kit/src",
   "packages/drone-contracts/src",
   "packages/dynamic-config-loader/src",
   "packages/drone-fc-bridge/src",

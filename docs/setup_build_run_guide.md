@@ -91,8 +91,8 @@ Key directories:
 │   └── policy-studio/         # Policy governance UI shell & preview logic
 ├── services/
 │   ├── gateway/               # Hardened FastAPI /v1/ gateway, JWT/RBAC, lease mutex, WebRTC signaling
-│   ├── cloud-api/             # PostGIS RLS SQL migration, KMS S3 isolation, policy & fleet ops
-│   └── render-worker/         # Async render queue, idempotency, DLQ & auto-refund credits
+│   ├── cloud_api/             # PostGIS RLS SQL migration, KMS S3 isolation, policy & fleet ops
+│   └── render_worker/         # Async render queue, idempotency, DLQ & auto-refund credits
 ├── infra/
 │   ├── ci/                    # Boundary check, zero-hardcoding check, codegen, compat, soak runner
 │   ├── cicd/                  # release_promotion.yml (Syft/Trivy/Cosign -> staging -> canary -> prod)
@@ -462,7 +462,7 @@ docker run -d --name reelme-postgis \
 # Wait until ready, then apply the initial schema migration
 until pg_isready -h 127.0.0.1 -p 5432 -U reelme; do sleep 1; done
 PGPASSWORD=change_me_local_only psql -h 127.0.0.1 -p 5432 -U reelme -d reelme \
-  -f services/cloud-api/db/migrations/0001_initial_schema.sql
+  -f services/cloud_api/db/migrations/0001_initial_schema.sql
 
 # Verify all 18 tables exist
 PGPASSWORD=change_me_local_only psql -h 127.0.0.1 -p 5432 -U reelme -d reelme -c '\dt'

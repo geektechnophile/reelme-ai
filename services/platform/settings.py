@@ -150,6 +150,9 @@ class Settings(BaseModel):
     s3_endpoint_base: str = ""
     s3_kms_key_id: str = ""
     s3_presign_max_ttl_s: Annotated[int, Field(ge=60, le=43_200)] = 3_600
+    # HMAC secret shared by every replica that mints/verifies presigned URLs. Without it each
+    # replica derives an ephemeral secret and URLs cannot be verified by its peers.
+    s3_signing_secret: str = ""
 
     # --- render worker ---------------------------------------------------------
     render_max_attempts: PositiveInt = 3
@@ -250,6 +253,11 @@ class Settings(BaseModel):
                 raise ValueError(
                     f"REELME_JWT_SECRET must be >= {MIN_JWT_SECRET_BYTES_PROD} bytes in "
                     "staging/production"
+                )
+            if self.s3_bucket and not self.s3_signing_secret:
+                raise ValueError(
+                    "REELME_S3_SIGNING_SECRET is required in staging/production when "
+                    "REELME_S3_BUCKET is set (presigned URLs must verify across replicas)"
                 )
             if not self.turn_url:
                 raise ValueError("REELME_TURN_URL is required in staging/production")
@@ -455,6 +463,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         "s3_endpoint_base": _read(source, "REELME_S3_ENDPOINT_BASE"),
         "s3_kms_key_id": _read(source, "REELME_S3_KMS_KEY_ID"),
         "s3_presign_max_ttl_s": _read_int(source, "REELME_S3_PRESIGN_MAX_TTL_S", 3_600, problems),
+        "s3_signing_secret": _read(source, "REELME_S3_SIGNING_SECRET"),
         "render_max_attempts": _read_int(source, "REELME_RENDER_MAX_ATTEMPTS", 3, problems),
         "render_attempt_timeout_s": _read_float(
             source, "REELME_RENDER_ATTEMPT_TIMEOUT_S", 900.0, problems

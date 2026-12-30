@@ -38,6 +38,7 @@ from drone_contracts.enums import (
     ViolationSeverity,
     WalRecoveryState,
 )
+from drone_contracts.preflight import PreflightAttestation, SummaryCardStatus
 from drone_contracts.skills import (
     SKILL_PARAM_REGISTRY,
     ClimbRevealParams,
@@ -110,6 +111,7 @@ __all__ = [
     "OperatingMode",
     "OrbitSubjectParams",
     "PlanFallback",
+    "PreflightAttestation",
     "PrivacyFlags",
     "RemoteIdStatus",
     "ReturnToHomeParams",
@@ -121,6 +123,7 @@ __all__ = [
     "StrictModel",
     "SubjectClass",
     "SubjectSelection",
+    "SummaryCardStatus",
     "TelemetryFrame",
     "VelocityCommand",
     "VersionedRootModel",

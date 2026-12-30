@@ -26,6 +26,7 @@ from drone_contracts import (  # noqa: E402
     FlightPlan,
     GuardrailDecision,
     MissionBundleManifest,
+    PreflightAttestation,
     SafetyEvent,
     SafetyProfile,
     SubjectSelection,
@@ -34,6 +35,7 @@ from drone_contracts import (  # noqa: E402
 )
 
 ROOT_MODELS: list[type[BaseModel]] = [
+    PreflightAttestation,
     TelemetryFrame,
     VelocityCommand,
     SafetyEvent,

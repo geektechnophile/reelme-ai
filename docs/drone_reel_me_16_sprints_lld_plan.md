@@ -128,7 +128,7 @@ Schema and control-plane hooks built into `S1-T2` and `S14-T2` (exact pricing po
 | **Sprint 11** | Crash-Safe Segmented Mission Bundle & Offline Cloud Sync | Phase 3 | `mission-bundle-sdk` | BR-02, BR-04, BR-13, BR-22 | **Gate 3:** `<30 ms` sync drift + power-loss safe + resumable upload |
 | **Sprint 12** | ±180° Tracker, Beacon Fusion, Action Peaks & Live Vision Bridge | Phase 4 | `vision-subject-tracker` | BR-01, BR-03, BR-20, BR-27, BR-29 | ±180° lock, re-ID ≤2 s, beacon + `ActionEvent` + live `AUTO_FOLLOW` |
 | **Sprint 13** | Beat-Sync Director, DPDP Blur, Reframer & Polish Engine | Phase 4 | `media-beat-director`, `privacy-compliance`, `ai-reframe-engine` | BR-03, BR-08, BR-20, BR-25, BR-30 | Royalty-safe `cut_plan` + blur + IMU + LUT/slow-mo/transitions/captions/cover |
-| **Sprint 14** | 6 Presets, Publish, Cloud SaaS, Fleet Stubs, Black Box & SRE | Phase 4 | `services/cloud-api`, `services/render-worker`, `ai-reframe-engine` | BR-03, BR-04, BR-08, BR-22, BR-23, BR-25, BR-30, BR-32 | **Gate 4:** ≥95% safe zone, `<60 s`/reel, share/OAuth, DB/S3/OTel/soak green |
+| **Sprint 14** | 6 Presets, Publish, Cloud SaaS, Fleet Stubs, Black Box & SRE | Phase 4 | `services/cloud_api`, `services/render_worker`, `ai-reframe-engine` | BR-03, BR-04, BR-08, BR-22, BR-23, BR-25, BR-30, BR-32 | **Gate 4:** ≥95% safe zone, `<60 s`/reel, share/OAuth, DB/S3/OTel/soak green |
 | **Sprint 15** | Multi-Layer Chaos, HIL, Progressive Field, OTA & Launch Pack | Phase 5 & 6 | `chaos-fault-injector`, `sim-twin-harness`, `infra/`, `docs/hardware_handoff/` | BR-09, BR-10, BR-12, BR-17, BR-21, BR-24, BR-26, BR-28 | **Gate 5** (`N≥100`) → **Gate 5B** (HIL + Tether/Net/VLOS) → **Gate 6** (Launch) |
 
 ---
@@ -179,7 +179,7 @@ Layer 6 (Untrusted Advisory): LLM Agent Output (READ-ONLY access to Layers 1–5
 | **Speech-to-Text (STT)** | **Web Speech API + Server-Side Whisper fallback** | Fixes unreliable iOS Safari Web Speech & offline operation | `apps/operator-pwa`, `services/gateway` |
 | **Vision, 360° & Media** | **PyTorch (CUDA 12.4) + YOLO + ByteTrack + OpenCV + Librosa + FFmpeg** | Encoder abstraction: `h264_nvenc` (RTX/Orin NX/AGX) or `libx264`/cloud GPU | Sprints 10–14 |
 | **Privacy Redaction** | **Face/Plate Detector + Blur/Mask Pipeline + Consent Ledger** | DPDP Act 2023 / Rules 2025 compliant bystander anonymization | `packages/privacy-compliance` |
-| **Cloud Data & Async** | **PostgreSQL + PostGIS, S3-compatible storage, Redis/SQS, CDN** | Multi-tenant schema, multipart uploads, DLQ, idempotency, backups | `services/cloud-api`, `services/render-worker` |
+| **Cloud Data & Async** | **PostgreSQL + PostGIS, S3-compatible storage, Redis/SQS, CDN** | Multi-tenant schema, multipart uploads, DLQ, idempotency, backups | `services/cloud_api`, `services/render_worker` |
 | **Observability & Audit** | **OpenTelemetry + Prometheus/Grafana + Append-Only Hash-Chained Ledger** | Distributed traces, structured JSON logs, black-box replay | All services |
 | **Simulation / HIL** | **Docker Compose + PX4 SITL v1.15+ + Gazebo Harmonic + ROS 2 Jazzy** | Pinned digests; HIL mode with real Pixhawk + RC override | `sim/` |
 | **CI/CD & Supply Chain** | **GitHub Actions, `uv.lock`, `package-lock.json`, Ruff, MyPy, Vitest, Trivy, Cosign, Mender/RAUC OTA** | ≥90% branch coverage on safety modules; SBOM + signed images | `.github/`, `infra/` |
@@ -239,8 +239,8 @@ drone-reel-me/
 │   └── policy-studio/            # Non-dev visual config authoring, diff, sim dry-run & KMS signing UI
 ├── services/
 │   ├── gateway/                  # FastAPI WSS/HTTPS, AuthN/RBAC, Pilot Mutex, WebRTC signaling, STT
-│   ├── cloud-api/                # Multi-tenant REST API (Postgres/PostGIS, billing, airspace cache, fleet, admin)
-│   └── render-worker/            # Async GPU queue consumer (stitch, DPDP blur, reframe, S3/CDN publish)
+│   ├── cloud_api/                # Multi-tenant REST API (Postgres/PostGIS, billing, airspace cache, fleet, admin)
+│   └── render_worker/            # Async GPU queue consumer (stitch, DPDP blur, reframe, S3/CDN publish)
 ├── sim/
 │   ├── docker-compose.yml        # Pinned digests: px4_sitl, gazebo, ros_gz_bridge, caddy_tls, coturn
 │   ├── worlds/                   # park, alley, beach, obstacle_course (+ terrain & wind configs)
@@ -562,7 +562,7 @@ drone-reel-me/
 * **LLD Description:** Supports **Bluetooth earbud wake-word hands-free voice** (crucial for solo athletes/runners!) + push-to-talk Web Speech API with **automatic server-side Whisper fallback (`POST /v1/stt/transcribe`)** on iOS Safari / offline environments. Renders 1-turn Agent clarification replies, active `FlightPlan` step/trigger progress, guardrail `CLAMP`/`REJECT` toasts, and compact top HUD (battery `% + Wh + cell ΔV`, `AGL`/`AMSL`, `VIO` status, wind, RC/beacon RSSI, distance, Remote ID, mode badge, truncated `policy_hash`).
 * **Acceptance Criteria:** **Gate 2 passed** — real phone over **HTTPS/WSS** authenticates, views live WebRTC stream, passes smart Pre-Flight Gate, taps subject / pairs beacon, flies manual, speaks hands-free prompt (Android Chrome, iOS Safari & BT earbud tested), verifies unauthorized hijack blocked, unsafe prompt rejected, and Wi-Fi-off link-loss `HOVER → RTH`.
 
-### S8-T6: Non-Developer Policy Studio UI (`apps/policy-studio/`, `services/cloud-api/admin/policies/`) *(NEW — `BR-31`)*
+### S8-T6: Non-Developer Policy Studio UI (`apps/policy-studio/`, `services/cloud_api/admin/policies/`) *(NEW — `BR-31`)*
 * **LLD Description:** Lightweight web UI for ops leads/power users to author YAML/JSON policy bundles visually without CLI tooling: schema validation, **tightest-wins precedence diff viewer** (highlights Layer 1–4 locks), dry-run simulation preview against sample scenarios, **KMS/HSM Ed25519 signing trigger**, version history, and one-click rollback.
 * **Acceptance Criteria:** Non-developer edits `sport_action.yaml` speed cap, attempts to exceed Layer 1 ceiling (blocked with diff), signs cleanly via dev KMS mock, and hot-reloads into `DynamicConfigLoader` with audit entry.
 
@@ -691,11 +691,11 @@ drone-reel-me/
   * **Post-Flight Review & Direct Social Publish:** Preview draft → re-trim → switch preset/LUT/caption/cover frame → approve blur → **native mobile share-sheet** OR **explicit user-confirmed OAuth draft publish** (Meta Instagram Reels / YouTube Shorts / TikTok APIs — never silent auto-post!).
 * **Acceptance Criteria:** Single API/CLI call produces compliant exports across all 3 platforms × 6 presets passing `ffprobe` codec/loudness/C2PA checks; share-sheet & OAuth draft adapter tests green.
 
-### S14-T2: Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (`services/cloud-api/`, `services/render-worker/`, `infra/`) *(NEW)*
+### S14-T2: Multi-Tenant Cloud Control Plane, DB, Storage & Async GPU Workers (`services/cloud_api/`, `services/render_worker/`, `infra/`) *(NEW)*
 * **LLD Description:**
   * **PostgreSQL + PostGIS Schema (versioned Alembic migrations):** `tenants`, `orgs`, `users`, `roles`, `drones` (UIN, weight class, `IP54+`, firmware, maintenance counters), `creator_style_profiles` (erasable Layer 5 prefs), `missions`, `bundles`, `segments`, `reels`, `consent_ledger`, `audit_ledger` (append-only, hash-chained), `entitlements`, `usage_events`, `billing_invoices`, `refund_credits`, and feature-flagged `fleet_assignments` + `airspace_slot_reservations` (`enterprise_fleet`). Automated daily backups, PITR, tested restore runbook.
   * **S3-Compatible Object Storage + CDN:** Prefix-isolated per `tenant_id`, SSE encryption (KMS), presigned multipart upload/download, lifecycle rules (raw 360° cold-tier → auto-expire per retention TTL).
-  * **Async GPU Render Queue (Redis/SQS + `services/render-worker`):** Idempotency keys (`bundle_id + preset_id + platform + cut_plan_hash`), retry backoff, **Dead-Letter Queue (DLQ)**, KEDA/HPA GPU autoscaling, per-job GPU cost/duration telemetry, auto-refund trigger on terminal system failure.
+  * **Async GPU Render Queue (Redis/SQS + `services/render_worker`):** Idempotency keys (`bundle_id + preset_id + platform + cut_plan_hash`), retry backoff, **Dead-Letter Queue (DLQ)**, KEDA/HPA GPU autoscaling, per-job GPU cost/duration telemetry, auto-refund trigger on terminal system failure.
 * **Acceptance Criteria:** Full multi-tenant isolation test (Tenant A cannot read/presign Tenant B objects); duplicate submit returns idempotent job; simulated worker crash retries cleanly without duplicate billing.
 
 ### S14-T3: Observability, Tamper-Evident Black-Box Ledger & SRE SLOs (`infra/observability/`) *(NEW)*
@@ -736,7 +736,7 @@ drone-reel-me/
     * **Stage 4 — Limited Controlled Pilot Beta:** Bounded geographic region, full observability, incident triage active.
 * **Acceptance Criteria:** **Gate 5B passed** — HIL + Stages 1–3 signed off by Safety Officer & PIC; real-world error/thermal metrics match sim bounds within tolerance.
 
-### S15-T4: Supply Chain Security, Signed A/B OTA & Fleet Support Ops (`infra/`, `services/cloud-api/admin/`) *(NEW)*
+### S15-T4: Supply Chain Security, Signed A/B OTA & Fleet Support Ops (`infra/`, `services/cloud_api/admin/`) *(NEW)*
 * **LLD Description:**
   * **CI/CD Promotion:** `dev → staging → canary (5% fleet) → prod` with automated rollback gates.
   * **Supply Chain:** Pinned lockfiles, container SBOM (`Syft`), vulnerability gates (`Trivy` — block HIGH/CRITICAL unwaived CVEs), signed container images & artifacts (`Cosign`), secrets strictly via KMS/Vault with rotation policy (zero secrets in Git/env files).
@@ -766,7 +766,7 @@ drone-reel-me/
 | Post-occlusion re-acquisition | `≤2.0 s` after 3 s full occlusion | `vision-subject-tracker` | `S12-T2`, Gate 5 |
 | Reel render time (30 s 9:16 1080×1920) | `<60 s` p95 on Profile A/C GPU | `ai-reframe-engine` | Gate 4 |
 | Safe-zone / DPDP bystander blur rate | `≥95%` safe zone / `≥98%` face+plate blur | Automated auditors | Gate 4 |
-| Cloud API / Upload availability | `99.9%` monthly SLO (excluding planned maintenance) | `services/cloud-api` | `S14-T3` |
+| Cloud API / Upload availability | `99.9%` monthly SLO (excluding planned maintenance) | `services/cloud_api` | `S14-T3` |
 | Database Backup / RPO / RTO | PITR; **RPO ≤ 15 min**, **RTO ≤ 60 min** | Postgres + S3 | `S14-T2` |
 | Companion / Gateway soak stability | Zero OOM / `<5%` RAM/VRAM drift over `24 h` | Soak harness | Gate 4, 5 |
 | Security posture | TLS 1.3 only, Ed25519 configs, MAVLink2 signing, 0 unwaived HIGH/CRIT CVEs | CI / Pen-test | Every PR, Gate 6 |
@@ -864,7 +864,7 @@ drone-reel-me/
 | Recording Durability | Single `raw_360.mp4` corrupts entirely on crash/eject | Segmented fragmented fMP4/MKV + WAL fsync recovery (`S11-T1`) |
 | Closed-Loop Vision | Sprint 12 tracker stayed offline on recorded bundles | `LiveVisionPoseProvider` replaces `/sim/subject_gt` in live `AUTO_FOLLOW` (`S12-T3`) |
 | Untyped Skill Params | `FlightSkillCall.params: dict[str, Any]` | Concrete Pydantic param model union registered per `skill_id` (`S1-T3`, `S6-T1`) |
-| Directory Drift | `mobile_client/ui` vs `manual_pad`/`agent_chat`/`telemetry_hud` | Unified `apps/operator-pwa` + `services/gateway` + `services/cloud-api` (§3.4) |
+| Directory Drift | `mobile_client/ui` vs `manual_pad`/`agent_chat`/`telemetry_hud` | Unified `apps/operator-pwa` + `services/gateway` + `services/cloud_api` (§3.4) |
 | Certification Rigor | *"0 preventable crashes in 20 runs"* (weak stats, subjective) | Mandatory STPA edge matrix + `N ≥ 100` Monte Carlo + objective contact/NFZ rules (`S15-T2`) |
 
 ---

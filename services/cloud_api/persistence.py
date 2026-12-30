@@ -75,6 +75,60 @@ class StoredReelJob:
     output_key: str | None
 
 
+# Single source of truth for the local/SQLite schema. ``_init_schema`` creates it and the
+# tenant-scoping migration copies the same DDL, so a schema change lands in both paths.
+_TABLE_DDL: Final[dict[str, str]] = {
+    "render_jobs": """
+        CREATE TABLE IF NOT EXISTS render_jobs (
+            idempotency_key TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            bundle_id TEXT NOT NULL,
+            preset_id TEXT NOT NULL,
+            platform_id TEXT NOT NULL,
+            state TEXT NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0,
+            cost_usd REAL NOT NULL,
+            output_key TEXT,
+            -- Composite key: one tenant can never squat another tenant's idempotency keys.
+            PRIMARY KEY (tenant_id, idempotency_key)
+        );
+    """,
+    "refund_credits": """
+        CREATE TABLE IF NOT EXISTS refund_credits (
+            idempotency_key TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            amount_usd REAL NOT NULL,
+            reason TEXT NOT NULL,
+            PRIMARY KEY (tenant_id, idempotency_key)
+        );
+    """,
+}
+
+_TENANT_SCOPED_TABLES: Final[dict[str, str]] = {
+    "render_jobs": (
+        "idempotency_key, tenant_id, bundle_id, preset_id, platform_id, state, attempts, "
+        "cost_usd, output_key"
+    ),
+    "refund_credits": "idempotency_key, tenant_id, amount_usd, reason",
+}
+
+_SCHEMA_SQL: Final[str] = (
+    "".join(_TABLE_DDL.values())
+    + """
+        CREATE TABLE IF NOT EXISTS audit_ledger (
+            seq_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL,
+            prev_hash TEXT NOT NULL,
+            record_hash TEXT UNIQUE NOT NULL,
+            event_category TEXT NOT NULL,
+            payload_json TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_render_jobs_tenant ON render_jobs(tenant_id);
+        CREATE INDEX IF NOT EXISTS idx_refunds_tenant ON refund_credits(tenant_id);
+    """
+)
+
+
 class SqliteCloudStore(AbstractContextManager["SqliteCloudStore"]):
     """Disk-backed WAL SQLite store enforcing tenant isolation, idempotency & audit chain."""
 
@@ -107,38 +161,37 @@ class SqliteCloudStore(AbstractContextManager["SqliteCloudStore"]):
 
     # --- lifecycle -------------------------------------------------------------
     def _init_schema(self) -> None:
-        self._conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS render_jobs (
-                idempotency_key TEXT PRIMARY KEY,
-                tenant_id TEXT NOT NULL,
-                bundle_id TEXT NOT NULL,
-                preset_id TEXT NOT NULL,
-                platform_id TEXT NOT NULL,
-                state TEXT NOT NULL,
-                attempts INTEGER NOT NULL DEFAULT 0,
-                cost_usd REAL NOT NULL,
-                output_key TEXT
-            );
-            CREATE TABLE IF NOT EXISTS refund_credits (
-                idempotency_key TEXT PRIMARY KEY,
-                tenant_id TEXT NOT NULL,
-                amount_usd REAL NOT NULL,
-                reason TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS audit_ledger (
-                seq_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                tenant_id TEXT NOT NULL,
-                prev_hash TEXT NOT NULL,
-                record_hash TEXT UNIQUE NOT NULL,
-                event_category TEXT NOT NULL,
-                payload_json TEXT NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS idx_render_jobs_tenant ON render_jobs(tenant_id);
-            CREATE INDEX IF NOT EXISTS idx_refunds_tenant ON refund_credits(tenant_id);
-            """
-        )
+        self._conn.executescript(_SCHEMA_SQL)
+        self._migrate_to_tenant_scoped_keys()
         self._conn.commit()
+
+    def _migrate_to_tenant_scoped_keys(self) -> None:
+        """Rebuild legacy single-column-key tables created before tenant scoping.
+
+        An ``idempotency_key``-only primary key let one tenant block (or shadow) another
+        tenant's retries. The rebuild is idempotent, preserves rows, and reuses the exact
+        create-path DDL from ``_TABLE_DDL`` so the two can never drift.
+        """
+        for table, columns in _TENANT_SCOPED_TABLES.items():
+            row = self._conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
+            ).fetchone()
+            if row is None or "PRIMARY KEY (tenant_id, idempotency_key)" in (row[0] or ""):
+                continue
+            scratch = f"{table}__migrating"
+            self._conn.execute(f"DROP TABLE IF EXISTS {scratch}")
+            self._conn.executescript(
+                _TABLE_DDL[table].replace(f"CREATE TABLE IF NOT EXISTS {table}", 
+                                          f"CREATE TABLE {scratch}")
+            )
+            self._conn.execute(
+                f"INSERT OR IGNORE INTO {scratch} ({columns}) SELECT {columns} FROM {table}"
+            )
+            self._conn.execute(f"DROP TABLE {table}")
+            self._conn.execute(f"ALTER TABLE {scratch} RENAME TO {table}")
+            self._conn.execute(
+                f"CREATE INDEX IF NOT EXISTS idx_{table}_tenant ON {table}(tenant_id)"
+            )
 
     def close(self) -> None:
         with self._lock:
@@ -153,6 +206,14 @@ class SqliteCloudStore(AbstractContextManager["SqliteCloudStore"]):
     @property
     def closed(self) -> bool:
         return self._closed
+
+    def ping(self) -> bool:
+        """Liveness check used by the ``/readyz`` probe (parity with the Postgres store)."""
+        with self._lock:
+            if self._closed:
+                return False
+            self._conn.execute("SELECT 1;").fetchone()
+        return True
 
     # --- jobs ------------------------------------------------------------------
     def submit_job(
@@ -176,7 +237,7 @@ class SqliteCloudStore(AbstractContextManager["SqliteCloudStore"]):
                 INSERT INTO render_jobs
                     (idempotency_key, tenant_id, bundle_id, preset_id, platform_id, state, attempts, cost_usd)
                 VALUES (?, ?, ?, ?, ?, 'QUEUED', 0, ?)
-                ON CONFLICT(idempotency_key) DO NOTHING
+                ON CONFLICT(tenant_id, idempotency_key) DO NOTHING
                 """,
                 (idempotency_key, tenant_id, bundle_id, preset_id, platform_id, cost_usd),
             )

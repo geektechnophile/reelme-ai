@@ -1,22 +1,12 @@
 """Policy Studio backend API tests: Layer 1 lock diff, KMS signing & rollback (S8-T6)."""
 
-import importlib.util
 import json
-import sys
-from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from services.cloud_api.admin.policies.service import PolicyStudioService
 
 from dynamic_config_loader.signing import StaticKeyProvider, verify_payload_signature
-
-_SVC_PATH = Path("services/cloud-api/admin/policies/service.py")
-_SPEC = importlib.util.spec_from_file_location("policy_studio_service", _SVC_PATH)
-assert _SPEC and _SPEC.loader
-_MOD = importlib.util.module_from_spec(_SPEC)
-sys.modules["policy_studio_service"] = _MOD
-_SPEC.loader.exec_module(_MOD)
-PolicyStudioService = _MOD.PolicyStudioService
 
 
 def test_policy_studio_layer1_lock_signing_dryrun_and_rollback() -> None:

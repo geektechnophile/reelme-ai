@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "description": "Server-evaluated pre-flight attestation recorded in the black-box ledger.\n\n``passed`` is the only field that may unlock ``POST /v1/arm``; ``blocking_items`` is ordered\nby the evaluating gate so the operator sees the single most important fix first.",
+  "properties": {
+    "attestation_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Attestation Id",
+      "type": "string"
+    },
+    "blocking_items": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Blocking Items",
+      "type": "array"
+    },
+    "digest_sha256": {
+      "title": "Digest Sha256",
+      "type": "string"
+    },
+    "issued_utc_ns": {
+      "exclusiveMinimum": 0,
+      "title": "Issued Utc Ns",
+      "type": "integer"
+    },
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary_card_status": {
+      "enum": [
+        "GREEN",
+        "FIX_1_ITEM",
+        "NO_GO"
+      ],
+      "title": "Summary Card Status",
+      "type": "string"
+    },
+    "summary_message": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Summary Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "attestation_id",
+    "passed",
+    "summary_card_status",
+    "summary_message",
+    "digest_sha256",
+    "issued_utc_ns"
+  ],
+  "title": "PreflightAttestation",
+  "type": "object"
+}

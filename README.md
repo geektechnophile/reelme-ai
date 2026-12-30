@@ -45,8 +45,8 @@ multi-tenant cloud ops, and signed A/B OTA updates — as one production-hardene
              ai-reframe-engine
             │
             ▼
-  services/cloud-api (Postgres/PostGIS RLS + SQLite WAL twin, S3/KMS presign,
-  Policy Studio)  ·  services/render-worker (idempotent GPU queue, DLQ + auto-refund)
+  services/cloud_api (Postgres/PostGIS RLS + SQLite WAL twin, S3/KMS presign,
+  Policy Studio)  ·  services/render_worker (idempotent GPU queue, DLQ + auto-refund)
   ·  infra/{ci,observability,ota,k8s}  ·  sim/ (Gazebo + PX4 digital twin)
 ```
 
@@ -68,8 +68,8 @@ multi-tenant cloud ops, and signed A/B OTA updates — as one production-hardene
 | `services/platform/` | Typed settings, RFC 9457 errors, JSON logging + redaction, Prometheus registry, pure-ASGI middleware, pooled HTTP client (retry + circuit breaker), bounded containers |
 | `services/gateway/` | `/v1/` HTTP + WebSocket surface, auth/RBAC, pilot lease mutex, replay guard, preflight gate, WebRTC signaling, health/readiness/metrics |
 | `services/companion/` | Wired runtime: planner → guardrails → arbiter → FC → hash-chained black box |
-| `services/cloud-api/` | Multi-tenant persistence (Postgres RLS / SQLite WAL), object-storage isolation, Policy Studio, fleet ops |
-| `services/render-worker/` | Idempotent render queue with backoff, DLQ and single-charge refunds |
+| `services/cloud_api/` | Multi-tenant persistence (Postgres RLS / SQLite WAL), object-storage isolation, Policy Studio, fleet ops |
+| `services/render_worker/` | Idempotent render queue with backoff, DLQ and single-charge refunds |
 | `infra/observability/` | PII-scrubbed telemetry, tamper-evident ledger, Grafana/Prometheus assets |
 | `infra/ota/` | Signed A/B updates with airborne lock, digest/version guards, auto-rollback |
 

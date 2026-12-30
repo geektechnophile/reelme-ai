@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "regulated-robotics-reliability-kit"
+version = "0.1.0"
+description = "Zero-domain-import reliability primitives for regulated robotics: bounded containers, RFC 9457 problems, structured logging with PII redaction, Prometheus registry, ASGI middleware, resilient HTTP client with circuit breaker, W3C trace context and the shared Wh energy model"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+keywords = ["reliability", "robotics", "observability", "sre", "safety"]
+dependencies = [
+  "fastapi>=0.115, <1",
+  "httpx>=0.27, <1",
+  "starlette>=0.40",
+]
+
+[project.optional-dependencies]
+# OpenTelemetry SDK bridge — installed by services that export OTLP, not by the kit itself.
+otel = [
+  "opentelemetry-api>=1.27",
+  "opentelemetry-sdk>=1.27",
+]
+
+[project.urls]
+Homepage = "https://github.com/geektechnophile/reelme-ai/packages/reliability-kit"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reliability_kit"]

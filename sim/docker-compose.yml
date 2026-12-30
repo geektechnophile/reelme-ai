@@ -191,7 +191,7 @@ services:
       POSTGRES_USER: reelme
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your .env}
     volumes:
-      - ../services/cloud-api/db/migrations/0001_initial_schema.sql:/docker-entrypoint-initdb.d/0001_initial_schema.sql:ro
+      - ../services/cloud_api/db/migrations/0001_initial_schema.sql:/docker-entrypoint-initdb.d/0001_initial_schema.sql:ro
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
