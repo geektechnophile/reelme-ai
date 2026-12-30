@@ -226,3 +226,32 @@ def test_energy_model_penalises_headwind_and_cold_battery() -> None:
     )
     assert headwind.e_needed_wh > base.e_needed_wh
     assert cold.e_needed_wh > base.e_needed_wh
+
+
+def test_otel_bridge_is_a_real_sdk_roundtrip() -> None:
+    """Misalignment #5: the platform must use the OTel SDK, not a bespoke trace struct."""
+    from reliability_kit import otel
+
+    runtime = otel.configure_otel(otel.OtelConfig(service_name="kit-test", protocol="console"))
+    assert runtime.enabled is True
+    seen: list[str] = []
+    with runtime.tracer("kit-test").start_as_current_span("unit.op") as span:
+        span.set_attribute("component", "kit")
+        seen.append(otel.current_traceparent())
+    assert seen[0].startswith("00-") and len(seen[0].split("-")[1]) == 32
+
+    instruments = otel.http_server_metrics(runtime)
+    instruments["requests"].add(1, {"route": "/healthz"})
+    instruments["duration"].record(12.5, {"route": "/healthz"})
+    runtime.shutdown()
+    assert runtime.tracer_provider is None
+    runtime.shutdown()  # idempotent
+
+
+def test_otel_defaults_to_no_export_without_an_endpoint() -> None:
+    from reliability_kit.otel import OtelConfig
+
+    assert OtelConfig.from_env({}).protocol == "none"
+    assert OtelConfig.from_env({"OTEL_EXPORTER_OTLP_ENDPOINT": "http://c:4318"}).protocol == "otlp_http"
+    with pytest.raises(ValueError):
+        OtelConfig(sample_ratio=1.5)

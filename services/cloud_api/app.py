@@ -22,6 +22,7 @@ from reliability_kit.errors import (
 )
 from reliability_kit.logging import configure_logging, get_logger
 from reliability_kit.middleware import RequestContextMiddleware
+from reliability_kit.otel import OtelConfig, configure_otel, instrument_fastapi
 
 from services.cloud_api.admin.fleet_ops import ComponentLifecycle, FleetSupportOpsService
 from services.cloud_api.admin.policies.service import PolicyStudioService
@@ -94,6 +95,8 @@ def create_cloud_api_app(
         openapi_url=None if resolved.is_production else "/openapi.json",
     )
     app.add_middleware(RequestContextMiddleware)
+    otel = configure_otel(OtelConfig.from_env())
+    instrument_fastapi(app, otel)
 
     db = store or SqliteCloudStore(Path(db_path))
     storage = s3 or TenantIsolatedS3Store(
@@ -111,6 +114,7 @@ def create_cloud_api_app(
     )
     fleet_service = fleet or FleetSupportOpsService()
 
+    app.state.otel = otel
     app.state.settings = resolved
     app.state.store = db
     app.state.storage = storage

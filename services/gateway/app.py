@@ -19,6 +19,7 @@ from typing import Any, Final
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from reliability_kit.otel import OtelConfig, configure_otel, instrument_fastapi
 
 from services.companion.runtime import CompanionRuntime
 from services.gateway.auth import ControlLeaseManager, RateLimiter, ReplayGuard
@@ -129,6 +130,9 @@ def create_gateway_app(
     log = get_logger("gateway")
 
     metrics = GatewayMetrics.build(metrics_registry)
+    # Native OTel instrumentation (misalignment #5): opt-in via OTEL_EXPORTER_* env vars, a
+    # documented no-op otherwise so local runs and the suite never chase a missing collector.
+    otel = configure_otel(OtelConfig.from_env())
     http_client = UpstreamClient(resolved)
     wired_companion = companion or CompanionRuntime(
         llm_provider=create_llm_provider_from_env(resolved, http=http_client),
@@ -137,6 +141,7 @@ def create_gateway_app(
     wired_stt = stt_client or create_stt_client_from_env(resolved, http=http_client)
 
     runtime = GatewayRuntime(
+        otel=otel,
         settings=resolved,
         jwt_secret=secret,
         leases=ControlLeaseManager(max_audit_entries=resolved.lease_audit_max_entries),
@@ -208,6 +213,7 @@ def create_gateway_app(
         overrides={"/v1/stt/transcribe": resolved.stt_max_audio_b64_chars},
     )
     app.add_middleware(RequestTimeoutMiddleware, timeout_s=resolved.request_timeout_s)
+    instrument_fastapi(app, otel)
     app.add_middleware(RequestContextMiddleware, hooks=hooks)
 
     install_exception_handlers(app)

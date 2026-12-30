@@ -63,6 +63,7 @@ vision-subject-tracker = { workspace = true }
 media-beat-director = { workspace = true }
 privacy-compliance = { workspace = true }
 ai-reframe-engine = { workspace = true }
+regulated-robotics-reliability-kit = { workspace = true }
 
 [tool.ruff]
 line-length = 100

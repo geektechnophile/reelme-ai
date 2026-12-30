@@ -24,6 +24,8 @@ ALLOWED_THIRD_PARTY: Final[frozenset[str]] = frozenset(
         "httpx",
         "pydantic",
         "anyio",
+        # OpenTelemetry is a vendor-neutral standard (C50 telemetry), not a domain package.
+        "opentelemetry",
     }
 )
 

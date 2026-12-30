@@ -14,6 +14,11 @@ from drone_contracts.enums import (
 )
 from drone_contracts.telemetry import TelemetryFrame, VelocityCommand
 from drone_fc_bridge.adapter import AdapterError, DroneAdapter, FrameViolationError, RcOverrideState
+from drone_fc_bridge.remote_id import (
+    BroadcastIdentity,
+    LoopbackRemoteIdTransport,
+    RemoteIdService,
+)
 
 ARDUPILOT_MODE_MAP: dict[ArbiterMode, str] = {
     ArbiterMode.IDLE: "STABILIZE",
@@ -33,8 +38,20 @@ ARDUPILOT_MODE_MAP: dict[ArbiterMode, str] = {
 class ArduPilotAdapter(DroneAdapter):
     """Multi-vendor ArduPilot contract adapter (stub ready for pymavlink dialect hookup)."""
 
-    def __init__(self, context: ExecutionContext) -> None:
+    def __init__(
+        self,
+        context: ExecutionContext,
+        *,
+        remote_id: RemoteIdService | None = None,
+        uas_id: str = "ARDUPILOT-DEV-0001",
+        operator_id: str = "REELME-OPS",
+    ) -> None:
         self._context = context
+        # Remote ID is a *transport*, not a constant: the default loopback keeps sim/test
+        # deterministic while a real deployment injects UdpRemoteIdTransport.
+        self._remote_id = remote_id or RemoteIdService(transport=LoopbackRemoteIdTransport())
+        self._uas_id = uas_id
+        self._operator_id = operator_id
         self._connected = False
         self._armed = False
         self._alt_agl_m = 0.0
@@ -44,6 +61,25 @@ class ArduPilotAdapter(DroneAdapter):
     @property
     def control_frame(self) -> CoordinateFrame:
         return CoordinateFrame.WORLD_NED
+
+    def _broadcast_remote_id(self) -> RemoteIdStatus:
+        """Publish one Remote ID frame and report the *derived* status.
+
+        Returns ``NOT_REQUIRED`` when no NPNT permission is configured, ``OK`` only after a
+        successful transmission, and ``DEGRADED``/``OFFLINE`` when the broadcast fails — the
+        old code returned a constant ``OK`` regardless of reality.
+        """
+        identity = BroadcastIdentity(
+            uas_id=self._uas_id,
+            operator_id=self._operator_id,
+            latitude_deg=12.9716,  # replaced by the fused GPS position once pymavlink is wired
+            longitude_deg=77.5946,
+            altitude_agl_m=max(0.0, self._alt_agl_m),
+            heading_deg=0.0,
+            speed_mps=0.0,
+            timestamp_ms=int(time.time() * 1000),
+        )
+        return self._remote_id.publish(identity)
 
     def _require(self) -> None:
         if not self._connected:
@@ -144,7 +180,7 @@ class ArduPilotAdapter(DroneAdapter):
             link_quality_pct=98.0,
             wind_est_vx_vy_mps=None,
             free_storage_mb=20000,
-            remote_id_status=RemoteIdStatus.OK,
+            remote_id_status=self._broadcast_remote_id(),
             sensor_health={"ardupilot": HealthStatus.HEALTHY},
             active_mode=self._mode,
         )
