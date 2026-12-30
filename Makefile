@@ -21,10 +21,11 @@ help:
 install: ## Resolve the locked dependency set into .venv (reproducible)
 	uv sync --frozen --all-packages --dev
 
-lint: ## Ruff + import boundaries + zero-hardcoding + compose gates + PWA eslint
+lint: ## Ruff + import/kit boundaries + kit packaging + zero-hardcoding + RLS + IaC + compose + PWA eslint
 	$(RUFF) check packages apps/drone_reel_me services infra/ci infra/observability infra/ota tests sim
 	$(PYTHON) infra/ci/check_import_boundaries.py
 	$(PYTHON) infra/ci/check_kit_boundaries.py
+	$(PYTHON) infra/ci/check_kit_packaging.py
 	$(PYTHON) infra/ci/check_zero_hardcoding.py
 	$(PYTHON) infra/ci/check_rls_coverage.py
 	$(PYTHON) infra/ci/check_iac.py
