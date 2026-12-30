@@ -26,6 +26,9 @@ ALLOWED_THIRD_PARTY: Final[frozenset[str]] = frozenset(
         "anyio",
         # OpenTelemetry is a vendor-neutral standard (C50 telemetry), not a domain package.
         "opentelemetry",
+        # Numeric/array maths (media + tracking components) and YAML preset data.
+        "numpy",
+        "yaml",
     }
 )
 

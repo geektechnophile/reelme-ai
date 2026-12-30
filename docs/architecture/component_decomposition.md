@@ -15,10 +15,18 @@ is reviewable in a pull request and gated by CI.
 | Rationale & Dependencies | Why it sits where it sits, and what it may import. |
 
 **Extraction state (v0.1.0 of the kit):** `regulated-robotics-reliability-kit` currently ships
-C08, C50 and C52–C57 (`packages/reliability-kit/`, module→component map in its README). The
-remaining `Reusable = Yes` rows are the committed extraction backlog; the boundary gate
-(`infra/ci/check_kit_boundaries.py`) is what keeps the kit clean as they land, and the
-compatibility shims keep in-repo imports working during each move.
+**18 of the 46 `Reusable = Yes` components** — C08, C34, C36, C37, C40, C41, C45, C46, C47, C48,
+C50, C51, C52–C57 (`packages/reliability-kit/`, module→component map in its README). Rows marked
+*In kit* carry the module path; everything else in the `Yes` column is the committed backlog.
+The boundary gate (`infra/ci/check_kit_boundaries.py`) keeps the kit clean as each row lands, and
+compatibility shims keep in-repo imports working during every move.
+
+**Batch log**
+
+| Batch | Components | Landed as |
+| --- | --- | --- |
+| 1 | C34, C36, C37, C40, C41, C45, C46, C47, C48, C51 | `kit/media/*`, `kit/privacy/*`, `kit/storage/uploader.py`, `kit/settings.py` + shims in `video_360_stitcher`, `privacy_compliance`, `ai_reframe_engine`, `mission_bundle_sdk` |
+| 2 (next) | C01, C02, C15, C24, C39, C43, C44, C49, C80, C86 | requires contract-decoupling adapters (see note below) |
 
 ---
 
@@ -57,24 +65,24 @@ compatibility shims keep in-repo imports working during each move.
 | C31 | ephemeral-reid | PKG | Short-lived re-identification without persistent biometrics | Yes | Generic privacy-preserving similarity; no DPDP policy |
 | C32 | vision-subject-selection | PKG | Operator subject selection + hysteresis | No | Product interaction semantics |
 | C33 | action-event-detector | PKG | Detects action peaks used for cut points | Yes | Signal processing over pose/telemetry |
-| C34 | cubemap-compositor | PKG | Cubemap → equirect compositing primitives | Yes | Pure image maths |
+| C34 | cubemap-compositor | PKG | Cubemap → equirect compositing primitives | Yes | Pure image maths — **In kit** (`media.cubemap`) |
 | C35 | fisheye-adapter | PKG | Fisheye lens model / dewarp for specific optics | No | Hardware-specific calibration |
-| C36 | encoder-adapters | PKG | NVENC / x264 / cloud-offload encoder selection | Yes | Capability-based selection, no product logic |
-| C37 | ffmpeg-media-pipeline | PKG | Exact ffmpeg/ffprobe command construction and verification | Yes | Media engineering; no product presets |
+| C36 | encoder-adapters | PKG | NVENC / x264 / cloud-offload encoder selection | Yes | Capability-based selection, no product logic — **In kit** (`media.encoders`) |
+| C37 | ffmpeg-media-pipeline | PKG | Exact ffmpeg/ffprobe command construction and verification | Yes | Media engineering; no product presets — **In kit** (`media.ffmpeg`) |
 | C38 | reframer | PKG | Subject-aware reframing decisions (crop/keyframe choice) | No | Product framing taste |
 | C39 | preset-library | PKG | Versioned export presets (speed, safe zones, audio bed rules) | Yes | Data-driven presets; no code coupling |
-| C40 | export-spec-exporter | PKG | Platform export specs (codec, bitrate ladder, aspect) | Yes | Spec tables change independently of product logic |
-| C41 | polish-engine | PKG | Colour/LUT, loudness-normalisation and stabilisation polish | Yes | Media maths |
+| C40 | export-spec-exporter | PKG | Platform export specs (codec, bitrate ladder, aspect) | Yes | Spec tables change independently of product logic — **In kit** (`media.export_specs`); preset/matrix data stays in `ai_reframe_engine` |
+| C41 | polish-engine | PKG | Colour/LUT, loudness-normalisation and stabilisation polish | Yes | Media maths — **In kit** (`media.polish`) |
 | C42 | beat-director | PKG | Beat detection → cut timing | No | Music/edit taste is product |
 | C43 | bundle-recorder | PKG | Streams capture into a signed bundle while recording | Yes | Format writer; no product grammar |
 | C44 | bundle-loader | PKG | Verified streaming read of a bundle | Yes | Format reader |
-| C45 | bundle-uploader | PKG | Resumable, checksum-verified bundle upload | Yes | Transport only; storage policy stays in services |
-| C46 | frame-redactor | PKG | Face/plate redaction with pluggable detector + recall harness | Yes | Detector is a Protocol; DPDP policy lives in C47 |
-| C47 | consent-ledger | PKG | Consent capture, versioning and revocation state | Yes | Generic consent state machine; jurisdiction rules externalised |
-| C48 | cascading-erasure | PKG | Erasure fan-out across bundle, derived reels and caches | Yes | Generic cascade with pluggable targets |
+| C45 | bundle-uploader | PKG | Resumable, checksum-verified bundle upload | Yes | Transport only; storage policy stays in services — **In kit** (`storage.uploader`) |
+| C46 | frame-redactor | PKG | Face/plate redaction with pluggable detector + recall harness | Yes | Detector is a Protocol; DPDP policy lives in C47 — **In kit** (`media.redact` + `media.detector`) |
+| C47 | consent-ledger | PKG | Consent capture, versioning and revocation state | Yes | Generic consent state machine; jurisdiction rules externalised — **In kit** (`privacy.consent`) |
+| C48 | cascading-erasure | PKG | Erasure fan-out across bundle, derived reels and caches | Yes | Generic cascade with pluggable targets — **In kit** (`privacy.erasure`) |
 | C49 | black-box-ledger | PKG | Append-only hash-chained audit ledger | Yes | Cryptographic audit primitive |
 | C50 | telemetry-bridge (OTel) | PKG | Native OpenTelemetry SDK bridge, W3C propagation, RED metrics | Yes | **In kit** (`reliability_kit.otel`) |
-| C51 | settings-validator | PKG | Typed startup configuration validation with actionable errors | Yes | **In kit** (pattern); services own their field set |
+| C51 | settings-validator | PKG | Typed startup configuration validation with actionable errors | Yes | **In kit** (`settings.EnvReader`); services keep their own field set |
 | C52 | bounded-containers | PKG | Bounded dict/list/set + TTL map (no unbounded growth) | Yes | **In kit** (`reliability_kit.bounded`) |
 | C53 | structured-logging | PKG | JSON logs with PII/secret redaction and correlation ids | Yes | **In kit** (`reliability_kit.logging`) |
 | C54 | problem-details-errors | PKG | RFC 9457 problem documents, sanitised 5xx, exception handlers | Yes | **In kit** (`reliability_kit.errors`) |
@@ -114,6 +122,14 @@ compatibility shims keep in-repo imports working during each move.
 | C88 | sprint-artefacts | DOC | Backlog CSVs, sprint board, traceability matrix | No | Process artefacts |
 
 ---
+
+## Extraction note: contract-typed components
+
+The next batch is not mechanical. C01/C02/C15/C43/C44/C49/C80 legitimately speak
+`drone_contracts` types, and the kit may not depend on that package. Each therefore extracts as
+**mechanism + adapter**: the kit gets the generic engine (e.g. a hash-chain ledger over opaque
+payloads, a signed-manifest verifier over bytes), and the owning package keeps a thin
+contract-typed wrapper. That keeps the kit domain-free without forking behaviour.
 
 ## Cross-cutting rules this table encodes
 

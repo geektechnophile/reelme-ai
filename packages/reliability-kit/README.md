@@ -3,29 +3,51 @@
 Zero-domain-import primitives extracted from `drone-reel-me` so they can be reused by any
 regulated robotics/autonomy service without dragging in flight, media or privacy vocabulary.
 
-Every module in `src/reliability_kit/` may import **only** the standard library,
-`fastapi`/`starlette`, `httpx`, and other `reliability_kit` modules. That rule is enforced in CI by
+Every module in `src/reliability_kit/` may import **only** the standard library, a small
+third-party allow-list (`fastapi`, `starlette`, `httpx`, `pydantic`, `anyio`, `opentelemetry`,
+`numpy`, `yaml`, `pyyaml`) and other `reliability_kit` modules. That rule is enforced in CI by
 `infra/ci/check_kit_boundaries.py`, which fails the build on any import of `drone_*`, `services.*`,
 `infra.*`, `apps.*` or a domain package such as `agentic_flight_director`.
 
 ## Inventory (extracted components)
 
-| Module | Component | Responsibility |
-|---|---|---|
-| `bounded.py` | C52 | `TtlMap`, `BoundedSet`, `BoundedList`, `BoundedDict` — memory-capped containers with amortised eviction |
-| `errors.py` | C54 | RFC 9457 `ProblemDetail` documents, exception taxonomy, FastAPI handlers that never leak internals |
-| `logging.py` | C53 | JSON/text structured logging, correlation + trace context binding, secret/PII redaction filter |
-| `telemetry.py` | C50 | W3C `traceparent`/`tracestate` parse & mint, span-id generation, PII scrubbers for log payloads |
-| `metrics.py` | C55 | Prometheus registry (counter/gauge/histogram) with per-family cardinality caps and deterministic exposition |
-| `middleware.py` | C56 | Pure-ASGI request context, timeout, body cap, CORS, access log — single owner of identity headers |
-| `http.py` | C57 | `UpstreamClient` (pooled httpx, split timeouts, bounded retries, malformed-JSON guards) + the single canonical `CircuitBreaker` |
-| `physics/energy.py` | C08 | Dynamic Wh RTH/climb/cruise feasibility with SoH, cold-battery and headwind penalties |
+| Module | Component | What it owns |
+| --- | --- | --- |
+| `bounded` | C52 | Bounded dict/list/set + TTL map |
+| `errors` | C54 | RFC 9457 problem documents, sanitised 5xx, exception handlers |
+| `logging` | C53 | Structured JSON logs, PII/secret redaction |
+| `telemetry` | C50 | Trace/correlation context and structured log formatting |
+| `otel` | C50 | OpenTelemetry SDK bridge (traces, metrics, OTLP, W3C propagation) |
+| `metrics` | C55 | Metric-family registry |
+| `middleware` | C56 | Correlation, timeout and access-log middleware |
+| `http` | C57 | Pooled upstream client with retries + canonical `CircuitBreaker` |
+| `settings` | C51 | Typed env parsing with aggregated, actionable errors |
+| `physics/energy` | C08 | RTH energy budget (wind + cold penalties) |
+| `media/encoders` | C36 | NVENC / x264 / cloud-offload encoder selection |
+| `media/ffmpeg` | C37 | Exact ffmpeg/ffprobe command construction + verification |
+| `media/cubemap` | C34 | Cubemap compositing, seam blending, v360 command |
+| `media/redact` | C46 | Frame redaction primitives (faces/plates/no-capture) |
+| `media/detector` | C46 | Pluggable region detector + labelled-corpus recall harness |
+| `media/polish` | C41 | LUT/transition/speed-ramp/caption/cover-frame polish |
+| `media/export_specs` | C40 | Export-spec + C2PA models, probe verification |
+| `privacy/consent` | C47 | Purpose-limited consent ledger with guardian gate |
+| `privacy/erasure` | C48 | Cascading erasure fan-out and receipt |
+| `storage/uploader` | C45 | Resumable multipart upload + offline queue |
 
 ## Consumers in this repo
 
-`services/platform/*.py`, `infra/observability/telemetry.py` and
-`drone_failsafe_monitor/energy_model.py` are now one-line compatibility shims over this package, so
-existing imports keep working while the implementations live here.
+These repo modules are compatibility shims over this package (re-export only), so existing
+imports keep working while the implementations live here:
+
+* `services/platform/{bounded,errors,logging,metrics,middleware,http}.py`, `infra/observability/telemetry.py`
+* `drone_failsafe_monitor/energy_model.py`
+* `video_360_stitcher/{encoder,pipeline,cubemap}.py`
+* `privacy_compliance/{dpdp,detector}.py`
+* `ai_reframe_engine/{polish,exporter}.py`
+* `mission_bundle_sdk/uploader.py`
+
+Product *data* deliberately stays with the consumer (preset YAML, export matrix, skin/anatomy
+thresholds), so the kit never needs to know which presets or platforms exist.
 
 ## Usage
 

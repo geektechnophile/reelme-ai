@@ -62,6 +62,7 @@ dependencies = [
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
     { name = "pyyaml" },
+    { name = "regulated-robotics-reliability-kit" },
 ]
 
 [package.metadata]
@@ -69,6 +70,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pyyaml", specifier = ">=6.0" },
+    { name = "regulated-robotics-reliability-kit", editable = "packages/reliability-kit" },
 ]
 
 [[package]]
@@ -1182,12 +1184,14 @@ source = { editable = "packages/mission-bundle-sdk" }
 dependencies = [
     { name = "drone-contracts" },
     { name = "pydantic" },
+    { name = "regulated-robotics-reliability-kit" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "drone-contracts", editable = "packages/drone-contracts" },
     { name = "pydantic", specifier = ">=2.7" },
+    { name = "regulated-robotics-reliability-kit", editable = "packages/reliability-kit" },
 ]
 
 [[package]]
@@ -1624,12 +1628,14 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
+    { name = "regulated-robotics-reliability-kit" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "pydantic", specifier = ">=2.7" },
+    { name = "regulated-robotics-reliability-kit", editable = "packages/reliability-kit" },
 ]
 
 [[package]]
@@ -2089,9 +2095,12 @@ source = { editable = "packages/reliability-kit" }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-instrumentation-fastapi" },
     { name = "opentelemetry-sdk" },
+    { name = "pyyaml" },
     { name = "starlette" },
 ]
 
@@ -2106,12 +2115,14 @@ otel = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "httpx", specifier = ">=0.27,<1" },
+    { name = "numpy", specifier = ">=1.26,<3" },
     { name = "opentelemetry-api", marker = "extra == 'otel'", specifier = ">=1.27" },
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.27,<2" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'otel'", specifier = ">=1.27,<2" },
     { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.48b0" },
     { name = "opentelemetry-sdk", specifier = ">=1.27,<2" },
     { name = "opentelemetry-sdk", marker = "extra == 'otel'", specifier = ">=1.27" },
+    { name = "pyyaml", specifier = ">=6.0,<7" },
     { name = "starlette", specifier = ">=0.40" },
 ]
 provides-extras = ["otel"]
@@ -2541,12 +2552,14 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
+    { name = "regulated-robotics-reliability-kit" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "pydantic", specifier = ">=2.7" },
+    { name = "regulated-robotics-reliability-kit", editable = "packages/reliability-kit" },
 ]
 
 [[package]]

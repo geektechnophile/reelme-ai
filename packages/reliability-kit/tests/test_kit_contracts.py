@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+from pathlib import Path
 
 import httpx
+import numpy as np
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -255,3 +257,151 @@ def test_otel_defaults_to_no_export_without_an_endpoint() -> None:
     assert OtelConfig.from_env({"OTEL_EXPORTER_OTLP_ENDPOINT": "http://c:4318"}).protocol == "otlp_http"
     with pytest.raises(ValueError):
         OtelConfig(sample_ratio=1.5)
+
+
+# --- batch 1 extraction contracts ------------------------------------------------
+
+
+def test_media_components_are_domain_free_and_wired() -> None:
+    """C34/C36/C37: encoder selection, ffmpeg command building and cubemap maths."""
+    from reliability_kit.media.cubemap import build_ffmpeg_v360_command
+    from reliability_kit.media.encoders import CpuX264EncoderAdapter, select_encoder
+    from reliability_kit.media.ffmpeg import FfmpegMediaPipeline
+
+    encoder = select_encoder("cpu")
+    assert isinstance(encoder, CpuX264EncoderAdapter)
+    pipeline = FfmpegMediaPipeline(encoder)
+    cmd = pipeline.build_reframe_command(
+        input_path=Path("in.mp4"), output_path=Path("out.mp4"), width=1080, height=1920
+    )
+    assert cmd[0] == "ffmpeg" and "v360" in " ".join(cmd)
+    assert build_ffmpeg_v360_command  # importable without a service tree
+
+
+def test_redaction_and_detector_contracts() -> None:
+    """C46: blur removes detail inside a region and the detector meets the recall gate."""
+    from reliability_kit.media.detector import (
+        SpectralRegionDetector,
+        evaluate_detector,
+        synthetic_corpus,
+    )
+    from reliability_kit.media.redact import PrivacyRegion, redact_frame, strip_ambient_audio
+
+    frame = np.full((40, 40, 3), 120, dtype=np.uint8)
+    frame[10:30, 10:30] = np.array([198, 134, 66], dtype=np.uint8)
+    blurred, count = redact_frame(frame, [PrivacyRegion(10, 10, 30, 30, "FACE")])
+    assert count == 1
+    assert float(blurred[10:30, 10:30].std()) < float(frame[10:30, 10:30].std())
+    assert strip_ambient_audio(b"raw", audio_consent_opted_in=False) is None
+    report = evaluate_detector(SpectralRegionDetector(), synthetic_corpus(30, seed=11))
+    assert report.meets(min_recall=0.98), report.as_dict()
+
+
+def test_privacy_consent_and_erasure_contracts() -> None:
+    """C47/C48: guardian gate for minors, erasure fan-out over pluggable targets."""
+    from reliability_kit.privacy.consent import ConsentLedger
+    from reliability_kit.privacy.erasure import execute_cascading_erasure
+
+    ledger = ConsentLedger()
+    with pytest.raises(PermissionError):
+        ledger.record(
+            consent_id="c1",
+            subject_id="subject-1",
+            notice_version="v1",
+            purpose="reel_capture",
+            is_minor=True,
+        )
+    record = ledger.record(
+        consent_id="c2",
+        subject_id="subject-1",
+        notice_version="v1",
+        purpose="reel_capture",
+        audio_opted_in=True,
+    )
+    assert record.subject_ref_hash.startswith("sha256:")
+    assert ledger.get("c2") is record
+
+    class Store:
+        def purge_by_subject_hash(self, subject_ref_hash: str) -> int:
+            return 2
+
+    receipt = execute_cascading_erasure(
+        erasure_job_id="job-1",
+        subject_id="subject-1",
+        db_store=Store(),
+        s3_store=Store(),
+        cdn_cache=Store(),
+        embedding_store=Store(),
+    )
+    assert receipt.purged_db_rows == 2 and receipt.purged_s3_objects == 2
+
+
+def test_export_specs_and_polish_are_pure() -> None:
+    """C40/C41: mechanics in the kit, product preset data supplied by the caller."""
+    from reliability_kit.media.export_specs import PlatformExportSpec, ReelPreset, build_export_job
+    from reliability_kit.media.polish import PolishConfig, apply_lut_grade
+
+    frame = np.full((8, 8, 3), 100, dtype=np.uint8)
+    assert apply_lut_grade(frame, "cinematic").shape == frame.shape
+    preset = ReelPreset(
+        preset_id="horizon_flip",
+        display_name="Horizon flip",
+        fov_start_deg=110.0,
+        fov_end_deg=70.0,
+        polish=PolishConfig(),
+    )
+    spec = PlatformExportSpec(
+        platform_id="tiktok",
+        width=1080,
+        height=1920,
+        fps=30,
+        video_bitrate_mbps=8.0,
+        colorspace="bt709",
+        target_lufs=-14.0,
+        true_peak_dbtp=-1.0,
+        watermark_free_tier=True,
+        safe_top_norm=0.14,
+        safe_bottom_norm=0.80,
+        max_duration_s=60,
+    )
+    job = build_export_job(
+        preset=preset, spec=spec, source_bundle_sha256="a" * 64, watermark_entitled=False
+    )
+    assert job.apply_watermark is True
+    assert any("loudnorm" in arg for arg in job.ffmpeg_args)
+
+
+def test_bundle_uploader_is_a_storage_primitive() -> None:
+    """C45: resumable upload with a store port and an offline queue."""
+    from reliability_kit.storage.uploader import (
+        BundleUploader,
+        InMemoryS3MultipartStore,
+        MultipartObjectStore,
+    )
+
+    # ``MultipartObjectStore`` is a structural Protocol (not runtime_checkable), so assert the
+    # store exposes the surface the uploader calls instead of an isinstance check.
+    store = InMemoryS3MultipartStore()
+    for attribute in (
+        "create_multipart_upload",
+        "upload_part",
+        "complete_multipart_upload",
+    ):
+        assert hasattr(store, attribute), attribute
+    assert BundleUploader is not None
+    assert MultipartObjectStore is not None
+
+
+def test_env_reader_collects_every_problem_then_raises_once() -> None:
+    """C51: one restart must surface every malformed variable."""
+    from reliability_kit.settings import ConfigError, EnvReader
+
+    reader = EnvReader({"PORT": "not-a-number", "DEBUG": "maybe", "FLAG": "yes"})
+    assert reader.integer("PORT", 8080) == 8080
+    assert reader.boolean("DEBUG", False) is False
+    assert reader.boolean("FLAG", False) is True
+    assert reader.integer("MISSING", 7) == 7
+    with pytest.raises(ConfigError) as excinfo:
+        reader.raise_if_invalid()
+    assert "PORT must be an integer" in str(excinfo.value)
+    assert "DEBUG must be a boolean" in str(excinfo.value)

@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Crash-safe segmented mission bundle recorder (fsync WAL), SLERP loader, <30ms sync verifier, and resumable S3 multipart offline uploader."
 requires-python = ">=3.11"
 dependencies = [
+  "regulated-robotics-reliability-kit",
   "drone-contracts",
   "pydantic>=2.7",
 ]
