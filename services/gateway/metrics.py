@@ -29,6 +29,9 @@ class GatewayMetrics:
     ws_connections: Gauge
     rate_limited_total: Counter
     auth_failures_total: Counter
+    prompts_processed_total: Counter
+    prompts_blocked_total: Counter
+    uptime_seconds: Gauge
 
     @classmethod
     def build(cls, registry: MetricsRegistry | None = None) -> GatewayMetrics:
@@ -70,6 +73,18 @@ class GatewayMetrics:
             auth_failures_total=registry.counter(
                 "reelme_gateway_auth_failures_total",
                 help_text="Requests rejected because of missing/invalid credentials.",
+            ),
+            prompts_processed_total=registry.counter(
+                "reelme_prompts_processed_total",
+                help_text="Prompts processed by the companion runtime.",
+            ),
+            prompts_blocked_total=registry.counter(
+                "reelme_prompts_blocked_total",
+                help_text="Prompts blocked by guardrails or prompt-injection defence.",
+            ),
+            uptime_seconds=registry.gauge(
+                "reelme_gateway_uptime_seconds",
+                help_text="Seconds since the gateway finished starting up.",
             ),
         )
 

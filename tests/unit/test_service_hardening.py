@@ -289,6 +289,43 @@ def test_gateway_liveness_readiness_and_metrics() -> None:
         assert family in metrics
 
 
+def test_every_exposed_metric_family_has_help_and_type() -> None:
+    """promtool check metrics rejects samples without # HELP/# TYPE headers."""
+    client, _ = _gateway_client()
+    token = issue_jwt(secret=SECRET, sub="usr_m", tenant_id="t", role=Role.PILOT)
+    client.post(
+        "/v1/agent/prompt",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"prompt": "orbit the subject at 5 m"},
+    )
+    text = client.get("/v1/metrics").text
+    declared = {
+        line.split()[2]
+        for line in text.splitlines()
+        if line.startswith("# TYPE")
+    }
+    sample_names = {
+        line.split("{", 1)[0].split(" ", 1)[0]
+        for line in text.splitlines()
+        if line and not line.startswith("#")
+    }
+    # Strip histogram suffixes back to their declared family name.
+    base_families: set[str] = set()
+    for name in sample_names:
+        for suffix in ("_bucket", "_sum", "_count"):
+            if name.endswith(suffix):
+                name = name[: -len(suffix)]
+                break
+        base_families.add(name)
+    assert base_families <= declared, base_families - declared
+    for family in (
+        "reelme_prompts_processed_total",
+        "reelme_prompts_blocked_total",
+        "reelme_gateway_uptime_seconds",
+    ):
+        assert family in declared
+
+
 def test_gateway_metrics_can_be_disabled() -> None:
     client, _ = _gateway_client(REELME_METRICS_ENABLED="false")
     assert client.get("/v1/metrics").status_code == 404

@@ -153,6 +153,18 @@ class Counter:
             key = self._family.series_key(labels or {}, max_series=self._max_series)
             self._family.series[key] += value
 
+    def set_total(self, value: float, labels: dict[str, str] | None = None) -> None:
+        """Mirror an authoritative external counter (e.g. a runtime-owned tally).
+
+        Prometheus only requires monotonicity *between scrapes*; when the tally already
+        lives in the domain object, copying it is safer than double-counting increments.
+        """
+        if value < 0:
+            raise ValueError("counters must not be negative")
+        with self._lock:
+            key = self._family.series_key(labels or {}, max_series=self._max_series)
+            self._family.series[key] = float(value)
+
 
 class Gauge:
     """Instantaneous value that can go up or down."""
