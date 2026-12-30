@@ -974,3 +974,69 @@ def test_link_emulator_is_seeded_and_reproducible() -> None:
     command = tc_netem_command(bursty, iface="wlan0")
     assert command[:5] == ["tc", "qdisc", "replace", "dev", "wlan0"]
     assert "netem" in command
+
+
+# --- batch 5: command arbitration (C05) ------------------------------------------
+
+
+def test_command_freshness_rejects_future_stale_and_wrong_frame() -> None:
+    """C05: three independent reasons to drop a command, all of them fatal to admissibility."""
+    from reliability_kit.arbitration.priority import is_fresh
+
+    assert is_fresh(now_monotonic_ns=1_000_000_000, command_monotonic_ns=999_900_000, ttl_ms=250, same_frame=True)
+    # 1 s old against a 250 ms TTL: stale.
+    assert not is_fresh(now_monotonic_ns=1_000_000_000, command_monotonic_ns=0, ttl_ms=250, same_frame=True)
+    assert not is_fresh(now_monotonic_ns=1_000_000_000, command_monotonic_ns=1_000_000_001, ttl_ms=250, same_frame=True)
+    assert not is_fresh(now_monotonic_ns=1_000_000_000, command_monotonic_ns=1_000_000_000, ttl_ms=250, same_frame=False)
+    # Exactly at the TTL boundary is still admissible (<=), matching the historical behaviour.
+    assert is_fresh(now_monotonic_ns=250_000_000, command_monotonic_ns=0, ttl_ms=250, same_frame=True)
+
+
+def test_priority_selection_is_a_total_order_over_every_permutation() -> None:
+    """C05: the winner never depends on input order, even for commands that tie at a tier."""
+    import itertools
+
+    from reliability_kit.arbitration.priority import select_highest_priority
+
+    tier = {"FAILSAFE": 1, "BRAKE": 2, "MANUAL": 3, "SKILL": 4, "CHOREO": 4, "FOLLOW": 5}
+
+    class Cmd:
+        def __init__(self, source: str, priority: int, seq: int) -> None:
+            self.source, self.priority, self.seq = source, priority, seq
+
+    def pick(commands: list[Cmd]) -> Cmd | None:
+        return select_highest_priority(
+            commands,
+            tier_of=lambda c: tier[c.source],
+            priority_of=lambda c: c.priority,
+            seq_of=lambda c: c.seq,
+            tie_break_of=lambda c: c.source,
+        )
+
+    commands = [Cmd("FOLLOW", 5, 1), Cmd("MANUAL", 3, 1), Cmd("BRAKE", 2, 1), Cmd("FAILSAFE", 1, 1)]
+    winners = {pick(list(p)).source for p in itertools.permutations(commands)}  # type: ignore[union-attr]
+    assert winners == {"FAILSAFE"}, "lowest tier always wins, regardless of order"
+
+    # Same tier, same priority, same seq: the source tie-break decides, deterministically.
+    tied = [Cmd("SKILL", 4, 1), Cmd("CHOREO", 4, 1)]
+    tied_winners = {pick(list(p)).source for p in itertools.permutations(tied)}  # type: ignore[union-attr]
+    assert tied_winners == {"CHOREO"}, "a tie must not depend on input order"
+
+    # Within a tier, the smaller priority value wins; then the newer sequence number.
+    assert pick([Cmd("CHOREO", 5, 9), Cmd("CHOREO", 2, 1)]).priority == 2  # type: ignore[union-attr]
+    assert pick([Cmd("CHOREO", 2, 1), Cmd("CHOREO", 2, 7)]).seq == 7  # type: ignore[union-attr]
+    assert pick([]) is None
+
+
+def test_dual_confirmation_requires_two_distinct_tokens() -> None:
+    """C05: one operator cannot cut the motors; identical tokens count as one person."""
+    from reliability_kit.arbitration.priority import dual_confirmation, tier_precedence
+
+    assert dual_confirmation("a", "b") is True
+    assert dual_confirmation("a", "a") is False
+    assert dual_confirmation("a", None) is False
+    assert dual_confirmation(None, None) is False
+    assert dual_confirmation("", "b") is False
+
+    tiers = {"RC": 0, "FAILSAFE": 1, "BRAKE": 2, "MANUAL": 3, "AGENT": 4, "FOLLOW": 5}
+    assert tier_precedence(sources=list(tiers), tier_of=lambda s: tiers[s])[0] == "RC"

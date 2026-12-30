@@ -15,22 +15,28 @@ is reviewable in a pull request and gated by CI.
 | Rationale & Dependencies | Why it sits where it sits, and what it may import. |
 
 **Extraction state (v0.1.0 of the kit):** `regulated-robotics-reliability-kit` currently ships
-**33 of the 35 `Reusable = Yes` components** — C06, C07, C08, C15, C18, C24, C27, C28, C29, C30,
-C31, C33, C34, C36, C37, C40, C41, C45, C46, C47, C48, C49, C50, C51, C52–C57, C83, C86
-(`packages/reliability-kit/`, module→component map in its README). Rows marked *In kit* carry the
-module path. The `Yes` column is down to its final two rows: **C05 control-arbiter** and
-**C85 ci-quality-gates** (kit gate shipped; the repo-specific gates stay).
+**32 of the 33 `Reusable = Yes` components are in the kit**, plus C85's boundary gate (the
+repo-specific CI gates stay in the repo). The 32: C06, C07, C08, C15, C18, C24, C27, C28, C29,
+C30, C31, C33, C34, C36, C37, C40, C41, C45, C46, C47, C48, C49, C50, C51, C52–C57, C83, C86
+(`packages/reliability-kit/`, module→component map in its README). C05 contributes its
+arbitration core. Rows marked *In kit* carry the module path.
 
-Eleven rows moved `Yes → Partial` across batches 2–4 (C01, C02, C03, C04, C14, C19, C20, C39,
-C43, C44, C80). Each was counted as an extraction target but *is* this product's schema, its
-generated artifacts, its bundle format, its config document or its FC double — a zero-domain kit
-cannot host them without becoming domain-specific. Reclassifying them is the correction, not the
-shortcut: the "reusable backlog" number now means something.
+Thirteen rows moved `Yes → Partial` across batches 2–5 (C01, C02, C03, C04, C05, C10, C14, C19,
+C20, C39, C43, C44, C80). Each was counted as an extraction target but *is* this product's schema, its
+generated artifacts, its bundle format, its config document, its FC double, or (C05) a mode state
+machine whose transitions encode this aircraft's safety argument. Reclassifying them is the
+correction, not the shortcut: the "reusable backlog" number now means something.
 
-**C05 is deliberately still open.** `arbiter.py` is an 852-line 6-tier priority multiplexer *and*
-the process supervisor, and it is the one component where a bad refactor is directly a flight
-risk. It needs its own review cycle with the tier-precedence table property-tested before and
-after, not a slice of a batch.
+**C05 was extracted the slow way, and the slowness paid.** The plan was: characterise tier
+precedence with order-permutation tests against the *current* code, then move the mechanism, then
+require the same tests to pass unchanged. The characterisation run failed — `SKILL_RUNNER` and
+`AGENT_CHOREOGRAPHY` both map to tier 4, so two commands differing only in source, priority and
+seq fell back to `min()` over an unordered list, i.e. **the selected command depended on the order
+the input tuple happened to be built in**. A nondeterministic winner in the command path is not a
+refactor risk, it is a defect, so the extraction added an explicit source-name tie-break
+(`select_highest_priority(..., tie_break_of=...)`) making selection a total order, and the
+permutation test now asserts one winner across every ordering. Everything else — TTL/future/frame
+admissibility, tier order, dual-confirmation — moved unchanged.
 The boundary gate (`infra/ci/check_kit_boundaries.py`) keeps the kit clean as each row lands, and
 compatibility shims keep in-repo imports working during every move.
 
@@ -46,7 +52,9 @@ compatibility shims keep in-repo imports working during every move.
 | 3 (deferred) | C27 | Replanner is ~400 lines of pure geometry and *is* extractable; it needs the same config/command seam C28 just got, and rushing a 400-line control-path move in the same batch as four other moves is how regressions ship. Batch 4, alone. |
 | 4 | C06, C07, C27, C83 | `kit/ipc.py`, `kit/safety/hysteresis.py`, `kit/planning/replanner.py`, `kit/chaos/netem.py` + adapters in `drone_control_arbiter`, `drone_failsafe_monitor`, `drone_obstacle_avoid`, `sim` |
 | 4 (reclassified) | C03, C04 | `Yes → Partial`: policy/config *document* schemas (the crypto is already in the kit) |
-| 5 (next, alone) | C05 | control-arbiter: property-test the tier precedence first, then extract |
+| 5 | C05 (mechanism) | `kit/arbitration/priority.py` — freshness, total-order selection, dual confirmation. Characterising first found an order-dependent selection bug, now fixed and regression-tested. The 11-state machine deliberately stays in `drone_control_arbiter`. |
+| 5 (reclassified) | C10 | `Yes → Partial`: `DroneAdapter` is a 70-line ABC whose every signature is contract-typed; the reusable seam (conformance + boundary gates) is already in the kit |
+| done | — | Kit extraction complete: every `Reusable = Yes` row is resolved (in kit, or reclassified with a stated reason). |
 
 ---
 
@@ -56,12 +64,12 @@ compatibility shims keep in-repo imports working during every move.
 | C02 | contract-codegen | INF | Emits TS types + Zod validators from the JSON Schemas; `--check` fails on drift | Partial | Keeps PWA and Python on one contract. Depends on C01 only (Codegen pipeline is reusable; it emits this repo's contracts)
 | C03 | config-signing | PKG | Signed dynamic config: signature verify, staged rollout, kill-switch | Partial | Generic "signed config" primitive. `dynamic_config_loader` (The Ed25519 verifier **is** in the kit (C86 row); what remains is the config *document* — `SafetyProfile`/`SafetyProfilePatch`/`ConfigBundle` schemas plus staged rollout. Those are this platform's policy schema)
 | C04 | policy-merge-engine | PKG | Three-layer safety policy merge with hard Layer-1 ceilings | Partial | Pure set logic over typed policy; no drone IO. `drone_safety_guardrails` (The merge is 'pure set logic' only because `SafetyProfile` is a fixed field set; a generic merge would just be `dict.update` with a redundant abstraction)
-| C05 | control-arbiter | PKG | 6-tier priority multiplexer + 11-state control machine | Yes | Deterministic, IO-free state machine; runs inside C06 |
+| C05 | control-arbiter | PKG | 6-tier priority multiplexer + 11-state control machine | Partial | Deterministic, IO-free state machine; runs inside C06 — **In kit** (`arbitration.priority`: freshness, total-order tier selection, dual confirmation) as `_pick_highest_priority_cmd`/`_dual_estop_confirmed`; the 11-state machine stays in `drone_control_arbiter` because each transition encodes this aircraft's mode semantics and safety argument) |
 | C06 | arbiter-ipc | PKG | UDS command channel, ring buffers, companion watchdog | Yes | The transport the kernel and companion share; no domain types — **In kit** (`ipc`) |
 | C07 | failsafe-monitor | PKG | Battery/GPS/link/VIO threshold evaluation & RTH triggers | Yes | Threshold logic on telemetry contracts only — **In kit** (`safety.hysteresis`); telemetry thresholds stay in `drone_failsafe_monitor` |
 | C08 | energy-model | PKG | RTH energy budget with wind + cold-temperature penalties | Yes | **In kit** (`reliability_kit.physics.energy`) |
 | C09 | geofence-rth | PKG | PostGIS-backed geofence, NFZ-aware RTH planning | No | Encodes Indian airspace/NFZ policy and geometry conventions |
-| C10 | fc-bridge-core | PKG | `DroneAdapter` protocol, frame checks, adapter conformance harness hooks | Yes | Vendor-neutral seam; adapters C11–C14 plug in |
+| C10 | fc-bridge-core | PKG | `DroneAdapter` protocol, frame checks, adapter conformance harness hooks | Partial | Vendor-neutral seam; adapters C11–C14 plug in — the *seam* is real and now realised by C18's harness in the kit; but every method signature is typed with this repo's `VelocityCommand`/`TelemetryFrame`/`CoordinateFrame`, so generic-ising a 70-line ABC with no second consumer would be an abstraction, not a reuse |
 | C11 | mavsdk-live-adapter | PKG | MAVSDK transport for real ArduPilot/PX4 links | No | Vendor SDK surface + link specifics |
 | C12 | ardupilot-adapter | PKG | ArduCopter dialect/mode mapping, RC override state | No | Vendor dialect table |
 | C13 | dji-adapter | PKG | DJI PSDK adapter (ENU control frame) | No | Vendor dialect table |

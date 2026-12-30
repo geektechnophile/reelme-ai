@@ -37,6 +37,7 @@ enforced in CI by
 | `ipc` | C06 | Drop-oldest ring buffer, UDS command channel, companion watchdog |
 | `safety/hysteresis` | C07 | Debounce-on-breach / hysteresis-on-clear rule latching |
 | `chaos/netem` | C83 | Seeded Gilbert-Elliott link faults + `tc netem` command generation |
+| `arbitration/priority` | C05 | Command freshness, total-order tier selection, dual confirmation |
 | `physics/energy` | C08 | RTH energy budget (wind + cold penalties) |
 | `media/encoders` | C36 | NVENC / x264 / cloud-offload encoder selection |
 | `media/ffmpeg` | C37 | Exact ffmpeg/ffprobe command construction + verification |
@@ -66,6 +67,7 @@ imports keep working while the implementations live here:
   `vision_subject_tracker/tracker360.py` (typed records), `vision_subject_tracker/reid.py`,
   `scene_env_classifier/classifier.py` (policy patch), `drone_obstacle_avoid/{vio_nav,replanner}.py`,
   `drone_failsafe_monitor/monitor.py` (telemetry thresholds),
+  `drone_control_arbiter/arbiter.py` (mode machine; arbitration core in the kit),
   `flight_skill_library/base.py` (`SkillRegistry` adapter),
   `drone-control-arbiter/audit.py` (record adapter)
 

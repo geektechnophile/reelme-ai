@@ -10,6 +10,12 @@ from multiprocessing.synchronize import Event as MpEvent
 from pathlib import Path
 from typing import Final
 
+from reliability_kit.arbitration.priority import (
+    dual_confirmation,
+    is_fresh,
+    select_highest_priority,
+)
+
 from drone_contracts.common import DualTimestamp, ExecutionContext
 from drone_contracts.enums import ArbiterMode, CommandSource, CoordinateFrame
 from drone_contracts.telemetry import (
@@ -136,7 +142,8 @@ def _zero_velocity(
 
 
 def _dual_estop_confirmed(token_a: str | None, token_b: str | None) -> bool:
-    return bool(token_a and token_b and token_a != token_b)
+    """Two distinct operator tokens; the rule itself lives in the kit (component C05)."""
+    return dual_confirmation(token_a, token_b)
 
 
 class ControlArbiter:
@@ -289,16 +296,30 @@ class ControlArbiter:
         return True
 
     def _pick_highest_priority_cmd(self, inp: ArbiterInput) -> VelocityCommand | None:
+        """Admit fresh commands only, then pick by tier / priority / newest seq.
+
+        The selection rule lives in ``reliability_kit.arbitration.priority`` (component C05).
+        The final source-name tie-break is load-bearing: ``SKILL_RUNNER`` and
+        ``AGENT_CHOREOGRAPHY`` share tier 4, so without it two commands that also match on
+        priority and seq_num would be resolved by *input order*.
+        """
         fresh = [
             cmd
             for cmd in inp.commands
-            if cmd.frame_id == inp.telemetry.frame_id
-            and (inp.now_monotonic_ns - cmd.timestamp.monotonic_ns) <= cmd.ttl_ms * 1_000_000
-            and inp.now_monotonic_ns >= cmd.timestamp.monotonic_ns
+            if is_fresh(
+                now_monotonic_ns=inp.now_monotonic_ns,
+                command_monotonic_ns=cmd.timestamp.monotonic_ns,
+                ttl_ms=cmd.ttl_ms,
+                same_frame=cmd.frame_id == inp.telemetry.frame_id,
+            )
         ]
-        if not fresh:
-            return None
-        return min(fresh, key=lambda c: (SOURCE_PRIORITY[c.source], c.priority, -c.seq_num))
+        return select_highest_priority(
+            fresh,
+            tier_of=lambda c: SOURCE_PRIORITY[c.source],
+            priority_of=lambda c: c.priority,
+            seq_of=lambda c: c.seq_num,
+            tie_break_of=lambda c: c.source.value,
+        )
 
     def step(self, inp: ArbiterInput) -> ArbiterOutput:
         tick_start_ns = time.monotonic_ns()
