@@ -7,8 +7,9 @@ record**: each row states what changed, where the code is, and the evidence that
 Verification baseline after remediation and the full kit extraction: `pytest` **339 passed,
 1 skipped** (the skip is the live-Postgres RLS test, which runs when `REELME_TEST_DATABASE_URL`
 is set), **91.21%** branch coverage, ruff clean, mypy strict over **183** files, contract codegen
-`--check` over 19 artefacts, import + kit + RLS + IaC + zero-hardcoding gates green, PWA
-typecheck/lint clean with 16 vitest cases. `make check` (exactly what CI runs) is green.
+`--check` over 19 artefacts, import + kit + kit-packaging + workflow + RLS + IaC +
+zero-hardcoding gates green, PWA typecheck/lint clean with 16 vitest cases. `make check`
+(exactly what CI runs) is green.
 
 | # | Misalignment | Resolution | Evidence |
 | --- | --- | --- | --- |
@@ -87,3 +88,26 @@ Compatibility shims remain in place (`video_360_stitcher/{encoder,pipeline,cubem
 `sim/netem.py`, `drone_control_arbiter/ipc.py`, `drone_failsafe_monitor/monitor.py`), so no
 in-repo import path broke. Removing them is a mechanical follow-up once downstream consumers
 are repointed.
+
+## Two defects found while closing out (both fixed)
+
+**The reliability kit was never installable as advertised.** `reliability_kit` imports
+`pydantic` without declaring it (it arrived transitively through `fastapi`), and the package
+shipped no `py.typed` marker despite being fully annotated — downstream mypy reported
+`import-untyped`, making every annotation in it decoration. Both fixed, and
+`infra/ci/check_kit_packaging.py` now enforces: every third-party import maps to a declared
+dependency, `py.typed` is present *and* present in the built wheel, and the wheel builds.
+
+**CI had never run on this branch.** `.github/workflows/ci.yml` had an unquoted `": "` inside a
+step name (`pip-audit (advisory: fails only ...)`), which is a YAML mapping error. GitHub does
+not fail such a workflow — it refuses to schedule it, and every run reports "This run likely
+failed because of a workflow file issue". So there were no CI runs *and* no CI failures while
+local `make check` was green: the most dangerous possible state, since it looks like consent.
+Fixed the scalar, and `infra/ci/check_workflows.py` (in `make lint` **and** CI) now checks that
+every workflow parses, that jobs declare a runner and a timeout, that `uses:` refs are pinned,
+and that workflow permissions stay at least privilege. A gate that lives only in CI cannot catch
+a broken CI file, which is why this one also runs locally.
+
+Open item: after the YAML fix the workflow schedules (four jobs appear) but the jobs sat
+`queued` with no runner in this environment. Cloud execution therefore remains unverified from
+here; the gates above are verified locally via `make check`.
