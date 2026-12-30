@@ -4,10 +4,11 @@ Scope: the 17 misalignments identified in the architecture review of the 88-comp
 decomposition (`docs/architecture/component_decomposition.md`). This is an **execution
 record**: each row states what changed, where the code is, and the evidence that it holds.
 
-Verification baseline after remediation: `pytest` **311 passed, 1 skipped** (the skip is the
-live-Postgres RLS test, which runs when `REELME_TEST_DATABASE_URL` is set), ruff clean,
-mypy strict over 137 files, contract codegen `--check` over 19 artefacts, import + kit + RLS +
-IaC boundary gates green, PWA typecheck/lint clean with 16 vitest cases.
+Verification baseline after remediation and the full kit extraction: `pytest` **339 passed,
+1 skipped** (the skip is the live-Postgres RLS test, which runs when `REELME_TEST_DATABASE_URL`
+is set), **91.21%** branch coverage, ruff clean, mypy strict over **183** files, contract codegen
+`--check` over 19 artefacts, import + kit + RLS + IaC + zero-hardcoding gates green, PWA
+typecheck/lint clean with 16 vitest cases. `make check` (exactly what CI runs) is green.
 
 | # | Misalignment | Resolution | Evidence |
 | --- | --- | --- | --- |
@@ -44,11 +45,45 @@ IaC boundary gates green, PWA typecheck/lint clean with 16 vitest cases.
 
 ## Follow-up backlog
 
-1. Finish the kit extraction for the remaining `Reusable = Yes` rows (C01–C07, C18, C24,
-   C27–C31, C33–C37, C39–C47, C49, C51, C86), one component per pull request, keeping the
-   compatibility shims until every in-repo import is repointed.
-2. Replace the spectral reference detector with a trained model behind the unchanged
+1. Replace the spectral reference detector with a trained model behind the unchanged
    `RegionDetector` protocol and re-run the recall harness on real domain footage.
-3. Run the live RLS test in CI against a PostGIS service container.
-4. `terraform validate` / `helm lint` in CI where the binaries are available (the structural
+2. Run the live RLS test in CI against a PostGIS service container.
+3. `terraform validate` / `helm lint` in CI where the binaries are available (the structural
    gate runs everywhere).
+
+## Kit extraction — completion record
+
+`regulated-robotics-reliability-kit` went from **8 modules** (before this branch's extraction
+work) to **32 components plus the arbitration core**, across five batches. Module → component
+map lives in `packages/reliability-kit/README.md`; per-row state lives in
+`component_decomposition.md`.
+
+| Batch | Components | Kit surface |
+| --- | --- | --- |
+| 1 | C34, C36, C37, C40, C41, C45, C46, C47, C48, C51 | `media/*`, `privacy/*`, `storage/uploader.py`, `settings.py` |
+| 2 | C15, C24, C33, C49, C86 + Ed25519 verifier | `geometry/frames.py`, `plugins.py`, `media/actions.py`, `audit.py`, `ota.py`, `crypto/signing.py` |
+| 3 | C18, C28, C29, C30, C31 | `conformance.py`, `navigation/vio.py`, `classification/scene_env.py`, `tracking/*` |
+| 4 | C06, C07, C27, C83 | `ipc.py`, `safety/hysteresis.py`, `planning/replanner.py`, `chaos/netem.py` |
+| 5 | C05 (core) | `arbitration/priority.py` |
+
+**13 rows moved `Reusable = Yes → Partial`**, each with the reason recorded in the table: C01,
+C02, C03, C04, C05, C10, C14, C19, C20, C39, C43, C44, C80. They are this product's schema,
+generated artefacts, config document, bundle format, FC double, mode state machine and adapter
+ABC. A zero-domain kit cannot host them without becoming domain-specific; counting them as
+backlog made the remaining-work number meaningless.
+
+**One defect found by the extraction process itself.** Characterising C05's tier precedence
+before moving it showed that `SKILL_RUNNER` and `AGENT_CHOREOGRAPHY` share tier 4, and with the
+old key `(tier, priority, -seq)` two commands agreeing on all three were resolved by input-list
+order — the selected velocity was non-deterministic. Selection is now a total order with an
+explicit source tie-break, and a permutation test pins it. This is the one **behaviour change**
+from the extraction: in the previously-ambiguous case `AGENT_CHOREOGRAPHY` now deterministically
+beats `SKILL_RUNNER` (source-name order), where before the winner was whichever command happened
+to appear first in the tuple. Worth a review from whoever owns arbiter semantics.
+
+Compatibility shims remain in place (`video_360_stitcher/{encoder,pipeline,cubemap}.py`,
+`privacy_compliance/{dpdp,detector}.py`, `ai_reframe_engine/{polish,exporter}.py`,
+`mission_bundle_sdk/uploader.py`, `dynamic_config_loader/signing.py`, `infra/ota/updater.py`,
+`sim/netem.py`, `drone_control_arbiter/ipc.py`, `drone_failsafe_monitor/monitor.py`), so no
+in-repo import path broke. Removing them is a mechanical follow-up once downstream consumers
+are repointed.
