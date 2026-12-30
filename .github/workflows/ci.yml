@@ -44,6 +44,7 @@ jobs:
           uv run python infra/ci/check_import_boundaries.py
           uv run python infra/ci/check_kit_boundaries.py
           uv run python infra/ci/check_kit_packaging.py
+          uv run python infra/ci/check_workflows.py
           uv run python infra/ci/check_zero_hardcoding.py
           uv run python infra/ci/check_rls_coverage.py
           uv run python infra/ci/check_iac.py
@@ -76,7 +77,7 @@ jobs:
           enable-cache: true
       - name: Export locked requirements
         run: uv export --frozen --no-emit-project --format requirements-txt > requirements.txt
-      - name: pip-audit (advisory: fails only on known-vulnerable pins it can attribute)
+      - name: pip-audit (advisory - fails only on known-vulnerable pins it can attribute)
         # Advisory by design: a CVE published upstream must not block an unrelated hotfix;
         # the report is uploaded and triaged by the security owner.
         continue-on-error: true
