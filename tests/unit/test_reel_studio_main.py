@@ -48,7 +48,8 @@ def test_something_that_is_not_a_studio_is_not_mistaken_for_one() -> None:
 def test_busy_port_owned_by_a_studio_says_where_to_go(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(studio_main, "looks_like_a_studio", lambda port, scheme: True)
+    # Same scheme as requested: the running studio is the one this run would have started.
+    monkeypatch.setattr(studio_main, "looks_like_a_studio", lambda port, scheme: scheme == "http")
     with pytest.raises(SystemExit) as exit_info:
         studio_main._explain_busy_port(8099, "http")
     assert exit_info.value.code == 0
@@ -57,10 +58,26 @@ def test_busy_port_owned_by_a_studio_says_where_to_go(
     assert "http://127.0.0.1:8099/" in err
 
 
+def test_scheme_mismatch_is_named_as_the_phone_symptom(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A plain-HTTP studio on the port when HTTPS was asked for: the phone sees an empty response.
+    monkeypatch.setattr(studio_main, "looks_like_a_studio", lambda port, scheme: scheme == "http")
+    with pytest.raises(SystemExit) as exit_info:
+        studio_main._explain_busy_port(8099, "https")
+    assert exit_info.value.code == 1
+    err = capsys.readouterr().err
+    assert "plain-HTTP studio already holds port 8099" in err
+    assert "ERR_EMPTY_RESPONSE" in err
+    assert "pkill -f services.reel_studio.main" in err
+
+
 def test_busy_port_owned_by_something_else_names_the_next_step(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(studio_main, "looks_like_a_studio", lambda port, scheme: False)
+    monkeypatch.setattr(
+        studio_main, "looks_like_a_studio", lambda port, scheme: False
+    )  # nothing of ours
     with pytest.raises(SystemExit) as exit_info:
         studio_main._explain_busy_port(8099, "https")
     assert exit_info.value.code == 1

@@ -86,6 +86,20 @@ else
 fi
 
 echo
+echo "== what the phone will experience"
+if [[ "$SCHEME" == http ]]; then
+	echo "   the studio is serving http:// but the phone page you open is https://"
+	echo "   → Chrome reports ERR_EMPTY_RESPONSE / ERR_SSL_PROTOCOL_ERROR. Fix: kill the plain-HTTP"
+	echo "     instance and run 'make studio-lan'."
+elif [[ "$SCHEME" == https ]]; then
+	echo "   https:// — matching what the phone opens. If the phone still shows ERR_EMPTY_RESPONSE,"
+	echo "   test from Windows next:  curl.exe -k https://<address>:$PORT/healthz"
+	echo "   answers → Wi-Fi/firewall between phone and laptop; fails → WSL↔Windows path."
+else
+	echo "   nothing is listening yet, so the phone gets ERR_EMPTY_RESPONSE or a refusal."
+fi
+
+echo
 echo "== next"
 if [[ ! -f "$CERT" || ! -f "$KEY" ]]; then
 	echo "   1. make cert"

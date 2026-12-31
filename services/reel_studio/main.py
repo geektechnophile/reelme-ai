@@ -103,6 +103,23 @@ def looks_like_a_studio(port: int, scheme: str) -> bool:
 
 def _explain_busy_port(port: int, scheme: str) -> None:
     """One screen of guidance instead of 'address already in use' from deep inside uvicorn."""
+    other = "http" if scheme == "https" else "https"
+    if looks_like_a_studio(port, other):
+        running = "plain-HTTP" if other == "http" else "HTTPS"
+        print(
+            f"reel studio: a {running} studio already holds port {port}, but this run asked for "
+            f"{scheme.upper()}",
+            file=sys.stderr,
+        )
+        print(
+            "  a phone opening https:// against a plain-HTTP server shows ERR_EMPTY_RESPONSE — stop "
+            "it first:",
+            file=sys.stderr,
+        )
+        print(
+            "    pkill -f services.reel_studio.main   # then re-run this command", file=sys.stderr
+        )
+        raise SystemExit(1)
     if looks_like_a_studio(port, scheme):
         print(
             f"reel studio: one is already running on port {port} — open {scheme}://127.0.0.1:{port}/",
