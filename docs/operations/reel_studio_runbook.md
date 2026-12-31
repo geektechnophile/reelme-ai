@@ -136,6 +136,9 @@ and it never becomes the deliverable — the deliverable is the full-rate take u
 sudo ufw allow 8099/tcp        # or keep it closed and use the Caddy path in §5
 ```
 
+`make lan-doctor` answers "which URL do I type on the phone?" — it reports the listener, the local
+IPv4s, the Windows host addresses under WSL, the certificate's SANs, and the next command.
+
 If the phone cannot connect at all: same SSID/subnet, no "client isolation" on the AP, and no VPN
 on the phone. `curl -k https://<lan-ip>:8099/healthz` from another machine proves the host side.
 

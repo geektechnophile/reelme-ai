@@ -19,7 +19,7 @@ COV_PACKAGES := --cov=reliability_kit --cov=drone_contracts --cov=dynamic_config
 
 .PHONY: help install lint format typecheck test coverage audit docker-build docker-run \
         docker-smoke check codegen-contracts check-codegen security-scan run sim-up \
-        build-ui-if-missing
+        build-ui-if-missing lan-doctor
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -103,6 +103,9 @@ studio: build-ui-if-missing ## Run the reel studio slice (phone capture → vert
 
 cert: ## Issue a self-signed TLS cert for phone/LAN access (infra/tls/studio.{crt,key})
 	bash infra/reel_studio/dev_cert.sh
+
+lan-doctor: ## Print the URL a phone should open (detects WSL/NAT, checks cert + port)
+	bash infra/reel_studio/lan_doctor.sh $(or $(STUDIO_PORT),8099)
 
 studio-lan: build-ui-if-missing ## Run the studio over HTTPS so a phone on the LAN can use its camera
 	REEL_STUDIO_TLS_CERT=$(TLS_CERT) REEL_STUDIO_TLS_KEY=$(TLS_KEY) $(PYTHON) -m services.reel_studio.main

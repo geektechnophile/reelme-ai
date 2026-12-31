@@ -201,6 +201,10 @@ Check the path before touching the browser:
 curl -k https://<windows-lan-ip>:8099/healthz
 ```
 
+**Not sure which URL to type?** `make lan-doctor` prints it: what is running on the port, every
+IPv4 this machine has, the Windows host's addresses when it detects WSL, the SANs in your current
+certificate, and the one command left to run.
+
 **Firewall.** One port:
 
 ```bash
