@@ -136,9 +136,9 @@ def main() -> None:
         print(f"  phone / LAN  : {scheme}://{address}:{port}/capture", file=sys.stderr)
     if is_wsl():
         print(
-            "  WSL note: the address above is inside the WSL VM — a phone cannot reach it directly.\n"
-            "            forward it from Windows (networkingMode=mirrored, or netsh portproxy) and\n"
-            "            re-issue the cert with REEL_STUDIO_EXTRA_SANS=<windows-lan-ip> make cert",
+            "  WSL note: reachable from a phone only if this address is also a Windows adapter\n"
+            "            (mirrored networking). If it is NAT-only, forward it or switch to mirrored,\n"
+            "            then name the Windows IP in the cert. Run `make lan-doctor` to see which.",
             file=sys.stderr,
         )
     if not tls:

@@ -165,6 +165,12 @@ The banner prints the address *this process* sees. Inside WSL2 that is a VM addr
 bridged VM. Fix the path first, then the certificate — the cert must be valid for the address the
 **phone** types, not the one the app prints.
 
+**Find out which mode you are in:** compare `ip -4 addr` inside WSL with `ipconfig` in Windows. A
+shared address (e.g. both show `192.168.1.42`) means mirrored networking is already on — the phone
+can dial it, and the only thing that can still block it is the firewall. A different address, or a
+`172.x` in WSL that does not appear in `ipconfig`, means NAT. `make lan-doctor` does this comparison
+and prints the verdict.
+
 **Cleanest (Windows 11 22H2+): mirrored networking.** `%UserProfile%\.wslconfig`:
 
 ```ini
@@ -173,7 +179,16 @@ networkingMode=mirrored
 ```
 
 then `wsl --shutdown` and reopen. WSL now shares the Windows address, so the banner prints the
-real LAN IP and `make cert` covers it automatically.
+real LAN IP and `make cert` covers it automatically. In this mode **Windows Firewall applies** to
+the port, and mirrored WSL adds a Hyper-V firewall on top — allow both (admin PowerShell):
+
+```powershell
+New-NetFirewallRule -DisplayName reel-studio -Direction Inbound -Protocol TCP -LocalPort 8099 -Action Allow
+Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow
+```
+
+A mirrored setup that times out from the phone but answers on `localhost` is almost always this
+firewall pair, not the app.
 
 **Alternative: forward the port from Windows** (admin PowerShell), keeping WSL as-is:
 

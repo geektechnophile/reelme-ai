@@ -42,20 +42,38 @@ if [[ -z "$(local_ipv4)" ]]; then echo "   (none found)"; fi
 
 if [[ "$WSL" == 1 ]]; then
 	echo
-	echo "== WSL: these are VM addresses; the phone cannot dial them directly"
-	win_ips=""
-	if command -v ipconfig.exe >/dev/null 2>&1; then
+	echo "== WSL detected: is the phone's address shared with Windows, or NAT-only?"
+	win_ips="${REEL_STUDIO_FAKE_WIN_IPS:-}"
+	if [[ -n "$win_ips" ]]; then
+		win_ips="$(tr ' ' '\n' <<<"$win_ips" | grep -E '^[0-9]+(\.[0-9]+){3}$' | sort -u || true)"
+	elif command -v ipconfig.exe >/dev/null 2>&1; then
 		win_ips="$(ipconfig.exe 2>/dev/null | tr -d '\r' | awk '/IPv4/{print $NF}' | grep -E '^[0-9]+(\.[0-9]+){3}$' | sort -u || true)"
 	fi
+	local_ips="$(local_ipv4 | awk '{print $2}')"
 	if [[ -n "$win_ips" ]]; then
-		echo "   Windows IPv4 addresses (these are the candidates for the phone):"
+		echo "   Windows IPv4 addresses:"
 		echo "$win_ips" | sed 's/^/     /'
-	else
-		echo "   run this in Windows PowerShell to get them:  ipconfig"
 	fi
-	echo "   reachable only after a forward or mirrored networking:"
-	echo "     [wsl2] networkingMode=mirrored   in %UserProfile%\\.wslconfig (Windows 11 22H2+)"
-	echo "     or (admin): netsh interface portproxy add v4tov4 listenport=$PORT listenaddress=0.0.0.0 connectport=$PORT connectaddress=<wsl-ip>"
+	shared=""
+	for ip in $win_ips; do
+		if grep -qx "$ip" <<<"$local_ips"; then shared="$shared $ip"; fi
+	done
+	if [[ -n "$shared" ]]; then
+		echo
+		echo "   MIRRORED networking looks active:$shared is also a Windows adapter,"
+		echo "   so the phone CAN dial it directly. Nothing to forward."
+		echo "   If the phone times out, Windows Firewall is dropping the port —"
+		echo "   open an admin PowerShell and allow it:"
+		echo "     New-NetFirewallRule -DisplayName reel-studio -Direction Inbound -Protocol TCP -LocalPort $PORT -Action Allow"
+		echo "   (mirrored WSL also has a Hyper-V firewall):"
+		echo "     Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow"
+	else
+		echo
+		echo "   NAT: these addresses are VM-only, so the phone cannot dial them directly."
+		echo "     [wsl2] networkingMode=mirrored   in %UserProfile%\\.wslconfig (Windows 11 22H2+)"
+		echo "     or (admin): netsh interface portproxy add v4tov4 listenport=$PORT listenaddress=0.0.0.0 connectport=$PORT connectaddress=<wsl-ip>"
+		echo "   then name the Windows IP in the cert: REEL_STUDIO_EXTRA_SANS=<windows-ip> make cert"
+	fi
 fi
 
 echo
@@ -76,9 +94,11 @@ if [[ ! -f "$CERT" || ! -f "$KEY" ]]; then
 	fi
 	echo "   2. make studio-lan"
 elif [[ "$SCHEME" != https ]]; then
-	echo "   1. stop the plain-HTTP studio, then: make studio-lan"
+	echo "   1. start HTTPS: make studio-lan    (nothing is listening on $PORT right now)"
 else
 	echo "   1. on the phone: https://<address above>:$PORT/capture"
+	echo "      (do NOT type the studio to browse on the phone's own hotspot address range if the" 
+	echo "       laptop is a client — the phone is the router, use the laptop address)"
 	echo "   2. accept the warning once, allow camera + microphone, tap Use camera, Start recording"
 	echo "   3. on a laptop: https://<same address>:$PORT/?watch=<session id>"
 fi

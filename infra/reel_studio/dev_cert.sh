@@ -68,8 +68,9 @@ echo "  REEL_STUDIO_TLS_CERT=$CERT REEL_STUDIO_TLS_KEY=$KEY make studio-lan"
 echo
 if grep -qi microsoft /proc/version 2>/dev/null; then
 	echo
-	echo "WSL detected: the addresses above live inside the WSL VM, not on your LAN."
-	echo "A phone cannot dial them directly — forward or mirror the port first:"
+	echo "WSL detected: check whether the address above is shared with Windows before assuming it"
+	echo "is reachable. Run 'make lan-doctor' — it compares this VM against 'ipconfig' for you."
+	echo "If it is NAT-only, the phone cannot dial it; mirror or forward the port:"
 	echo "  Windows 11 22H2+: %UserProfile%\\.wslconfig → [wsl2] networkingMode=mirrored (then wsl --shutdown)"
 	echo "  or (admin PowerShell): netsh interface portproxy add v4tov4 listenport=8099"
 	echo "       listenaddress=0.0.0.0 connectport=8099 connectaddress=<wsl-ip-above>"
