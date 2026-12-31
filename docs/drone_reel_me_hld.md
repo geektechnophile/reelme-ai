@@ -5,7 +5,7 @@
 **Date:** December 22, 2026  
 **Companion Specifications:**
 - Business Requirements Document (BRD): `docs/drone_reel_me_brd.md` (v2.1, `BR-01`–`BR-32`)
-- Low-Level Design & Execution Plan (LLD): `docs/drone_reel_me_15_sprints_lld_plan.md` (v2.1)  
+- Low-Level Design & Execution Plan (LLD): `docs/drone_reel_me_16_sprints_lld_plan.md` (v2.1)  
 **Project Repository:** `drone-reel-me` (`apps/`, `packages/`, `services/`, `sim/`, `infra/`, `docs/`, `tests/`)  
 **Target Deployment & Hardware Tier Profiles:**
 - **Profile A (Dev / Digital Twin):** Windows 11 + WSL2 Ubuntu 24.04 + Docker + 32 GB RAM + RTX 4070 Laptop GPU (8 GB VRAM, CUDA 12.4, `h264_nvenc`)
@@ -224,7 +224,7 @@ Layer 6 (Untrusted LLM)   : Agentic AI Flight Director (READ-ONLY view of Layers
 ### 3.6 Media, Privacy & Enterprise Cloud Control Plane
 * **Stitcher & Reframer:** `video-360-stitcher` (`c6x1` compositor + feather blend + `EncoderAdapter` + `Insta360MediaSdkAdapter` / `OpenDualFisheyeAdapter`); `ai-reframe-engine` (camera-IMU horizon leveling, `BT.709`, cubic easing, **6 signature presets incl. `horizon_flip`**, YAML **LUTs, optical-flow slow-mo/speed-ramps, transitions, auto-captions/hook titles, AI cover picker**, 3-platform matrix, `-14 LUFS`, C2PA, native share-sheet / OAuth draft publish).
 * **Privacy & Audio:** `privacy-compliance` (`≥98%` bystander face/plate blur, no-capture masking, default audio strip, consent ledger, cascading erasure); `media-beat-director` (`LICENSED_CATALOG` / `BYO_CUE_HANDOFF`, `ActionEvent` sync, typed non-overlapping `cut_plan.json`).
-* **Cloud Control Plane (`services/cloud-api/`, `services/render-worker/`):** Multi-tenant PostgreSQL + PostGIS (incl. `creator_style_profiles`, flagged `fleet_assignments` + `airspace_slot_reservations`), Alembic migrations, PITR backups (`RPO ≤15 min / RTO ≤60 min`), S3 + CDN (KMS SSE, multipart resumable, retention TTL), Redis/SQS GPU workers (idempotency keys, DLQ, KEDA autoscaling, cost telemetry, auto-refund hooks), OpenTelemetry + Prometheus/Grafana + SHA-256 hash-chained black-box ledger.
+* **Cloud Control Plane (`services/cloud_api/`, `services/render_worker/`):** Multi-tenant PostgreSQL + PostGIS (incl. `creator_style_profiles`, flagged `fleet_assignments` + `airspace_slot_reservations`), Alembic migrations, PITR backups (`RPO ≤15 min / RTO ≤60 min`), S3 + CDN (KMS SSE, multipart resumable, retention TTL), Redis/SQS GPU workers (idempotency keys, DLQ, KEDA autoscaling, cost telemetry, auto-refund hooks), OpenTelemetry + Prometheus/Grafana + SHA-256 hash-chained black-box ledger.
 
 ---
 
@@ -310,8 +310,8 @@ drone-reel-me/
 │   └── policy-studio/              # Non-dev visual config authoring, diff, sim dry-run & KMS signing UI
 ├── services/
 │   ├── gateway/                    # TLS 1.3 FastAPI WSS/REST, AuthN/RBAC, Pilot Mutex, WebRTC, STT
-│   ├── cloud-api/                  # Multi-tenant API, Postgres/PostGIS, airspace cache, fleet, billing, admin
-│   └── render-worker/              # Async GPU queue consumer (stitch, blur, polish, reframe, S3/CDN)
+│   ├── cloud_api/                  # Multi-tenant API, Postgres/PostGIS, airspace cache, fleet, billing, admin
+│   └── render_worker/              # Async GPU queue consumer (stitch, blur, polish, reframe, S3/CDN)
 ├── sim/                            # docker-compose.yml (pinned + caddy_tls + coturn), worlds/, models/, configs/, chaos-fault-injector/
 ├── infra/                          # Terraform/Helm, Caddy TLS, OTel/Grafana, CI/CD, Mender/RAUC OTA
 ├── docs/                           # BRD, HLD, LLD, safety_case/, compliance/, hardware_handoff/
@@ -341,7 +341,7 @@ drone-reel-me/
 | **`ai-reframe-engine`** | IMU-leveled reframer, 6 presets (`horizon_flip`), LUT/slow-mo/captions/cover/publish | Sports broadcasts, creator SaaS |
 | **`sim-twin-harness` / `chaos-fault-injector`** | Pinned PX4+Gazebo + flight/cloud chaos matrix + objective scorecard | CI/CD safety regression & certifications |
 | **`operator-pwa` / `policy-studio` / `gateway`** | HTTPS cockpit, WebRTC, earbud voice + STT, Policy Studio, AuthN/RBAC/mutex | Ground-control & ops consoles |
-| **`cloud-api` / `render-worker` / `infra`** | Multi-tenant DB/S3/queue, billing, 4D fleet contracts, OTel/black box, SBOM/OTA | Commercial multi-tenant drone SaaS |
+| **`cloud_api` / `render_worker` / `infra`** | Multi-tenant DB/S3/queue, billing, 4D fleet contracts, OTel/black box, SBOM/OTA | Commercial multi-tenant drone SaaS |
 
 **Shared Contracts (`packages/drone-contracts`):** Frozen Pydantic v2 (`extra="forbid"`, `schema_version`) auto-generating TS/Zod types: `CoordinateFrame`, `AltitudeDatum`, dual timestamps (`monotonic_ns`, `utc_wall_ns`), `ExecutionContext`, `CommandSource`, `HealthStatus`, `ArbiterMode` (11 states), `TelemetryFrame`, `VelocityCommand`, `SafetyEvent`, `Violation`, `SafetyProfile`, `AuditRecord`, `FleetAssignment`, `AirspaceSlotReservation`, `FlightSkillCall` (strict typed params — zero `dict[str, Any]`), `FlightPlan` (with `triggers`), `CreatorStyleProfile`, `ActionEvent`, `BeaconPose`, `GuardrailDecision`, `SubjectSelection`, `PreflightAttestation`, `MissionBundleManifest`, `CutPlan`.
 

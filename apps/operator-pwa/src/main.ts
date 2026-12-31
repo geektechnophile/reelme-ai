@@ -3,6 +3,11 @@
  * and relative /v1/* gateway endpoints (zero localhost hardcoding).
  */
 import { CockpitController, createApiEndpointMap } from "./index.js";
+import {
+  createBrowserPeer,
+  WebRtcPeerSession,
+  WebSocketSignalingChannel,
+} from "./video/peerSession.js";
 
 const endpoints = createApiEndpointMap();
 const cockpit = new CockpitController({
@@ -155,7 +160,55 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+/**
+ * Attach the live preview. Previously this branch only wrote a placeholder string, so the
+ * cockpit claimed "WebRTC Preview Ready" without ever opening a peer connection. With a
+ * session JWT we now negotiate a real recvonly video track; without one we say so honestly.
+ */
+async function attachPreview(video: HTMLVideoElement, stage: HTMLElement): Promise<void> {
+  const token = window.sessionStorage.getItem("reelme_jwt");
+  if (!token) {
+    stage.textContent = "Preview idle — sign in to negotiate a WebRTC session";
+    return;
+  }
+  const signalingUrl = endpoints["signalingUrl"] ?? "/v1/ws/signaling";
+  const iceServers: RTCIceServer[] = [{ urls: endpoints["stunUrl"] ?? "stun:stun.l.google.com:19302" }];
+  const turnUrl = endpoints["turnUrl"];
+  if (turnUrl) {
+    iceServers.push({
+      urls: turnUrl,
+      username: endpoints["turnUser"] ?? "",
+      credential: endpoints["turnCredential"] ?? "",
+    });
+  }
+  const session = new WebRtcPeerSession({
+    channel: new WebSocketSignalingChannel(signalingUrl, token),
+    createPeer: () => createBrowserPeer(iceServers),
+    onState: (state) => {
+      stage.dataset["peerState"] = state;
+      if (state === "failed") stage.textContent = "Preview lost — press Reconnect";
+    },
+    onRemoteStream: (stream) => {
+      video.srcObject = stream;
+      void video.play().catch(() => {
+        // Autoplay can be blocked; the operator gesture handler resumes it.
+      });
+      stage.textContent = "";
+    },
+  });
+  stage.dataset["peerState"] = "negotiating";
+  await session.start();
+}
+
 if (videoStage) {
-  videoStage.textContent = "WebRTC Preview Ready (connect via /v1/ws/signaling with session JWT)";
+  const stage = videoStage as HTMLElement;
+  const videoEl = document.getElementById("video-stream") as HTMLVideoElement | null;
+  if (videoEl) {
+    void attachPreview(videoEl, stage).catch(() => {
+      stage.textContent = "Preview unavailable — check signalling connectivity";
+    });
+  } else {
+    stage.textContent = "Preview element missing from the cockpit shell";
+  }
 }
 renderBadges();

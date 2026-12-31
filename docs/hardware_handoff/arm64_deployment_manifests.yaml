@@ -7,7 +7,7 @@ profiles:
     nvenc_available: false
     encoder_adapter: "CloudOffloadEncoderAdapter"
     local_preview_fallback: "libx264_ultrafast_lowres"
-    stitching_target: "services/render-worker (Profile C Cloud GPU)"
+    stitching_target: "services/render_worker (Profile C Cloud GPU)"
     excluded_encoders:
       - h264_nvenc
       - hevc_nvenc

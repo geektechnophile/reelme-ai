@@ -1,0 +1,85 @@
+# Default values are production-shaped: non-root, read-only rootfs, resource limits,
+# network policy on, PodDisruptionBudget set. Overriding these downgrades safety, so the
+# `check_iac.py` gate fails if a required hardening key disappears.
+global:
+  imageRegistry: ghcr.io/geektechnophile
+  imagePullSecrets: []
+
+image:
+  tag: "0.2.0"
+  pullPolicy: IfNotPresent
+
+services:
+  gateway:
+    enabled: true
+    replicaCount: 2
+    port: 8080
+    resources:
+      requests: { cpu: 250m, memory: 512Mi }
+      limits: { cpu: "1", memory: 1Gi }
+    env:
+      REELME_ENV: production
+      REELME_LOG_FORMAT: json
+    probes:
+      liveness: /healthz
+      readiness: /readyz
+  cloudApi:
+    enabled: true
+    replicaCount: 2
+    port: 8001
+    resources:
+      requests: { cpu: 250m, memory: 512Mi }
+      limits: { cpu: "1", memory: 1Gi }
+    env:
+      REELME_ENV: production
+      REELME_LOG_FORMAT: json
+    probes:
+      liveness: /healthz
+      readiness: /readyz
+  renderWorker:
+    enabled: true
+    replicaCount: 2
+    resources:
+      requests: { cpu: "2", memory: 4Gi }
+      limits: { cpu: "4", memory: 8Gi }
+    env:
+      REELME_ENV: production
+      REELME_LOG_FORMAT: json
+
+secrets:
+  # Existing secret must supply REELME_JWT_SECRET, REELME_DATABASE_URL,
+  # REELME_S3_SIGNING_SECRET and REELME_TURN_PASSWORD. Nothing is rendered from values.
+  existingSecret: reelme-secrets
+
+telemetry:
+  otelEndpoint: ""
+  sampleRatio: "0.1"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from services.cloud_api.admin import fleet_ops
 
 from dynamic_config_loader.signing import StaticKeyProvider, sign_payload
 
@@ -23,16 +24,16 @@ def test_signed_ab_ota_airborne_lock_bad_sig_and_auto_rollback() -> None:
     ota = _load("ota_updater", "infra/ota/updater.py")
     key = Ed25519PrivateKey.generate()
     provider = StaticKeyProvider({"ota_key": key.public_key()})
-    updater = ota.SignedAbOtaUpdater(provider)  # type: ignore[attr-defined]
+    updater = ota.SignedAbOtaUpdater(provider)
 
-    tmp = ota.OtaBundle("1.1.0", "a" * 64, "b" * 64, "c" * 64, "", "ota_key")  # type: ignore[attr-defined]
+    tmp = ota.OtaBundle("1.1.0", "a" * 64, "b" * 64, "c" * 64, "", "ota_key")
     sig = sign_payload(tmp.canonical_bytes(), key)
-    bundle = ota.OtaBundle("1.1.0", "a" * 64, "b" * 64, "c" * 64, sig, "ota_key")  # type: ignore[attr-defined]
+    bundle = ota.OtaBundle("1.1.0", "a" * 64, "b" * 64, "c" * 64, sig, "ota_key")
 
     # Strictly blocked while armed or airborne
-    with pytest.raises(ota.OtaBlockedAirborneError):  # type: ignore[attr-defined]
+    with pytest.raises(ota.OtaBlockedAirborneError):
         updater.apply_update(bundle, is_armed=True, is_airborne=False, boot_self_test_passed=True)
-    with pytest.raises(ota.OtaBlockedAirborneError):  # type: ignore[attr-defined]
+    with pytest.raises(ota.OtaBlockedAirborneError):
         updater.apply_update(bundle, is_armed=False, is_airborne=True, boot_self_test_passed=True)
 
     # Failed boot self-test rolls back automatically to Slot A
@@ -46,11 +47,11 @@ def test_signed_ab_ota_airborne_lock_bad_sig_and_auto_rollback() -> None:
 
 
 def test_component_lifecycle_preflight_blockers_and_fleet_support_ops() -> None:
-    mod = _load("fleet_ops", "services/cloud-api/admin/fleet_ops.py")
-    healthy = mod.ComponentLifecycle(drone_id="d1", prop_hours=10.0, lipo_cycles=20, lipo_soh_pct=96.0, bearing_hours=15.0)  # type: ignore[attr-defined]
+    mod = fleet_ops
+    healthy = mod.ComponentLifecycle(drone_id="d1", prop_hours=10.0, lipo_cycles=20, lipo_soh_pct=96.0, bearing_hours=15.0)
     assert healthy.preflight_maintenance_blockers() == []
 
-    overdue = mod.ComponentLifecycle(drone_id="d2", prop_hours=55.0, lipo_cycles=260, lipo_soh_pct=75.0, bearing_hours=120.0)  # type: ignore[attr-defined]
+    overdue = mod.ComponentLifecycle(drone_id="d2", prop_hours=55.0, lipo_cycles=260, lipo_soh_pct=75.0, bearing_hours=120.0)
     blockers = overdue.preflight_maintenance_blockers()
     assert set(blockers) == {
         "PROPELLER_REPLACEMENT_OVERDUE",
@@ -58,8 +59,8 @@ def test_component_lifecycle_preflight_blockers_and_fleet_support_ops() -> None:
         "MOTOR_BEARING_INSPECTION_OVERDUE",
     }
 
-    svc = mod.FleetSupportOpsService()  # type: ignore[attr-defined]
-    beacon = mod.LostDroneBeacon("d2", 13.6288, 79.4192, 12.5, 18.0, "2026-12-22T12:00:00Z")  # type: ignore[attr-defined]
+    svc = mod.FleetSupportOpsService()
+    beacon = mod.LostDroneBeacon("d2", 13.6288, 79.4192, 12.5, 18.0, "2026-12-22T12:00:00Z")
     svc.record_beacon(beacon)
     assert svc.get_lost_drone_beacon("d2") == beacon
     rma = svc.open_rma(ticket_id="rma_1", drone_id="d2", user_id="pilot_secret", reason="MOTOR_BEARING")

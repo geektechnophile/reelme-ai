@@ -1,0 +1,49 @@
+# systemd unit for the reel studio slice.
+#
+#   sudo cp infra/reel_studio/reel-studio.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now reel-studio
+#
+# Assumes the checkout at /srv/reel-studio/app, state at /srv/reel-studio/data, and secrets in
+# /srv/reel-studio/.env (chmod 600). Adjust paths if you deploy elsewhere.
+
+[Unit]
+Description=Reel Studio (phone capture -> vertical reel)
+Documentation=file:///srv/reel-studio/app/docs/operations/reel_studio_runbook.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=reelstudio
+Group=reelstudio
+WorkingDirectory=/srv/reel-studio/app
+EnvironmentFile=/srv/reel-studio/.env
+Environment=REEL_STUDIO_DATA=/srv/reel-studio/data
+Environment=REEL_STUDIO_PORT=8099
+Environment=REEL_STUDIO_HOST=127.0.0.1
+ExecStart=/srv/reel-studio/app/.venv/bin/python -m services.reel_studio.main
+Restart=on-failure
+RestartSec=3
+# A render is a subprocess; give it time to finish before the unit is killed.
+TimeoutStopSec=90
+KillSignal=SIGINT
+
+# Hardening: the process writes only its data directory and needs no privileges.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+ReadWritePaths=/srv/reel-studio/data
+# ffmpeg spawns threads; cap the blast radius rather than the correctness.
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target

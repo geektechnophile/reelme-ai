@@ -1,5 +1,8 @@
 """agentic-flight-director: PII-scrubbed LLM planner, guardrail negotiator & adaptive director."""
 
+# Canonical kit breaker re-exported for existing ``agentic_flight_director.CircuitBreaker`` callers.
+from reliability_kit.http import CircuitBreaker as CircuitBreaker
+
 from agentic_flight_director.adaptive import (
     AdaptiveReplanResult,
     ClarificationAssistant,
@@ -12,7 +15,6 @@ from agentic_flight_director.adaptive import (
 from agentic_flight_director.negotiator import GuardrailNegotiator, NegotiationOutcome
 from agentic_flight_director.planner import (
     PROMPT_TEMPLATE_HASH,
-    CircuitBreaker,
     CloudGeminiProvider,
     DeterministicTemplateProvider,
     LLMProvider,

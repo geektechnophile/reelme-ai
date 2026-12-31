@@ -1,24 +1,16 @@
 """Integration tests for multi-tenant S3 isolation, async render DLQ/refund & Black-Box Ledger (S14)."""
 
-import importlib.util
-import sys
 import time
 from pathlib import Path
 
 import pytest
-
-
-def _load_mod(name: str, path: str) -> object:
-    spec = importlib.util.spec_from_file_location(name, Path(path))
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
+from infra.observability import black_box
+from services.cloud_api import storage as cloud_storage
+from services.render_worker import worker as render_worker
 
 
 def test_multi_tenant_s3_isolation_and_sql_migration() -> None:
-    sql = Path("services/cloud-api/db/migrations/0001_initial_schema.sql").read_text(encoding="utf-8")
+    sql = Path("services/cloud_api/db/migrations/0001_initial_schema.sql").read_text(encoding="utf-8")
     for tbl in (
         "tenants", "orgs", "users", "roles", "drones", "creator_style_profiles",
         "missions", "bundles", "segments", "reels", "consent_ledger", "audit_ledger",
@@ -27,8 +19,8 @@ def test_multi_tenant_s3_isolation_and_sql_migration() -> None:
     ):
         assert tbl in sql
 
-    mod = _load_mod("cloud_storage", "services/cloud-api/storage.py")
-    store = mod.TenantIsolatedS3Store(  # type: ignore[attr-defined]
+    mod = cloud_storage
+    store = mod.TenantIsolatedS3Store(
         bucket="reelme-media",
         kms_key_id="kms-prod-1",
         endpoint_base="https://s3.example.test",
@@ -45,8 +37,8 @@ def test_multi_tenant_s3_isolation_and_sql_migration() -> None:
 
 
 def test_render_worker_idempotency_retry_dlq_and_auto_refund() -> None:
-    mod = _load_mod("render_worker", "services/render-worker/worker.py")
-    q = mod.AsyncRenderQueue(max_attempts=3)  # type: ignore[attr-defined]
+    mod = render_worker
+    q = mod.AsyncRenderQueue(max_attempts=3)
 
     j1, is_new1 = q.submit(
         idempotency_key="idem_ok", tenant_id="t1", bundle_id="b1", preset_id="horizon_flip", platform_id="tiktok"
@@ -84,8 +76,8 @@ def test_render_worker_idempotency_retry_dlq_and_auto_refund() -> None:
 
 
 def test_black_box_ledger_reconstruction_and_tamper_detection() -> None:
-    mod = _load_mod("black_box", "infra/observability/black_box.py")
-    ledger = mod.FlightBlackBoxLedger()  # type: ignore[attr-defined]
+    mod = black_box
+    ledger = mod.FlightBlackBoxLedger()
     stages = [
         "pilot_auth", "preflight_attestation", "prompt_received",
         "llm_response", "policy_hash", "guardrail_decision",

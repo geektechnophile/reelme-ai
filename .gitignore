@@ -15,10 +15,16 @@ node_modules/
 dist/
 apps/operator-pwa/coverage/
 
+# Reel Studio local artifacts
+.reel_studio/
+
 # Secrets / Local TLS
 infra/tls/*.pem
 infra/tls/*.key
+infra/tls/*.crt
+infra/tls/*.srl
 *.env
+.env
 .env.*
 !.env.example
 
@@ -28,6 +34,12 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Supply-chain / CI artifacts
+.audit-requirements.txt
+sbom-requirements.txt
+sbom.cdx.json
+pip-audit.json
+
 # Runtime / Sim artifacts
 *.bag
 *.db3
@@ -35,3 +47,6 @@ Thumbs.db
 *.mkv
 *.insv
 sim/logs/
+
+# start.sh / stop.sh runtime state (pid, port, log)
+.run/

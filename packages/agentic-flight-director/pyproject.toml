@@ -7,6 +7,7 @@ dependencies = [
   "drone-contracts",
   "drone-safety-guardrails",
   "flight-skill-library",
+  "regulated-robotics-reliability-kit",
   "pydantic>=2.9,<3",
 ]
 

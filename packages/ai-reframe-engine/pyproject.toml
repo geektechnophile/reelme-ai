@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "IMU-leveled spherical-to-9:16 reframer, 5-stage YAML polish engine, 6 signature presets & platform export matrix."
 requires-python = ">=3.11"
 dependencies = [
+  "regulated-robotics-reliability-kit",
   "numpy>=1.26",
   "pydantic>=2.7",
   "pyyaml>=6.0",

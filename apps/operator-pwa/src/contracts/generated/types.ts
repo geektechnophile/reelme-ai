@@ -2,6 +2,17 @@
 export const CONTRACT_SCHEMA_VERSION = "1.1.0";
 export const API_PROTOCOL_PREFIX = "/v1";
 
+export interface PreflightAttestation {
+  "schema_version"?: string;
+  "attestation_id": string;
+  "passed": boolean;
+  "blocking_items"?: Array<string>;
+  "summary_card_status": "GREEN" | "FIX_1_ITEM" | "NO_GO";
+  "summary_message": string;
+  "digest_sha256": string;
+  "issued_utc_ns": number;
+}
+
 export type AltitudeDatum = "AMSL_WGS84" | "AMSL_EGM96" | "AGL_RANGEFINDER" | "AGL_DEM_FUSED" | "REL_HOME";
 
 export type ArbiterMode = "BOOT" | "IDLE" | "AUTO_FOLLOW" | "AGENT_CHOREOGRAPHY" | "MANUAL" | "OBSTACLE_AVOID" | "VIO_LOCAL_NAV" | "HOVER" | "RTH" | "EMERGENCY_LAND" | "ESTOP";

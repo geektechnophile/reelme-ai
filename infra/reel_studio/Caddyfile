@@ -1,0 +1,28 @@
+# TLS termination for the reel studio slice.
+#
+# The phone's camera API (getUserMedia) only runs in a secure context, so the capture page is
+# unusable over plain HTTP except on localhost. Caddy gets a certificate automatically.
+#
+#   sudo cp infra/reel_studio/Caddyfile /etc/caddy/Caddyfile
+#   sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#
+# Replace studio.example.com and the admin email before use.
+
+{
+	email ops@example.com
+}
+
+studio.example.com {
+	encode zstd gzip
+
+	# Chunks are uploaded one at a time (48 MiB cap in the app). Caddy imposes no request body
+	# limit by default, so nothing extra is needed here. If you front this with nginx instead,
+	# set `client_max_body_size 64m;` and raise `proxy_read_timeout` to >= 60s — the defaults
+	# (1 MiB, 60s) break the very first chunk on mobile data.
+	reverse_proxy 127.0.0.1:8099
+
+	log {
+		output file /var/log/caddy/reel-studio.log
+		format json
+	}
+}

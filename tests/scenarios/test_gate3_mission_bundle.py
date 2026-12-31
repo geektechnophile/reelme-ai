@@ -23,6 +23,22 @@ from mission_bundle_sdk import (
     slerp_quaternion,
 )
 
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _workspace_env() -> dict[str, str]:
+    """Environment for child processes that must import the workspace packages.
+
+    Uses ``packages/*/src`` explicitly so the test is reproducible without an editable
+    install (``uv sync``), and keeps the inherited environment for everything else.
+    """
+    src_dirs = [str(path) for path in sorted((_REPO_ROOT / "packages").glob("*/src"))]
+    inherited = os.environ.get("PYTHONPATH", "")
+    parts = [str(_REPO_ROOT), *src_dirs]
+    if inherited:
+        parts.append(inherited)
+    return {**os.environ, "PYTHONPATH": os.pathsep.join(parts)}
+
 
 def _ctx() -> ExecutionContext:
     return ExecutionContext(
@@ -130,6 +146,7 @@ time.sleep(30)
         [sys.executable, "-c", script],
         stdout=subprocess.PIPE,
         text=True,
+        env=_workspace_env(),
     )
     assert proc.stdout is not None
     line = proc.stdout.readline().strip()

@@ -6,7 +6,7 @@
 **Source Documents:**
 - `docs/drone_reel_me_brd.md` (v2.1)
 - `docs/drone_reel_me_hld.md` (v2.1)
-- `docs/drone_reel_me_15_sprints_lld_plan.md` (v2.1)
+- `docs/drone_reel_me_16_sprints_lld_plan.md` (v2.1)
 
 ## Audit Summary
 - **Total Business Requirements:** 32 (`BR-01`–`BR-32`)

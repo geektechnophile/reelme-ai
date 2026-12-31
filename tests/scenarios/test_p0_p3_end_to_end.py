@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from services.cloud_api import persistence as cloud_persistence
 from services.companion.runtime import CompanionRuntime
 from services.gateway.app import create_gateway_app
 from services.gateway.auth import Role, issue_jwt
@@ -131,7 +132,7 @@ def test_link_emulator_burst_blackout_and_tc_netem() -> None:
 
 
 def test_sqlite_durable_store_rls_idempotency_dlq_and_sigkill_durability(tmp_path: Path) -> None:
-    mod = _load("cloud_persistence", Path("services/cloud-api/persistence.py"))
+    mod = cloud_persistence
     db_file = tmp_path / "cloud.db"
     store = mod.SqliteCloudStore(db_file)
     j1, created1 = store.submit_job(

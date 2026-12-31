@@ -6,9 +6,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel
+# Standalone-friendly: works whether the workspace packages are installed
+# (`uv sync --all-packages`) or the script is run straight from a checkout.
+for _src in sorted((Path(__file__).resolve().parents[2] / "packages").glob("*/src")):
+    if str(_src) not in sys.path:
+        sys.path.insert(0, str(_src))
 
-from drone_contracts import (
+from pydantic import BaseModel  # noqa: E402
+
+from drone_contracts import (  # noqa: E402
     CONTRACT_SCHEMA_VERSION,
     ActionEvent,
     AirspaceSlotReservation,
@@ -20,6 +26,7 @@ from drone_contracts import (
     FlightPlan,
     GuardrailDecision,
     MissionBundleManifest,
+    PreflightAttestation,
     SafetyEvent,
     SafetyProfile,
     SubjectSelection,
@@ -28,6 +35,7 @@ from drone_contracts import (
 )
 
 ROOT_MODELS: list[type[BaseModel]] = [
+    PreflightAttestation,
     TelemetryFrame,
     VelocityCommand,
     SafetyEvent,

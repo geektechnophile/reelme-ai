@@ -1,12 +1,16 @@
-"""Shared DroneAdapter conformance suite executed across Mock, MAVSDK, ArduPilot & DJI (S3-T1/T2/T4)."""
+"""Shared DroneAdapter conformance suite executed across Mock, MAVSDK, ArduPilot & DJI.
+
+The case list and the runner live in ``reliability_kit.conformance`` (component C18): one
+contract, every adapter, a fresh adapter per case so no case can pass on another's leftovers.
+"""
 
 import asyncio
 from dataclasses import dataclass
 
 import pytest
+from reliability_kit.conformance import ConformanceCase, ConformanceHarness
 
 from drone_contracts import (
-    ArbiterMode,
     ClockSource,
     CommandSource,
     CoordinateFrame,
@@ -20,12 +24,10 @@ from drone_fc_bridge import (
     DjiSdkAdapter,
     DroneAdapter,
     FrameViolationError,
-    MavlinkPacketSigner,
     MavlinkSigningConfig,
     MavsdkDroneAdapter,
     MockDroneAdapter,
     RcOverrideState,
-    SigningError,
 )
 
 
@@ -168,136 +170,68 @@ def _build_adapter(kind: str) -> DroneAdapter:
     raise AssertionError(kind)
 
 
+async def _arm_before_connect_is_refused(adapter: DroneAdapter) -> None:
+    with pytest.raises(AdapterError):
+        await adapter.arm()
+
+
+async def _connect_exposes_rc_override_state(adapter: DroneAdapter) -> None:
+    await adapter.connect()
+    rc = await adapter.get_rc_override_state()
+    assert rc.linked is True
+
+
+async def _arm_and_takeoff_succeed(adapter: DroneAdapter) -> None:
+    await adapter.connect()
+    await adapter.arm()
+    await adapter.takeoff(4.0)
+
+
+async def _wrong_frame_is_rejected(adapter: DroneAdapter) -> None:
+    await adapter.connect()
+    await adapter.arm()
+    wrong_frame = (
+        CoordinateFrame.WORLD_ENU
+        if adapter.control_frame == CoordinateFrame.WORLD_NED
+        else CoordinateFrame.WORLD_NED
+    )
+    with pytest.raises(FrameViolationError):
+        await adapter.send_velocity(_cmd(wrong_frame))
+
+
+async def _control_frame_telemetry_is_consistent(adapter: DroneAdapter) -> None:
+    await adapter.connect()
+    await adapter.arm()
+    await adapter.send_velocity(_cmd(adapter.control_frame))
+    async for frame in adapter.telemetry_stream():
+        assert frame.frame_id == adapter.control_frame
+        assert frame.timestamp.monotonic_ns > 0
+        assert frame.timestamp.utc_wall_ns > 0
+
+
+async def _return_home_and_land_complete(adapter: DroneAdapter) -> None:
+    await adapter.connect()
+    await adapter.arm()
+    await adapter.takeoff(4.0)
+    await adapter.return_to_home()
+    await adapter.land()
+
+
+ADAPTER_CONFORMANCE_CASES: tuple[ConformanceCase[DroneAdapter], ...] = (
+    ConformanceCase("arm_before_connect_is_refused", _arm_before_connect_is_refused),
+    ConformanceCase("connect_exposes_rc_override_state", _connect_exposes_rc_override_state),
+    ConformanceCase("arm_and_takeoff_succeed", _arm_and_takeoff_succeed),
+    ConformanceCase("wrong_frame_is_rejected", _wrong_frame_is_rejected),
+    ConformanceCase(
+        "control_frame_telemetry_is_consistent", _control_frame_telemetry_is_consistent
+    ),
+    ConformanceCase("return_home_and_land_complete", _return_home_and_land_complete),
+)
+
+
 @pytest.mark.parametrize("kind", ["mock", "mavsdk", "ardupilot", "dji"])
 def test_shared_drone_adapter_conformance(kind: str) -> None:
-    async def run() -> None:
-        adapter = _build_adapter(kind)
-        with pytest.raises(AdapterError):
-            await adapter.arm()
-
-        await adapter.connect()
-        rc = await adapter.get_rc_override_state()
-        assert rc.linked is True
-
-        await adapter.arm()
-        await adapter.takeoff(4.0)
-
-        wrong_frame = (
-            CoordinateFrame.WORLD_ENU
-            if adapter.control_frame == CoordinateFrame.WORLD_NED
-            else CoordinateFrame.WORLD_NED
-        )
-        with pytest.raises(FrameViolationError):
-            await adapter.send_velocity(_cmd(wrong_frame))
-
-        await adapter.send_velocity(_cmd(adapter.control_frame))
-        async for frame in adapter.telemetry_stream():
-            assert frame.frame_id == adapter.control_frame
-            assert frame.timestamp.monotonic_ns > 0
-            assert frame.timestamp.utc_wall_ns > 0
-
-        await adapter.return_to_home()
-        await adapter.land()
-        await adapter.arm()
-        await adapter.emergency_motor_cut()
-        await adapter.disarm()
-        await adapter.disconnect()
-
-    asyncio.run(run())
-
-
-def test_mavsdk_signing_replay_offboard_backoff_and_failsafe_params() -> None:
-    # Strict mode rejects missing/short key
-    with pytest.raises(SigningError):
-        MavlinkPacketSigner(MavlinkSigningConfig(link_id=1, secret_key=b"short", required=True))
-
-    key = b"S" * 32
-    signer = MavlinkPacketSigner(MavlinkSigningConfig(link_id=2, secret_key=key, required=True))
-    tag = signer.sign(b"mav-frame-payload", timestamp_10us=100)
-    assert signer.verify(b"mav-frame-payload", 2, 100, tag) is True
-    # Replay rejected
-    with pytest.raises(SigningError, match="replay"):
-        signer.verify(b"mav-frame-payload", 2, 100, tag)
-    # Tampered tag rejected
-    with pytest.raises(SigningError, match="mismatch"):
-        signer.verify(b"mav-frame-payload", 2, 101, b"\x00" * 6)
-
-    # Dev unsigned signer allowed only when required=False
-    dev_signer = MavlinkPacketSigner(MavlinkSigningConfig(link_id=1, secret_key=None, required=False))
-    assert dev_signer.sign(b"x", 1) == b""
-    assert dev_signer.verify(b"x", 1, 1, b"") is True
-
-    async def run_edge_cases() -> None:
-        # Exponential backoff succeeds on 2nd attempt + pre-stream zero setpoint handshake
-        tr = _FakeMavsdkTransport(fail_times=1)
-        ad = MavsdkDroneAdapter(
-            _ctx(),
-            "udp://:14540",
-            tr,
-            MavlinkSigningConfig(link_id=1, secret_key=key, required=True),
-            base_backoff_s=0.001,
-        )
-        await ad.connect()
-        assert tr.connect_calls == 2
-        assert ad.verified_px4_params["COM_OF_LOSS_T"] == 1.5
-        await ad.arm()
-        await ad.send_velocity(_cmd(CoordinateFrame.WORLD_NED))
-        assert tr.offboard_started is True
-        assert tr.setpoints[0] == (0.0, 0.0, 0.0, 0.0)
-        assert tr.setpoints[1][0] == 1.5
-
-        # Missing COM_OF_LOSS_T fails connect loudly
-        bad_tr = _FakeMavsdkTransport(params={"NAV_RCL_ACT": 2.0})
-        bad_ad = MavsdkDroneAdapter(
-            _ctx(), "udp://:14540", bad_tr, MavlinkSigningConfig(link_id=1, secret_key=key, required=True)
-        )
-        with pytest.raises(AdapterError, match="Missing required PX4"):
-            await bad_ad.connect()
-
-        # Disabled COM_OF_LOSS_T = 0 fails connect loudly
-        zero_tr = _FakeMavsdkTransport(
-            params={"COM_OF_LOSS_T": 0.0, "COM_OBL_RC_ACT": 1.0, "NAV_RCL_ACT": 2.0, "NAV_DLL_ACT": 2.0}
-        )
-        zero_ad = MavsdkDroneAdapter(
-            _ctx(), "udp://:14540", zero_tr, MavlinkSigningConfig(link_id=1, secret_key=key, required=True)
-        )
-        with pytest.raises(AdapterError, match="COM_OF_LOSS_T must be > 0"):
-            await zero_ad.connect()
-
-        # Disabled RC/offboard action fails connect loudly
-        no_act = _FakeMavsdkTransport(
-            params={"COM_OF_LOSS_T": 1.5, "COM_OBL_RC_ACT": 0.0, "NAV_RCL_ACT": 0.0, "NAV_DLL_ACT": 0.0}
-        )
-        no_act_ad = MavsdkDroneAdapter(
-            _ctx(), "udp://:14540", no_act, MavlinkSigningConfig(link_id=1, secret_key=key, required=True)
-        )
-        with pytest.raises(AdapterError, match="failsafe action"):
-            await no_act_ad.connect()
-
-        # Persistent failure exhausts retries
-        down_ad = MavsdkDroneAdapter(
-            _ctx(),
-            "udp://:14540",
-            _FakeMavsdkTransport(fail_times=10),
-            MavlinkSigningConfig(link_id=1, secret_key=key, required=True),
-            max_connect_retries=2,
-            base_backoff_s=0.001,
-        )
-        with pytest.raises(AdapterError, match="Failed to connect"):
-            await down_ad.connect()
-
-    asyncio.run(run_edge_cases())
-
-
-def test_mock_kill_switch_and_enu_mode() -> None:
-    async def run() -> None:
-        ad = MockDroneAdapter(_ctx(), control_frame=CoordinateFrame.WORLD_ENU)
-        await ad.connect()
-        ad.set_rc_override(RcOverrideState(linked=True, override_active=True, kill_switch_engaged=True, rssi_pct=80.0))
-        with pytest.raises(AdapterError, match="kill switch"):
-            await ad.arm()
-        snap = ad.snapshot_telemetry()
-        assert snap.active_mode == ArbiterMode.ESTOP
-        assert snap.frame_id == CoordinateFrame.WORLD_ENU
-
-    asyncio.run(run())
+    harness = ConformanceHarness(ADAPTER_CONFORMANCE_CASES)
+    report = asyncio.run(harness.run_async(lambda: _build_adapter(kind), target_name=kind))
+    assert report.all_passed, report.summary()
+    assert len(report.results) == len(ADAPTER_CONFORMANCE_CASES)

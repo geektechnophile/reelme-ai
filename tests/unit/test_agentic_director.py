@@ -324,7 +324,8 @@ def test_pii_spy_negotiation_audit_repair_fallback_and_30s_llm_hang_isolation() 
 
     asyncio.run(run())
 
-    cb = CircuitBreaker(failure_threshold=2, cooldown_s=10.0)
+    # Canonical breaker from the reliability kit (single implementation platform-wide).
+    cb = CircuitBreaker(name="cloud_llm", failure_threshold=2, reset_timeout_s=10.0)
     cb.record_failure(1.0)
     assert not cb.is_open(2.0)
     cb.record_failure(2.0)
