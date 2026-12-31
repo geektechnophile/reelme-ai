@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import secrets
+import shutil
 import threading
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -237,6 +238,14 @@ class CaptureStore:
 
     def source_path(self, session_id: str) -> Path:
         return self._dir(session_id) / "source.webm"
+
+    def delete(self, session_id: str) -> bool:
+        """Remove a capture and its parts. Rendered reels keep their own MP4."""
+        directory = self._dir(session_id)
+        if not directory.exists():
+            return False
+        shutil.rmtree(directory, ignore_errors=True)
+        return True
 
     def list_sessions(self) -> list[SessionState]:
         sessions: list[SessionState] = []

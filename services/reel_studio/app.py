@@ -1,9 +1,12 @@
 """FastAPI app for the capture→render→publish slice.
 
-Two surfaces, one origin (the phone records against the same host it downloads from):
+One page, two tabs, one origin (the phone records against the same host it downloads from):
 
-* ``/capture`` — phone capture page (getUserMedia, tap-to-follow, chunked upload),
-* ``/``        — studio: pick a capture, cut it into framings, render, download the reel.
+* **Live** — camera preview with numbered subject marks, chunked parallel upload;
+* **Studio** — raw captures (play/download/delete) and the cutter that renders vertical reels.
+
+``/capture`` serves the same app and opens itself on the Live tab, so a phone bookmark keeps
+working.
 
 This is deliberately **not** the multi-tenant gateway: no lease, no preflight, no billing. It is
 the fastest honest path from a phone lens to a downloadable 1080x1920 reel; auth is a single
@@ -222,6 +225,30 @@ def create_studio_app(settings: StudioSettings | None = None) -> FastAPI:
         except FfmpegUnavailable as error:  # pragma: no cover - guarded above
             raise HTTPException(status_code=503, detail=str(error)) from error
 
+    @app.get("/v1/sessions/{session_id}/source")
+    def capture_source(session_id: str) -> Response:
+        """The raw take, playable and seekable straight from the studio (Range supported)."""
+        try:
+            state = store.get(session_id)
+        except CaptureStoreError as error:
+            raise _handle(error) from error
+        source = store.source_path(session_id)
+        if not state.finalized or not source.exists():
+            raise HTTPException(status_code=409, detail="capture is not finalized yet")
+        return FileResponse(
+            source, media_type="video/webm", filename=f"{session_id}.webm"
+        )
+
+    @app.delete("/v1/sessions/{session_id}", dependencies=[Depends(require_token)])
+    def delete_capture(session_id: str) -> JSONResponse:
+        try:
+            store.get(session_id)
+        except CaptureStoreError as error:
+            raise _handle(error) from error
+        if not store.delete(session_id):
+            raise HTTPException(status_code=404, detail="unknown capture")
+        return JSONResponse({"deleted": session_id})
+
     # ------------------------------------------------------------------ reels
     @app.post("/v1/reels", response_model=ReelResponse, status_code=202,
               dependencies=[Depends(require_token)])
@@ -296,7 +323,8 @@ def create_studio_app(settings: StudioSettings | None = None) -> FastAPI:
 
     @app.get("/capture", include_in_schema=False)
     def capture_page() -> Response:
-        return _page("capture.html")
+        # One page, two tabs: the app opens itself on the Live tab for this URL.
+        return _page("index.html")
 
     @app.get("/static/{name}", include_in_schema=False)
     def static_asset(name: str) -> Response:

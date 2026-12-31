@@ -66,6 +66,43 @@ def test_ui_pages_and_static_assets_are_served(studio: TestClient) -> None:
     assert studio.get("/static/../app.py").status_code in (400, 404)
 
 
+def test_ui_is_one_page_with_live_and_studio_tabs(studio: TestClient) -> None:
+    page = studio.get("/")
+    assert page.status_code == 200
+    body = page.text
+    assert 'data-tab="live"' in body and 'data-tab="studio"' in body
+    assert 'id="preview"' in body and 'id="marks"' in body   # live tab: stream + marking overlay
+    assert 'id="raw-list"' in body and 'id="reels"' in body  # studio tab: raw + reels
+    capture = studio.get("/capture")
+    assert capture.status_code == 200
+    assert capture.text == body  # the phone URL opens the same app (Live tab)
+
+
+def test_raw_capture_streams_seekably_and_can_be_deleted(
+    studio: TestClient, source: Path
+) -> None:
+    session_id = upload_capture(studio, source)
+    raw = studio.get(f"/v1/sessions/{session_id}/source")
+    assert raw.status_code == 200
+    assert raw.headers["content-type"] == "video/webm"
+    assert len(raw.content) == len(source.read_bytes())
+    ranged = studio.get(
+        f"/v1/sessions/{session_id}/source", headers={"Range": "bytes=0-1023"}
+    )
+    assert ranged.status_code == 206
+    assert ranged.headers["content-range"].startswith("bytes 0-1023/")
+
+    assert studio.delete(f"/v1/sessions/{session_id}").status_code == 200
+    assert studio.get(f"/v1/sessions/{session_id}").status_code == 404
+    assert studio.get(f"/v1/sessions/{session_id}/source").status_code == 404
+    assert studio.delete(f"/v1/sessions/{session_id}").status_code == 404
+
+
+def test_unfinalized_capture_has_no_stream(studio: TestClient) -> None:
+    session_id = studio.post("/v1/sessions", json={}).json()["id"]
+    assert studio.get(f"/v1/sessions/{session_id}/source").status_code == 409
+
+
 def test_capture_upload_flow_probes_the_source(studio: TestClient, source: Path) -> None:
     session_id = upload_capture(studio, source)
     session = studio.get(f"/v1/sessions/{session_id}").json()

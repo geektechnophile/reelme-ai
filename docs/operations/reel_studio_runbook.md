@@ -155,9 +155,10 @@ Then the functional loop (this is exactly the sequence run against the live serv
 | 3 | `POST /v1/sessions/{id}/finalize` | `200`, `duration_s`, `width`, `height`, `has_audio` |
 | 4 | `POST /v1/reels` with 3 cuts | `202` + `reel_…` id |
 | 5 | `GET /v1/reels/{id}` polled | `rendering` → `ready` in ~1× the reel duration |
-| 6 | `GET /v1/reels/{id}/video` | `200`, `video/mp4`, ~300 KB per second of reel |
-| 7 | Open `$BASE/` on a laptop | reel plays, poster shown, download works |
-| 8 | Open `$BASE/capture` **on a phone**, allow camera | live preview, tap-to-lock, red dot |
+| 6 | `GET /v1/sessions/{id}/source` | `200`, `video/webm`, `206` on a `Range:` request |
+| `GET /v1/reels/{id}/video` | `200`, `video/mp4`, ~300 KB per second of reel |
+| 7 | Open `$BASE/` on a laptop → **Studio** tab | raw take plays (seekable), reel plays, download works |
+| 8 | Open `$BASE/capture` **on a phone** → **Live** tab | live preview, tap drops numbered marks with coordinates, REC badge, chunk counter climbs |
 
 Steps 1–6 measured here: an 8 s 1280×720 source uploaded as 3 chunks, finalized at 8.01 s,
 rendered in **8.05 s** to a **1080×1920, 8.0 s, 2.49 MB** reel with a burned-in caption.
