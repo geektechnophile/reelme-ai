@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { MarkOverlay } from "../components/MarkOverlay";
 import { MarkPanel } from "../components/MarkPanel";
 import { StatsPanel } from "../components/StatsPanel";
+import { useBroadcast } from "../hooks/useBroadcast";
 import { useCapture } from "../hooks/useCapture";
 
 interface Props {
@@ -13,6 +14,8 @@ export function LiveTab({ onFinished }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const { stats, marks, error, ensureCamera, markFromEvent, clearMarks, start, stop } =
     useCapture(videoRef);
+  const broadcasting = stats.state === "recording";
+  const { stats: broadcast } = useBroadcast(videoRef, stats.sessionId, broadcasting);
 
   useEffect(() => {
     void ensureCamera().catch(() => {
@@ -64,6 +67,17 @@ export function LiveTab({ onFinished }: Props) {
           Tap the person you are following. Each tap drops a numbered mark on that subject; the
           marks travel with the take and steer the virtual-camera crop when you cut the reel.
         </p>
+
+        {broadcasting && stats.sessionId && (
+          <div className="watch-link">
+            <span className="badge ok">relaying {broadcast.frames} frames</span>
+            <a href={`/?watch=${stats.sessionId}`} target="_blank" rel="noreferrer">
+              watch on another device ↗
+            </a>
+            {broadcast.error && <span className="hint error">{broadcast.error}</span>}
+          </div>
+        )}
+
         {error && <p className="error" role="alert">{error}</p>}
       </div>
 

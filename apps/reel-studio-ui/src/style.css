@@ -214,3 +214,15 @@ progress { width: 100%; height: 8px; }
 .render-row progress { max-width: 160px; }
 .banner { padding: 10px 14px; border: 1px solid #4c1d24; border-radius: 10px; background: #2a1216; }
 @media (max-width: 860px) { .form-row { grid-template-columns: 1fr; } }
+
+/* ─────────────────────────── live relay / viewer ────────────────────────── */
+.watch-link { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.viewer { max-width: 520px; }
+.viewer-frame { position: relative; width: 100%; aspect-ratio: 9 / 16; background: #000;
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; }
+.viewer-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.viewer-badge { position: absolute; top: 10px; left: 10px; font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: rgba(11,13,18,0.75); }
+.viewer-badge.ok { color: #06251a; background: var(--ok); }
+.viewer-badge.warn { color: #2a1d00; background: var(--warn); }
+.viewer-title { font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }

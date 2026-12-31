@@ -17,6 +17,7 @@ DEFAULT_UI_DIST = Path(__file__).resolve().parents[2] / "apps" / "reel-studio-ui
 DEFAULT_CHUNK_SECONDS = 2.0
 DEFAULT_MAX_CHUNK_BYTES = 48 * 1024 * 1024
 DEFAULT_MAX_SESSION_BYTES = 8 * 1024 * 1024 * 1024
+DEFAULT_MAX_FRAME_BYTES = 1024 * 1024
 DEFAULT_PORT = 8099
 
 
@@ -48,25 +49,33 @@ class StudioSettings:
     chunk_seconds: float = DEFAULT_CHUNK_SECONDS
     max_chunk_bytes: int = DEFAULT_MAX_CHUNK_BYTES
     max_session_bytes: int = DEFAULT_MAX_SESSION_BYTES
+    max_frame_bytes: int = DEFAULT_MAX_FRAME_BYTES
     token: str | None = None
     ffmpeg_path: str | None = None
     render_timeout_s: float = 900.0
     ui_dist: Path = DEFAULT_UI_DIST
+    tls_cert: Path | None = None
+    tls_key: Path | None = None
 
     @classmethod
     def from_env(cls) -> StudioSettings:
         token = os.environ.get("REEL_STUDIO_TOKEN", "").strip() or None
         ffmpeg = os.environ.get("REEL_STUDIO_FFMPEG", "").strip() or None
         ui_dist = os.environ.get("REEL_STUDIO_UI_DIST", "").strip()
+        tls_cert = os.environ.get("REEL_STUDIO_TLS_CERT", "").strip()
+        tls_key = os.environ.get("REEL_STUDIO_TLS_KEY", "").strip()
         return cls(
             data_dir=Path(os.environ.get("REEL_STUDIO_DATA", str(DEFAULT_DATA_DIR))).expanduser(),
             chunk_seconds=_env_float("REEL_STUDIO_CHUNK_SECONDS", DEFAULT_CHUNK_SECONDS),
             max_chunk_bytes=_env_int("REEL_STUDIO_MAX_CHUNK_BYTES", DEFAULT_MAX_CHUNK_BYTES),
             max_session_bytes=_env_int("REEL_STUDIO_MAX_SESSION_BYTES", DEFAULT_MAX_SESSION_BYTES),
+            max_frame_bytes=_env_int("REEL_STUDIO_MAX_FRAME_BYTES", DEFAULT_MAX_FRAME_BYTES),
             token=token,
             ffmpeg_path=ffmpeg,
             render_timeout_s=_env_float("REEL_STUDIO_RENDER_TIMEOUT_S", 900.0),
             ui_dist=Path(ui_dist).expanduser() if ui_dist else DEFAULT_UI_DIST,
+            tls_cert=Path(tls_cert).expanduser() if tls_cert else None,
+            tls_key=Path(tls_key).expanduser() if tls_key else None,
         )
 
     def ensure_dirs(self) -> None:

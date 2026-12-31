@@ -14,6 +14,7 @@ import os
 import secrets
 import shutil
 import threading
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -86,11 +87,19 @@ def _new_session_id() -> str:
 class CaptureStore:
     """Filesystem-backed capture sessions: `sessions/<id>/parts/*.bin` + `session.json`."""
 
-    def __init__(self, root: Path, *, max_chunk_bytes: int, max_session_bytes: int) -> None:
+    def __init__(
+        self,
+        root: Path,
+        *,
+        max_chunk_bytes: int,
+        max_session_bytes: int,
+        max_frame_bytes: int = 1024 * 1024,
+    ) -> None:
         self._root = root
         self._root.mkdir(parents=True, exist_ok=True)
         self._max_chunk_bytes = max_chunk_bytes
         self._max_session_bytes = max_session_bytes
+        self._max_frame_bytes = max_frame_bytes
         self._lock = threading.Lock()
 
     def _dir(self, session_id: str) -> Path:
@@ -238,6 +247,38 @@ class CaptureStore:
 
     def source_path(self, session_id: str) -> Path:
         return self._dir(session_id) / "source.webm"
+
+    def frame_path(self, session_id: str) -> Path:
+        return self._dir(session_id) / "frame.jpg"
+
+    def put_frame(self, session_id: str, data: bytes) -> float:
+        """Store the newest preview frame for a live session; returns its age (0s).
+
+        Preview frames are a *relay*, not an artifact: one file, overwritten in place, so a viewer
+        polling it always gets the latest frame and nothing accumulates on disk.
+        """
+        if not data:
+            raise IncompleteCapture("empty frame")
+        if len(data) > self._max_frame_bytes:
+            raise SizeLimitExceeded(
+                f"frame of {len(data)} bytes exceeds the {self._max_frame_bytes} byte limit"
+            )
+        with self._lock:
+            meta = self._read_metadata(session_id)
+            if meta.get("finalized"):
+                raise SessionFinalized(session_id)
+            target = self.frame_path(session_id)
+            tmp = target.with_suffix(".jpg.tmp")
+            tmp.write_bytes(data)
+            os.replace(tmp, target)
+        return 0.0
+
+    def frame_age_ms(self, session_id: str) -> int | None:
+        path = self.frame_path(session_id)
+        if not path.exists():
+            return None
+        age = max(0.0, time.time() - path.stat().st_mtime)
+        return int(age * 1000)
 
     def delete(self, session_id: str) -> bool:
         """Remove a capture and its parts. Rendered reels keep their own MP4."""

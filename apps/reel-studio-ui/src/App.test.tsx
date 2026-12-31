@@ -93,6 +93,13 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: /Start capture/ })).toBeTruthy();
   });
 
+  it("renders the live viewer in watch mode", async () => {
+    window.history.replaceState(null, "", "/?watch=cap_test");
+    render(<App />);
+    expect(screen.getByText(/Live view · cap_test/)).toBeTruthy();
+    expect(screen.getByText(/waiting for the first frame/)).toBeTruthy();
+  });
+
   it("opens on Live when the URL is /capture", async () => {
     window.history.replaceState(null, "", "/capture");
     render(<App />);

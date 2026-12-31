@@ -4,6 +4,8 @@ MYPY := .venv/bin/mypy
 PYTEST := .venv/bin/pytest
 UV := .venv/bin/uv
 IMAGE ?= reelme-companion
+TLS_CERT ?= infra/tls/studio.crt
+TLS_KEY ?= infra/tls/studio.key
 TAG ?= 0.2.0
 COV_PACKAGES := --cov=reliability_kit --cov=drone_contracts --cov=dynamic_config_loader --cov=drone_fc_bridge \
 	--cov=drone_failsafe_monitor --cov=drone_control_arbiter --cov=drone_safety_guardrails \
@@ -85,6 +87,12 @@ ui: ## Build the React studio UI (apps/reel-studio-ui → dist, served by the st
 
 studio: ui ## Run the reel studio slice (phone capture → vertical reel) on :8099
 	$(PYTHON) -m services.reel_studio.main
+
+cert: ## Issue a self-signed TLS cert for phone/LAN access (infra/tls/studio.{crt,key})
+	bash infra/reel_studio/dev_cert.sh
+
+studio-lan: ui ## Run the studio over HTTPS so a phone on the LAN can use its camera
+	REEL_STUDIO_TLS_CERT=$(TLS_CERT) REEL_STUDIO_TLS_KEY=$(TLS_KEY) $(PYTHON) -m services.reel_studio.main
 
 run: ## Run the gateway from source (config is validated before the socket opens)
 	$(PYTHON) -m services.gateway.main

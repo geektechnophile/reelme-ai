@@ -21,6 +21,8 @@ apps/operator-pwa/coverage/
 # Secrets / Local TLS
 infra/tls/*.pem
 infra/tls/*.key
+infra/tls/*.crt
+infra/tls/*.srl
 *.env
 .env
 .env.*

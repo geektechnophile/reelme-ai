@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Self-signed TLS material so a phone on the LAN can open /capture.
+#
+# Browsers only expose getUserMedia in a secure context: https:// or http://localhost.
+# A phone hitting http://192.168.x.x gets no camera, full stop. This script issues a cert whose
+# SANs include localhost, 127.0.0.1 and every LAN IPv4 of this machine, so
+# https://<lan-ip>:8099 works after accepting the one-time browser warning.
+#
+#   bash infra/reel_studio/dev_cert.sh         # writes infra/tls/studio.{crt,key}
+#   make cert && make studio-lan               # same thing, then start HTTPS
+#
+# For production use a real certificate (see infra/reel_studio/Caddyfile) — this is a dev aid.
+set -euo pipefail
+
+OUT_DIR="${1:-infra/tls}"
+DAYS="${TLS_DAYS:-365}"
+CERT="$OUT_DIR/studio.crt"
+KEY="$OUT_DIR/studio.key"
+
+mkdir -p "$OUT_DIR"
+
+mapfile -t LAN_IPS < <(
+	{
+		ip -4 route get 192.0.2.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1)}'
+		hostname -I 2>/dev/null | tr ' ' '\n'
+	} | grep -E '^[0-9]+(\.[0-9]+){3}$' | grep -v '^127\.' | sort -u
+)
+
+SANS="DNS:localhost,IP:127.0.0.1"
+for ip in "${LAN_IPS[@]:-}"; do
+	[[ -n "$ip" ]] && SANS="$SANS,IP:$ip"
+done
+
+echo "issuing self-signed certificate"
+echo "  subject : CN=reel-studio.local"
+echo "  SANs    : $SANS"
+echo "  validity: $DAYS days"
+
+openssl req -x509 -nodes -newkey rsa:2048 -sha256 -days "$DAYS" \
+	-keyout "$KEY" -out "$CERT" \
+	-subj "/CN=reel-studio.local/O=Reel Studio dev" \
+	-addext "subjectAltName=$SANS" 2>/dev/null
+
+chmod 600 "$KEY"
+chmod 644 "$CERT"
+
+echo "wrote $CERT and $KEY"
+echo
+echo "start the studio with TLS:"
+echo "  REEL_STUDIO_TLS_CERT=$CERT REEL_STUDIO_TLS_KEY=$KEY make studio-lan"
+echo
+echo "on the phone (same Wi-Fi):"
+for ip in "${LAN_IPS[@]:-}"; do
+	[[ -n "$ip" ]] && echo "  https://$ip:8099/capture"
+done
+echo "accept the certificate warning once, then allow camera access."

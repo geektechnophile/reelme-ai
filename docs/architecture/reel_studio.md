@@ -15,7 +15,8 @@ REEL_STUDIO_DATA=/var/reel-studio REEL_STUDIO_TOKEN=… make studio
 ```
 
 `/capture` must be opened over **HTTPS** (or `localhost`) — browsers refuse `getUserMedia`
-otherwise. The page explains this if the camera is blocked.
+otherwise. For local/LAN use: `make cert && make studio-lan` (self-signed cert with this machine's
+LAN IPs as SANs, HTTPS straight from uvicorn). See the runbook §4 for the phone-side trust steps.
 
 ## The UI: a React app with two tabs
 
@@ -44,6 +45,11 @@ trail between marks; the list under the preview keeps every mark with its timest
 column shows the current mark, camera raster/device, session id, recording state, codec, chunks
 uploaded, bytes and pending uploads. Marks are created against the **source frame**, not the CSS
 box, so they survive any screen size.
+
+**Live relay (second screen).** While recording, the Live tab pushes a 720p JPEG every 250 ms to
+`PUT /v1/sessions/{id}/frame`; `GET /v1/sessions/{id}/frame` serves the newest one with
+`Cache-Control: no-store` and an `X-Frame-Age-Ms` header, and `/?watch=<session>` polls it at
+~4 fps. One file, overwritten in place — frames never accumulate and never become the artifact.
 
 **Tab 2 — Studio.** Raw captures first: each card plays the unedited take straight from
 `GET /v1/sessions/{id}/source` (Range-capable, so scrubbing works), with raster, duration, chunk

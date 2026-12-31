@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { LiveTab } from "./tabs/LiveTab";
 import { StudioTab } from "./tabs/StudioTab";
+import { LiveViewer } from "./components/LiveViewer";
 import { api } from "./lib/api";
 
 type Tab = "live" | "studio";
+
+/** `?watch=<session>` renders a read-only live viewer for another device. */
+function watchTarget(): string | null {
+  return new URLSearchParams(window.location.search).get("watch");
+}
 
 function initialTab(): Tab {
   const hash = window.location.hash.replace("#", "");
@@ -14,6 +20,7 @@ function initialTab(): Tab {
 
 export function App() {
   const [tab, setTab] = useState<Tab>(initialTab);
+  const [watch] = useState<string | null>(watchTarget);
   const [health, setHealth] = useState<{ ffmpeg: boolean; ffmpeg_source: string | null } | null>(
     null
   );
@@ -87,6 +94,13 @@ export function App() {
       </header>
 
       <main>
+        {watch ? (
+          <>
+            <h2 className="viewer-title">Live view · {watch}</h2>
+            <LiveViewer sessionId={watch} />
+          </>
+        ) : (
+          <>
         {error && (
           <p className="error banner" role="alert">
             {error}
@@ -98,6 +112,8 @@ export function App() {
         <section role="tabpanel" hidden={tab !== "studio"}>
           <StudioTab refreshKey={refreshKey} onError={setError} />
         </section>
+          </>
+        )}
       </main>
     </>
   );

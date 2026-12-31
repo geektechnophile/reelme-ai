@@ -86,13 +86,58 @@ Copy `infra/reel_studio/env.example` to `.env` and set at minimum `REEL_STUDIO_D
 | `REEL_STUDIO_FFMPEG` | unset | explicit ffmpeg path |
 | `REEL_STUDIO_RENDER_TIMEOUT_S` | `900` | per-ffmpeg-process timeout |
 | `REEL_STUDIO_UI_DIST` | `apps/reel-studio-ui/dist` | where the compiled UI bundle lives |
+| `REEL_STUDIO_TLS_CERT` / `_KEY` | unset (plain HTTP) | serve HTTPS directly, no reverse proxy needed |
+| `REEL_STUDIO_MAX_FRAME_BYTES` | 1 MiB | cap for one relayed preview frame |
 
 **Always set the token on anything reachable beyond localhost.** Without it, anyone who can reach
 the port can create captures and burn CPU with renders.
 
 ---
 
-## 4. TLS termination (do not skip)
+## 4. Phone on the same Wi-Fi (local live mode)
+
+This is the fastest honest path to "phone films, I watch and cut":
+
+```bash
+make cert          # self-signed cert whose SANs include this machine's LAN IPs
+make studio-lan    # HTTPS on 0.0.0.0:8099 with that cert
+```
+
+`make studio-lan` prints the exact URLs, e.g.
+
+```
+reel studio: /srv/reel-studio/data
+  this machine : https://127.0.0.1:8099/
+  phone / LAN  : https://192.168.1.42:8099/capture
+```
+
+On the phone: open that URL, accept the certificate warning **once** (Advanced → Proceed), then
+allow camera + microphone. Chrome and Safari both refuse `getUserMedia` on
+`http://<lan-ip>` — the cert is not optional, it is the difference between a camera and a black
+box. To avoid the warning entirely, install the cert as trusted:
+
+* **iOS** — AirDrop/email `infra/tls/studio.crt`, then Settings → General → VPN & Device
+  Management → install profile, then Settings → General → About → Certificate Trust Settings →
+  enable full trust.
+* **Android** — Settings → Security → Encryption & credentials → Install a certificate → CA
+  certificate → pick `studio.crt`. Chrome still shows a warning for user-installed CAs until the
+  app is restarted.
+
+**Watch it live on a second screen.** While recording, the Live tab relays a 720p JPEG preview at
+~4 fps to the server; open the link it prints (`/?watch=<session>`) on a laptop on the same
+network. That viewer is a *relay*, not a video stream: it exists so a director can see framing,
+and it never becomes the deliverable — the deliverable is the full-rate take under Raw captures.
+
+**Firewall.** Only one port is needed:
+
+```bash
+sudo ufw allow 8099/tcp        # or keep it closed and use the Caddy path in §5
+```
+
+If the phone cannot connect at all: same SSID/subnet, no "client isolation" on the AP, and no VPN
+on the phone. `curl -k https://<lan-ip>:8099/healthz` from another machine proves the host side.
+
+## 4b. TLS termination with a real certificate (do not skip in production)
 
 `/capture` needs a secure context. `http://<host>:8099` works only on `localhost`.
 
@@ -163,6 +208,7 @@ Then the functional loop (this is exactly the sequence run against the live serv
 | 4 | `POST /v1/reels` with 3 cuts | `202` + `reel_…` id |
 | 5 | `GET /v1/reels/{id}` polled | `rendering` → `ready` in ~1× the reel duration |
 | 6 | `GET /v1/sessions/{id}/source` | `200`, `video/webm`, `206` on a `Range:` request |
+| `PUT`/`GET /v1/sessions/{id}/frame` | relayed preview frame: `200` `image/jpeg`, `no-store`, `X-Frame-Age-Ms` |
 | `GET /v1/reels/{id}/video` | `200`, `video/mp4`, ~300 KB per second of reel |
 | 7 | Open `$BASE/` on a laptop | the React bundle loads (Studio tab by default); **Studio** tab plays the seekable raw take and any rendered reel |
 | 8 | Open `$BASE/capture` **on a phone** → **Live** tab | live preview, tap drops numbered marks with coordinates, REC badge, chunk counter climbs |
@@ -284,6 +330,9 @@ Mitigations, in order of preference:
 | render succeeds but video is soft | tight framing from a 1080p source | record 4K on the phone |
 | caption missing | no font found for `drawtext` | install `fonts-dejavu-core`; `resolve_font()` returns `None` silently otherwise |
 | `/` says "UI is not built" | `dist/` absent or `REEL_STUDIO_UI_DIST` wrong | run `make ui` (needs node 22 on the build host) |
+| phone shows "no camera" over LAN | page loaded over `http://<lan-ip>` | use `make cert && make studio-lan`, or the Caddy path |
+| certificate warning every visit | self-signed cert not trusted on the device | install `infra/tls/studio.crt` as a trusted CA (§4) |
+| `?watch=` view stays "waiting for frames" | the phone is not recording, or frames are older than 3 s | recording must be running; check the Live tab's relay counter |
 | UI loads, every API call 401 | `REEL_STUDIO_TOKEN` set but the browser has no token | the app reads `localStorage.reelStudio.token`; set it once in the console: `localStorage.setItem("reelStudio.token", "…")` |
 
 ---

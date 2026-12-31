@@ -131,6 +131,15 @@ export const api = {
       headers: authHeaders(),
     }),
 
+  /** Relay the newest preview frame so another device can watch the take live. */
+  putFrame: (id: string, frame: Blob) =>
+    request<{ session_id: string; bytes: number }>(`/v1/sessions/${id}/frame`, {
+      method: "PUT",
+      headers: authHeaders({ "Content-Type": "image/jpeg" }),
+      body: frame,
+    }),
+
+  frameUrl: (id: string) => `/v1/sessions/${id}/frame`,
   sourceUrl: (id: string) => `/v1/sessions/${id}/source`,
 };
 

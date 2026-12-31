@@ -115,6 +115,57 @@ def test_unfinalized_capture_has_no_stream(studio: TestClient) -> None:
     assert studio.get(f"/v1/sessions/{session_id}/source").status_code == 409
 
 
+FRAME = b"\xff\xd8\xff\xe0fake-jpeg-payload\xff\xd9"
+
+
+def test_live_frame_relay_round_trip(studio: TestClient) -> None:
+    session_id = studio.post("/v1/sessions", json={"label": "live"}).json()["id"]
+    assert studio.get(f"/v1/sessions/{session_id}/frame").status_code == 404
+
+    pushed = studio.put(
+        f"/v1/sessions/{session_id}/frame",
+        content=FRAME,
+        headers={"Content-Type": "image/jpeg"},
+    )
+    assert pushed.status_code == 200
+    assert pushed.json()["bytes"] == len(FRAME)
+
+    frame = studio.get(f"/v1/sessions/{session_id}/frame")
+    assert frame.status_code == 200
+    assert frame.headers["content-type"] == "image/jpeg"
+    assert "no-store" in frame.headers["cache-control"]
+    assert int(frame.headers["x-frame-age-ms"]) >= 0
+    assert frame.content == FRAME
+
+
+def test_frame_relay_is_replaced_not_appended(studio: TestClient) -> None:
+    session_id = studio.post("/v1/sessions", json={}).json()["id"]
+    studio.put(f"/v1/sessions/{session_id}/frame", content=b"first")
+    studio.put(f"/v1/sessions/{session_id}/frame", content=b"second")
+    assert studio.get(f"/v1/sessions/{session_id}/frame").content == b"second"
+
+
+def test_frame_relay_limits_and_lifecycle(tmp_path: Path) -> None:
+    client = TestClient(
+        create_studio_app(
+            StudioSettings(data_dir=tmp_path / "frames", max_frame_bytes=32)
+        )
+    )
+    session_id = client.post("/v1/sessions", json={}).json()["id"]
+    assert client.put(f"/v1/sessions/{session_id}/frame", content=b"").status_code == 400
+    too_big = client.put(f"/v1/sessions/{session_id}/frame", content=b"x" * 64)
+    assert too_big.status_code == 413
+    assert client.put(f"/v1/sessions/{session_id}/frame", content=b"ok").status_code == 200
+    assert client.get("/v1/sessions/cap_missing/frame").status_code == 404
+    assert client.put("/v1/sessions/cap_missing/frame", content=b"ok").status_code == 404
+
+
+def test_finalized_capture_refuses_live_frames(studio: TestClient, source: Path) -> None:
+    session_id = upload_capture(studio, source)
+    response = studio.put(f"/v1/sessions/{session_id}/frame", content=FRAME)
+    assert response.status_code == 409
+
+
 def test_capture_upload_flow_probes_the_source(studio: TestClient, source: Path) -> None:
     session_id = upload_capture(studio, source)
     session = studio.get(f"/v1/sessions/{session_id}").json()

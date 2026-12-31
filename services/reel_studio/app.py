@@ -93,6 +93,7 @@ def create_studio_app(settings: StudioSettings | None = None) -> FastAPI:
         resolved.data_dir / "sessions",
         max_chunk_bytes=resolved.max_chunk_bytes,
         max_session_bytes=resolved.max_session_bytes,
+        max_frame_bytes=resolved.max_frame_bytes,
     )
     jobs = ReelJobs(root=resolved.data_dir / "reels", store=store, settings=resolved)
 
@@ -223,6 +224,37 @@ def create_studio_app(settings: StudioSettings | None = None) -> FastAPI:
             raise _handle(error) from error
         except FfmpegUnavailable as error:  # pragma: no cover - guarded above
             raise HTTPException(status_code=503, detail=str(error)) from error
+
+    @app.put("/v1/sessions/{session_id}/frame", dependencies=[Depends(require_token)])
+    async def put_frame(session_id: str, request: Request) -> JSONResponse:
+        """Relay the newest preview frame so another device on the LAN can watch the take live."""
+        body = await request.body()
+        if not body:
+            raise HTTPException(status_code=400, detail="empty frame")
+        try:
+            store.put_frame(session_id, body)
+        except CaptureStoreError as error:
+            raise _handle(error) from error
+        return JSONResponse({"session_id": session_id, "bytes": len(body)})
+
+    @app.get("/v1/sessions/{session_id}/frame")
+    def get_frame(session_id: str) -> Response:
+        try:
+            store.get(session_id)
+        except CaptureStoreError as error:
+            raise _handle(error) from error
+        path = store.frame_path(session_id)
+        age_ms = store.frame_age_ms(session_id)
+        if age_ms is None or not path.exists():
+            raise HTTPException(status_code=404, detail="no live frame yet")
+        return FileResponse(
+            path,
+            media_type="image/jpeg",
+            headers={
+                "Cache-Control": "no-store, max-age=0",
+                "X-Frame-Age-Ms": str(age_ms),
+            },
+        )
 
     @app.get("/v1/sessions/{session_id}/source")
     def capture_source(session_id: str) -> Response:
