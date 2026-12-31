@@ -32,9 +32,28 @@ and a plain venv is verified to run the slice.
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/geektechnophile/reelme-ai.git
+git clone -b arena/08b3bb7a-reelme-ai https://github.com/geektechnophile/reelme-ai.git
 cd reelme-ai
-git checkout main          # or the branch you were told to deploy
+```
+
+**Branch matters.** All of this lives on the branch that adds the reel studio slice; plain `main`
+still carries an older Makefile without `install`, `ui`, `studio` or `check`. The giveaway is
+
+```
+make: *** No rule to make target 'install'.  Stop.
+```
+
+which means *wrong checkout*, not a broken repo. Confirm before building:
+
+```bash
+git branch --show-current                   # → arena/08b3bb7a-reelme-ai
+make help | grep -E 'install|studio'        # → both listed
+```
+
+Already cloned `main`? Do not re-clone; just move the working tree:
+
+```bash
+git fetch origin && git checkout arena/08b3bb7a-reelme-ai
 ```
 
 ---
