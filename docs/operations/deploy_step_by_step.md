@@ -158,6 +158,49 @@ To stop seeing the warning, trust the cert on the device:
 age; it goes to `waiting for frames` if the phone stops. This is a 4 fps relay for checking
 framing, **not** a video stream — the full-rate take is what appears under Raw captures.
 
+### 4c. WSL2, Docker or any NAT between the phone and the app
+
+The banner prints the address *this process* sees. Inside WSL2 that is a VM address
+(`172.x.x.x`) that no phone on your Wi-Fi can dial, and the same applies to a container or a
+bridged VM. Fix the path first, then the certificate — the cert must be valid for the address the
+**phone** types, not the one the app prints.
+
+**Cleanest (Windows 11 22H2+): mirrored networking.** `%UserProfile%\.wslconfig`:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+```
+
+then `wsl --shutdown` and reopen. WSL now shares the Windows address, so the banner prints the
+real LAN IP and `make cert` covers it automatically.
+
+**Alternative: forward the port from Windows** (admin PowerShell), keeping WSL as-is:
+
+```powershell
+netsh interface portproxy add v4tov4 listenport=8099 listenaddress=0.0.0.0 `
+      connectport=8099 connectaddress=<the 172.x address the banner printed>
+New-NetFirewallRule -DisplayName "reel-studio" -Direction Inbound -LocalPort 8099 -Protocol TCP -Action Allow
+```
+
+The phone dials the **Windows** LAN IP (`ipconfig` → IPv4 of the Wi-Fi adapter), not the WSL one.
+That Windows IP is invisible from inside WSL, so name it when issuing the certificate:
+
+```bash
+REEL_STUDIO_EXTRA_SANS=192.168.1.42 make cert     # IPv4 → IP:, hostname → DNS:
+make studio-lan
+```
+
+Without that extra SAN the phone reaches the app but the certificate does not match the address,
+giving `ERR_CERT_COMMON_NAME_INVALID` — proceedable on Android, effectively blocked on iOS.
+
+Check the path before touching the browser:
+
+```bash
+# from another machine on the same Wi-Fi
+curl -k https://<windows-lan-ip>:8099/healthz
+```
+
 **Firewall.** One port:
 
 ```bash

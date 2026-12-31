@@ -9,6 +9,10 @@
 #   bash infra/reel_studio/dev_cert.sh         # writes infra/tls/studio.{crt,key}
 #   make cert && make studio-lan               # same thing, then start HTTPS
 #
+# Behind a VM or a port forward (WSL2, Docker, NAT) the address the phone dials is not an address
+# this machine can discover. Add it explicitly:
+#   REEL_STUDIO_EXTRA_SANS=192.168.1.42,studio.local make cert
+#
 # For production use a real certificate (see infra/reel_studio/Caddyfile) — this is a dev aid.
 set -euo pipefail
 
@@ -27,6 +31,19 @@ mapfile -t LAN_IPS < <(
 )
 
 SANS="DNS:localhost,IP:127.0.0.1"
+# Extra SANs: bare IPv4 becomes IP:, anything else becomes DNS:. Keeps `IP:1.2.3.4` passthrough.
+if [[ -n "${REEL_STUDIO_EXTRA_SANS:-}" ]]; then
+	IFS=',' read -r -a extra <<<"${REEL_STUDIO_EXTRA_SANS}"
+	for entry in "${extra[@]}"; do
+		entry="$(echo "$entry" | tr -d '[:space:]')"
+		[[ -z "$entry" ]] && continue
+		case "$entry" in
+			*:*) SANS="$SANS,$entry" ;;                              # already typed, e.g. IP:10.0.0.2
+			*[!0-9.]*) SANS="$SANS,DNS:$entry" ;;                    # a hostname
+			*) SANS="$SANS,IP:$entry" ;;                             # a bare IPv4
+		esac
+	done
+fi
 for ip in "${LAN_IPS[@]:-}"; do
 	[[ -n "$ip" ]] && SANS="$SANS,IP:$ip"
 done
@@ -48,6 +65,17 @@ echo "wrote $CERT and $KEY"
 echo
 echo "start the studio with TLS:"
 echo "  REEL_STUDIO_TLS_CERT=$CERT REEL_STUDIO_TLS_KEY=$KEY make studio-lan"
+echo
+if grep -qi microsoft /proc/version 2>/dev/null; then
+	echo
+	echo "WSL detected: the addresses above live inside the WSL VM, not on your LAN."
+	echo "A phone cannot dial them directly — forward or mirror the port first:"
+	echo "  Windows 11 22H2+: %UserProfile%\\.wslconfig → [wsl2] networkingMode=mirrored (then wsl --shutdown)"
+	echo "  or (admin PowerShell): netsh interface portproxy add v4tov4 listenport=8099"
+	echo "       listenaddress=0.0.0.0 connectport=8099 connectaddress=<wsl-ip-above>"
+	echo "  and re-issue this cert with the Windows LAN IP:"
+	echo "       REEL_STUDIO_EXTRA_SANS=<windows-lan-ip> make cert"
+fi
 echo
 echo "on the phone (same Wi-Fi):"
 for ip in "${LAN_IPS[@]:-}"; do

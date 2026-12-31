@@ -22,6 +22,11 @@ def _listener(port: int) -> socket.socket:
     return server
 
 
+def test_wsl_kernels_are_recognised() -> None:
+    assert studio_main._looks_like_wsl("Linux version 5.15.153.1-microsoft-standard-WSL2") is True
+    assert studio_main._looks_like_wsl("Linux version 6.8.0-45-generic") is False
+
+
 def test_a_free_port_is_reported_free() -> None:
     assert studio_main.is_port_open(_free_port()) is False
 

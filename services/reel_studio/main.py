@@ -12,6 +12,7 @@ import socket
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import uvicorn
 from services.reel_studio.app import create_studio_app
@@ -70,6 +71,18 @@ def _tls_material(settings: StudioSettings) -> tuple[str, str] | None:
     return str(settings.tls_cert), str(settings.tls_key)
 
 
+def _looks_like_wsl(proc_version: str) -> bool:
+    """WSL kernels report themselves in /proc/version."""
+    return "microsoft" in proc_version.lower()
+
+
+def is_wsl() -> bool:
+    try:
+        return _looks_like_wsl(Path("/proc/version").read_text(errors="ignore"))
+    except OSError:  # pragma: no cover - non-Linux or unreadable procfs
+        return False
+
+
 def is_port_open(port: int, host: str = "127.0.0.1") -> bool:
     """True when something is already listening — checked before binding so the failure is legible."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
@@ -121,6 +134,13 @@ def main() -> None:
     print(f"  this machine : {scheme}://127.0.0.1:{port}/", file=sys.stderr)
     for address in lan_addresses():
         print(f"  phone / LAN  : {scheme}://{address}:{port}/capture", file=sys.stderr)
+    if is_wsl():
+        print(
+            "  WSL note: the address above is inside the WSL VM — a phone cannot reach it directly.\n"
+            "            forward it from Windows (networkingMode=mirrored, or netsh portproxy) and\n"
+            "            re-issue the cert with REEL_STUDIO_EXTRA_SANS=<windows-lan-ip> make cert",
+            file=sys.stderr,
+        )
     if not tls:
         print(
             "  note: browsers only allow camera access on https:// or localhost — for a phone on "
