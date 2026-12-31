@@ -24,8 +24,21 @@ Pick the path that matches what you are doing:
 | uv | ≥ 0.4 | locked dependency install (`make install`) | `uv --version` |
 | ffmpeg | any | render. `imageio-ffmpeg` ships one, so no system install needed | `ffmpeg -version` (optional) |
 
-No `uv`? See §7 — `fastapi`, `uvicorn[standard]` and `imageio-ffmpeg` are the only runtime deps
-and a plain venv is verified to run the slice.
+Installing the two tools you may not have (the uv installer drops the binary in `~/.local/bin`,
+which is **not** on `PATH` until you source it — the single most common first-run failure):
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+. "$HOME/.local/bin/env"          # or: export PATH="$HOME/.local/bin:$PATH"
+uv --version                      # → uv 0.14.x
+node -v                           # → v22.x  (otherwise: nvm install 22 && nvm use 22)
+```
+
+Skipping the `PATH` line makes `make install` fail with `make: uv: No such file or directory`,
+and every later step then fails on the missing `.venv/bin/python`. Both now say so explicitly.
+
+No `uv` at all? See §7 — `fastapi`, `uvicorn[standard]` and `imageio-ffmpeg` are the only runtime
+deps and a plain venv is verified to run the slice.
 
 ---
 
@@ -65,7 +78,8 @@ make install               # uv sync --frozen --all-packages --dev --extra captu
 make ui                    # npm ci + vite build → apps/reel-studio-ui/dist
 ```
 
-`make install` is reproducible: it resolves the lockfile, it does not resolve "latest".
+`make install` is reproducible: it resolves the lockfile, it does not resolve "latest". Point it at
+a uv binary that is not on `PATH` with `make install UV_CMD=/opt/uv/bin/uv`.
 `make ui` emits `dist/index.html` plus hashed assets under `dist/assets/`; the server mounts those
 at `/ui/assets/*`. **The bundle is not committed** — if you forget `make ui`, the server still
 starts and shows a page saying *"UI is not built — run `make ui`"* instead of a blank screen.
@@ -89,6 +103,9 @@ ls apps/reel-studio-ui/dist/index.html
 ```bash
 make studio
 ```
+
+`make studio` rebuilds the bundle only when `dist/index.html` is missing, so re-running it is cheap.
+It never re-runs `npm ci` behind your back.
 
 ```
 reel studio: /home/you/reelme-ai/.reel_studio
@@ -290,6 +307,9 @@ or keep it on a VPN.
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| `make: *** No rule to make target 'install'` | you are on `main` (§1) | `git checkout arena/08b3bb7a-reelme-ai` |
+| `make: uv: No such file or directory` | uv installed to `~/.local/bin`, not on `PATH` | `. "$HOME/.local/bin/env"` then re-run |
+| `.venv/bin/python: No such file or directory` | `make install` never completed | fix the line above first, then `make install` |
 | Page says "UI is not built" | `dist/` missing | `make ui`, or set `REEL_STUDIO_UI_DIST` |
 | Phone camera black / "no camera" | opened over `http://<lan-ip>` | `make cert && make studio-lan` |
 | Cert warning every visit | self-signed cert not trusted | install `infra/tls/studio.crt` (§4) |

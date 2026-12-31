@@ -3,6 +3,9 @@ RUFF := .venv/bin/ruff
 MYPY := .venv/bin/mypy
 PYTEST := .venv/bin/pytest
 UV := .venv/bin/uv
+# The installer that must be on PATH. Override to point at a private uv build:
+#   make install UV_CMD=/opt/uv/bin/uv
+UV_CMD ?= uv
 IMAGE ?= reelme-companion
 TLS_CERT ?= infra/tls/studio.crt
 TLS_KEY ?= infra/tls/studio.key
@@ -15,13 +18,20 @@ COV_PACKAGES := --cov=reliability_kit --cov=drone_contracts --cov=dynamic_config
 	--cov=ai_reframe_engine
 
 .PHONY: help install lint format typecheck test coverage audit docker-build docker-run \
-        docker-smoke check codegen-contracts check-codegen security-scan run sim-up
+        docker-smoke check codegen-contracts check-codegen security-scan run sim-up \
+        build-ui-if-missing
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 install: ## Resolve the locked dependency set into .venv (reproducible)
-	uv sync --frozen --all-packages --dev --extra capture
+	@command -v $(UV_CMD) >/dev/null 2>&1 || { \
+		echo "install: '$(UV_CMD)' not found (uv resolves the locked dependency set)"; \
+		echo "  curl -LsSf https://astral.sh/uv/install.sh | sh"; \
+		echo "  . \"$$HOME/.local/bin/env\"   # or: export PATH=\"$$HOME/.local/bin:\$$PATH\""; \
+		echo "  then re-run make install (or: make install UV_CMD=$$HOME/.local/bin/uv)"; \
+		exit 127; }
+	$(UV_CMD) sync --frozen --all-packages --dev --extra capture
 
 lint: ## Ruff + import/kit boundaries + kit packaging + zero-hardcoding + RLS + IaC + compose + PWA eslint
 	$(RUFF) check packages apps/drone_reel_me services infra/ci infra/observability infra/ota tests sim
@@ -85,13 +95,16 @@ ui: ## Build the React studio UI (apps/reel-studio-ui → dist, served by the st
 	npm --prefix apps/reel-studio-ui ci
 	npm --prefix apps/reel-studio-ui run build
 
-studio: ui ## Run the reel studio slice (phone capture → vertical reel) on :8099
+build-ui-if-missing:
+	@test -f apps/reel-studio-ui/dist/index.html || $(MAKE) --no-print-directory ui
+
+studio: build-ui-if-missing ## Run the reel studio slice (phone capture → vertical reel) on :8099
 	$(PYTHON) -m services.reel_studio.main
 
 cert: ## Issue a self-signed TLS cert for phone/LAN access (infra/tls/studio.{crt,key})
 	bash infra/reel_studio/dev_cert.sh
 
-studio-lan: ui ## Run the studio over HTTPS so a phone on the LAN can use its camera
+studio-lan: build-ui-if-missing ## Run the studio over HTTPS so a phone on the LAN can use its camera
 	REEL_STUDIO_TLS_CERT=$(TLS_CERT) REEL_STUDIO_TLS_KEY=$(TLS_KEY) $(PYTHON) -m services.reel_studio.main
 
 run: ## Run the gateway from source (config is validated before the socket opens)
