@@ -262,7 +262,8 @@ REEL_STUDIO_UI_DIST=/var/www/reel-studio-dist
 | Roll back | `git checkout <good-tag> && make install && make ui && sudo systemctl restart reel-studio` |
 | Disk usage | `du -sh /srv/reel-studio/data/*` |
 | Prune old takes/reels | `bash infra/reel_studio/prune.sh /srv/reel-studio/data 14` (dry-run; add `apply` to delete) |
-| Bind elsewhere | `REEL_STUDIO_PORT=9000 REEL_STUDIO_HOST=0.0.0.0 make studio` |
+| Bind elsewhere | `REEL_STUDIO_PORT=9000 make studio` (env vars pass through `make`) |
+| Who owns a busy port | `sudo ss -ltnp 'sport = :8099'` (or `lsof -i :8099`) |
 
 State layout under `REEL_STUDIO_DATA`:
 
@@ -317,6 +318,7 @@ or keep it on a VPN.
 | `?watch=` stuck on "waiting for frames" | phone not recording, or frames > 3 s old | start recording; check the relay counter on the Live tab |
 | `401` on any write | `REEL_STUDIO_TOKEN` set, token not in the browser | localStorage `reelStudio.token` = the same secret |
 | `409` on chunk upload | take already finalized | start a new session |
+| `ERROR: [Errno 98] address already in use` | port 8099 is held — often a studio you left running | the startup message names the owner; free it or `REEL_STUDIO_PORT=8100 make studio` |
 | Render fails | ffmpeg missing or bad input | `curl /healthz` → `ffmpeg:true`; logs name the exit code |
 | Upload dies on a chunk | proxy body/timeout limit | raise `client_max_body_size` / `proxy_read_timeout` |
 

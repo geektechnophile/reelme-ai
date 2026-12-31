@@ -6,9 +6,12 @@ Binds 0.0.0.0 by default so a phone on the same LAN can reach `/capture`.
 
 from __future__ import annotations
 
+import json
 import os
 import socket
 import sys
+import urllib.error
+import urllib.request
 
 import uvicorn
 from services.reel_studio.app import create_studio_app
@@ -67,12 +70,53 @@ def _tls_material(settings: StudioSettings) -> tuple[str, str] | None:
     return str(settings.tls_cert), str(settings.tls_key)
 
 
+def is_port_open(port: int, host: str = "127.0.0.1") -> bool:
+    """True when something is already listening — checked before binding so the failure is legible."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.5)
+        return probe.connect_ex((host, port)) == 0
+
+
+def looks_like_a_studio(port: int, scheme: str) -> bool:
+    """Is the listener on this port a reel studio? (healthz shape, not just any 200)."""
+    url = f"{scheme}://127.0.0.1:{port}/healthz"
+    try:
+        with urllib.request.urlopen(url, timeout=1.5) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, OSError, ValueError, json.JSONDecodeError):
+        return False
+    return isinstance(payload, dict) and {"ffmpeg", "sessions"} <= payload.keys()
+
+
+def _explain_busy_port(port: int, scheme: str) -> None:
+    """One screen of guidance instead of 'address already in use' from deep inside uvicorn."""
+    if looks_like_a_studio(port, scheme):
+        print(
+            f"reel studio: one is already running on port {port} — open {scheme}://127.0.0.1:{port}/",
+            file=sys.stderr,
+        )
+        print(
+            "  (restart it: stop that process first, or run this one elsewhere on a free port)",
+            file=sys.stderr,
+        )
+        raise SystemExit(0)
+    print(f"reel studio: port {port} is already in use by another process", file=sys.stderr)
+    print(
+        f"  see what holds it : sudo ss -ltnp 'sport = :{port}'   # or: lsof -i :{port}",
+        file=sys.stderr,
+    )
+    print(f"  or use another    : REEL_STUDIO_PORT={port + 1} make studio", file=sys.stderr)
+    raise SystemExit(1)
+
+
 def main() -> None:
     settings: StudioSettings = app.state.settings
     host = os.environ.get("REEL_STUDIO_HOST", "0.0.0.0")
     port = _port()
     tls = _tls_material(settings)
     scheme = "https" if tls else "http"
+    if host in {"0.0.0.0", "127.0.0.1", "::"} and is_port_open(port):
+        _explain_busy_port(port, scheme)
     print(f"reel studio: {settings.data_dir.resolve()}", file=sys.stderr)
     print(f"  this machine : {scheme}://127.0.0.1:{port}/", file=sys.stderr)
     for address in lan_addresses():
