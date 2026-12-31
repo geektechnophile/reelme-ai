@@ -15,6 +15,9 @@ node_modules/
 dist/
 apps/operator-pwa/coverage/
 
+# Reel Studio local artifacts
+.reel_studio/
+
 # Secrets / Local TLS
 infra/tls/*.pem
 infra/tls/*.key

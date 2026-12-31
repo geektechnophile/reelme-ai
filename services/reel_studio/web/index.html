@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reel Studio</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header>
+  <h1>Reel Studio</h1>
+  <span id="health" class="badge">checking…</span>
+  <span class="spacer"></span>
+  <a href="/capture">● Capture from phone</a>
+  <button id="refresh" class="small ghost">Refresh</button>
+</header>
+
+<main>
+  <div class="panel">
+    <h2>1 · Captures</h2>
+    <p class="hint">
+      A capture is what the phone filmed — one continuous lens. Every "angle" you pick below is a
+      framing cropped from that same lens (true multi-viewpoint would need a second phone).
+    </p>
+    <div id="captures" class="capture-list"><p class="muted">loading…</p></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>2 · Cut the reel</h2>
+      <p class="hint" id="selected-note">Select a capture above.</p>
+
+      <div style="margin:12px 0;">
+        <label>Angles (click to add to the sequence)</label>
+        <div id="angles" class="angle-chips"></div>
+      </div>
+
+      <div class="sequence" id="sequence"></div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:14px;">
+        <div>
+          <label for="trim-start">Start at (s)</label>
+          <input id="trim-start" type="number" min="0" step="0.1" value="0" />
+        </div>
+        <div>
+          <label for="caption">Caption (burned in, optional)</label>
+          <input id="caption" type="text" maxlength="120" placeholder="e.g. Tirupati, first light" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:14px; align-items:center;">
+        <button id="render" class="primary" disabled>Render vertical reel</button>
+        <span class="hint" id="render-note"></span>
+      </div>
+      <p id="render-error" class="error"></p>
+    </div>
+
+    <div class="panel">
+      <h2>3 · Reels</h2>
+      <p class="hint">1080×1920 · H.264 · 30 fps · −14 LUFS. Download and post; nothing is auto-published.</p>
+      <div id="reels" class="reel-list"><p class="muted">no reels yet</p></div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

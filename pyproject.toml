@@ -10,6 +10,13 @@ dependencies = [
   "httpx>=0.27,<1",
 ]
 
+[project.optional-dependencies]
+# Reel Studio renders with ffmpeg. `imageio-ffmpeg` ships a static build so the capture→reel
+# slice works in images that have no system ffmpeg (CI, this sandbox); a system binary wins.
+capture = [
+  "imageio-ffmpeg>=0.5,<1",
+]
+
 [dependency-groups]
 dev = [
   "pydantic>=2.9,<3",

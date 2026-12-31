@@ -90,14 +90,18 @@ cp .env.example .env
 sed -i "s|^REELME_JWT_SECRET=.*|REELME_JWT_SECRET=$(openssl rand -hex 32)|" .env
 
 # 2. Reproducible install from the lockfile
-uv sync --frozen --all-packages --dev     # or: make install
+uv sync --frozen --all-packages --dev --extra capture   # or: make install
 
 # 3. Run the gateway (config errors abort here, not on first request)
 set -a && . ./.env && set +a
 python -m services.gateway.main           # or: make run
 # → http://127.0.0.1:8080/healthz  /readyz  /v1/healthz  /v1/metrics  /docs
 
-# 4. Container (multi-stage, non-root, healthchecked)
+# 4. Reel Studio — phone capture → vertical reel (see docs/architecture/reel_studio.md)
+python -m services.reel_studio.main        # or: make studio  → http://0.0.0.0:8099/
+#    /capture on the phone (HTTPS or localhost) · / is the studio: cut, render, download
+
+# 5. Container (multi-stage, non-root, healthchecked)
 make docker-smoke
 ```
 

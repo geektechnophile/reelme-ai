@@ -35,7 +35,7 @@ jobs:
       - name: Verify uv.lock matches pyproject.toml (reproducible build gate)
         run: uv lock --check
       - name: Install Python deps (locked)
-        run: uv sync --frozen --all-packages --dev
+        run: uv sync --frozen --all-packages --dev --extra capture
       - name: Install PWA deps (locked)
         run: npm --prefix apps/operator-pwa ci
       - name: Lint & Architecture Boundaries

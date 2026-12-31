@@ -19,7 +19,7 @@ help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 install: ## Resolve the locked dependency set into .venv (reproducible)
-	uv sync --frozen --all-packages --dev
+	uv sync --frozen --all-packages --dev --extra capture
 
 lint: ## Ruff + import/kit boundaries + kit packaging + zero-hardcoding + RLS + IaC + compose + PWA eslint
 	$(RUFF) check packages apps/drone_reel_me services infra/ci infra/observability infra/ota tests sim
@@ -74,6 +74,9 @@ docker-smoke: docker-build ## Assert the image runs as non-root and serves /read
 
 docker-run: ## Run the gateway image locally on :8080
 	docker run --rm -p 8080:8080 --env-file .env $(IMAGE):$(TAG)
+
+studio: ## Run the reel studio slice (phone capture → vertical reel) on :8099
+	$(PYTHON) -m services.reel_studio.main
 
 run: ## Run the gateway from source (config is validated before the socket opens)
 	$(PYTHON) -m services.gateway.main
