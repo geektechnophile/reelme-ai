@@ -1,5 +1,7 @@
 # Reel Studio — deploy and operate
 
+> New to this? **`deploy_step_by_step.md`** is the copy-paste build-and-deploy path; this runbook is the reference.
+
 From a fresh host to a reel in someone's hands. Every command below was run in this repository;
 numbers quoted are measured on a 2 vCPU / 3 GB box with no GPU and no Docker.
 

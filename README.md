@@ -100,6 +100,8 @@ python -m services.gateway.main           # or: make run
 # 4. Reel Studio — phone capture → vertical reel (see docs/architecture/reel_studio.md)
 make ui && make studio                     # React UI (apps/reel-studio-ui) + API on :8099
 #    /capture on the phone (HTTPS or localhost) · / is the studio: cut, render, download
+#    Phone on Wi-Fi: `make cert && make studio-lan` — step-by-step in
+#    docs/operations/deploy_step_by_step.md
 
 # 5. Container (multi-stage, non-root, healthchecked)
 make docker-smoke
