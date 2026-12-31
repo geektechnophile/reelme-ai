@@ -19,7 +19,7 @@ COV_PACKAGES := --cov=reliability_kit --cov=drone_contracts --cov=dynamic_config
 
 .PHONY: help install lint format typecheck test coverage audit docker-build docker-run \
         docker-smoke check codegen-contracts check-codegen security-scan run sim-up \
-        build-ui-if-missing lan-doctor
+        build-ui-if-missing lan-doctor serve halt
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -46,6 +46,8 @@ lint: ## Ruff + import/kit boundaries + kit packaging + zero-hardcoding + RLS + 
 	$(PYTHON) infra/ci/check_iac.py
 	$(PYTHON) infra/ci/verify_compose_digests.py
 	bash -n infra/docker/netem_apply.sh
+	bash -n infra/reel_studio/dev_cert.sh infra/reel_studio/lan_doctor.sh
+	bash -n start.sh stop.sh scripts/studio-lib.sh
 	npm --prefix apps/operator-pwa run lint
 	npm --prefix apps/reel-studio-ui run lint
 
@@ -100,6 +102,12 @@ build-ui-if-missing:
 
 studio: build-ui-if-missing ## Run the reel studio slice (phone capture → vertical reel) on :8099
 	$(PYTHON) -m services.reel_studio.main
+
+serve: ## Start the studio in the background (builds .venv, UI and cert if missing)
+	./start.sh
+
+halt: ## Stop the studio started by make serve / ./start.sh
+	./stop.sh
 
 cert: ## Issue a self-signed TLS cert for phone/LAN access (infra/tls/studio.{crt,key})
 	bash infra/reel_studio/dev_cert.sh

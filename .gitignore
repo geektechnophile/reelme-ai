@@ -47,3 +47,6 @@ pip-audit.json
 *.mkv
 *.insv
 sim/logs/
+
+# start.sh / stop.sh runtime state (pid, port, log)
+.run/

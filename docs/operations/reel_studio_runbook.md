@@ -101,8 +101,9 @@ the port can create captures and burn CPU with renders.
 This is the fastest honest path to "phone films, I watch and cut":
 
 ```bash
-make cert          # self-signed cert whose SANs include this machine's LAN IPs
-make studio-lan    # HTTPS on 0.0.0.0:8099 with that cert
+./start.sh         # starts HTTPS on 0.0.0.0:8099, issuing infra/tls/studio.{crt,key} if missing
+                   # (equivalent by hand: make cert && make studio-lan)
+./stop.sh          # graceful stop; ./start.sh --status to inspect
 ```
 
 `make studio-lan` prints the exact URLs, e.g.

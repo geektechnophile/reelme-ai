@@ -37,7 +37,7 @@ node -v                           # → v22.x  (otherwise: nvm install 22 && nvm
 Skipping the `PATH` line makes `make install` fail with `make: uv: No such file or directory`,
 and every later step then fails on the missing `.venv/bin/python`. Both now say so explicitly.
 
-No `uv` at all? See §7 — `fastapi`, `uvicorn[standard]` and `imageio-ffmpeg` are the only runtime
+No `uv` at all? See §8 — `fastapi`, `uvicorn[standard]` and `imageio-ffmpeg` are the only runtime
 deps and a plain venv is verified to run the slice.
 
 ---
@@ -98,10 +98,36 @@ ls apps/reel-studio-ui/dist/index.html
 
 ---
 
-## 3. Path A — laptop demo (localhost)
+## 3. Start and stop (all components)
+
+Two scripts manage the whole slice — `.venv`, the React bundle, the dev certificate and the server
+process — so a demo is one command in each direction:
 
 ```bash
-make studio
+./start.sh              # background; builds whatever is missing, waits for /healthz, prints URLs
+./start.sh --status     # what is running, on which port, healthy or not
+./stop.sh               # SIGTERM, waits for the process to exit, frees the port
+./stop.sh --force       # SIGKILL if a render ignored SIGTERM
+```
+
+| Command | Effect |
+|---|---|
+| `./start.sh` | HTTPS on `0.0.0.0:8099` with `infra/tls/studio.{crt,key}` (issued if absent) |
+| `./start.sh --http` | plain HTTP — camera works on **this machine only** |
+| `./start.sh --port 8100` | another port |
+| `./start.sh --foreground` | stay in the terminal (Ctrl-C to stop) |
+| `./start.sh --status` / `./stop.sh --status` | running? healthy? which port? |
+| `make serve` / `make halt` | same as `./start.sh` / `./stop.sh` |
+
+State lives in `.run/` (gitignored): `studio.pid`, `studio.port`, `studio.log`. The pid file is
+verified against `/proc/<pid>/cmdline` before it is trusted, so a recycled pid can never make the
+scripts report a studio that does not exist. `./stop.sh` refuses to kill anything it did not start —
+if the port is held by a server you launched by hand it tells you instead.
+
+## 4. Path A — laptop demo (localhost)
+
+```bash
+./start.sh --http        # or make studio, which stays in the foreground
 ```
 
 `make studio` rebuilds the bundle only when `dist/index.html` is missing, so re-running it is cheap.
@@ -121,7 +147,7 @@ That is Path A; it does **not** extend to your phone.
 
 ---
 
-## 4. Path B — phone on Wi-Fi (the live setup)
+## 5. Path B — phone on Wi-Fi (the live setup)
 
 Two extra commands over Path A. The certificate is not optional: browsers refuse `getUserMedia` on
 `http://192.168.x.x`, so without it the phone shows a black box, not a camera.
@@ -158,7 +184,7 @@ To stop seeing the warning, trust the cert on the device:
 age; it goes to `waiting for frames` if the phone stops. This is a 4 fps relay for checking
 framing, **not** a video stream — the full-rate take is what appears under Raw captures.
 
-### 4c. WSL2, Docker or any NAT between the phone and the app
+### 5b. WSL2, Docker or any NAT between the phone and the app
 
 The banner prints the address *this process* sees. Inside WSL2 that is a VM address
 (`172.x.x.x`) that no phone on your Wi-Fi can dial, and the same applies to a container or a
@@ -233,7 +259,7 @@ isolation off, no VPN on the phone.
 
 ---
 
-## 5. Path C — always-on server (systemd, optional Caddy)
+## 6. Path C — always-on server (systemd, optional Caddy)
 
 The studio binds `0.0.0.0:8099` by default. For a server, bind loopback and let a proxy own TLS.
 `infra/reel_studio/Caddyfile` does exactly that and gets a **real** certificate, so no warning:
@@ -270,7 +296,7 @@ Notes that bite in this path:
 
 ---
 
-## 6. Verify the deployment
+## 7. Verify the deployment
 
 ```bash
 curl -fsS  http://127.0.0.1:8099/healthz          # → {"status":"ok","ffmpeg":true,...,"sessions":N}
@@ -292,7 +318,7 @@ no auto-publish, no bystander blur, no multi-user accounts.
 
 ---
 
-## 7. No `uv`? Minimal runtime install
+## 8. No `uv`? Minimal runtime install
 
 The slice imports only FastAPI, uvicorn and stdlib; ffmpeg comes from `imageio-ffmpeg`. Verified
 working in a bare venv:
@@ -314,7 +340,7 @@ REEL_STUDIO_UI_DIST=/var/www/reel-studio-dist
 
 ---
 
-## 8. Operate
+## 9. Operate
 
 | Task | Command |
 |---|---|
@@ -342,7 +368,7 @@ finalized, so it can never grow into a second copy of the recording.
 
 ---
 
-## 9. Every environment variable
+## 10. Every environment variable
 
 | Variable | Default | Effect |
 |---|---|---|
@@ -366,7 +392,7 @@ or keep it on a VPN.
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
