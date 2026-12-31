@@ -98,7 +98,7 @@ python -m services.gateway.main           # or: make run
 # → http://127.0.0.1:8080/healthz  /readyz  /v1/healthz  /v1/metrics  /docs
 
 # 4. Reel Studio — phone capture → vertical reel (see docs/architecture/reel_studio.md)
-python -m services.reel_studio.main        # or: make studio  → http://0.0.0.0:8099/
+make ui && make studio                     # React UI (apps/reel-studio-ui) + API on :8099
 #    /capture on the phone (HTTPS or localhost) · / is the studio: cut, render, download
 
 # 5. Container (multi-stage, non-root, healthchecked)

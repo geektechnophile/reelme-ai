@@ -57,25 +57,37 @@ def test_angles_expose_all_six_framings(studio: TestClient) -> None:
     assert all(angle["description"] for angle in angles)
 
 
-def test_ui_pages_and_static_assets_are_served(studio: TestClient) -> None:
-    assert studio.get("/").status_code == 200
-    assert studio.get("/capture").status_code == 200
-    script = studio.get("/static/app.js")
-    assert script.status_code == 200
-    assert "javascript" in script.headers["content-type"]
-    assert studio.get("/static/../app.py").status_code in (400, 404)
-
-
-def test_ui_is_one_page_with_live_and_studio_tabs(studio: TestClient) -> None:
-    page = studio.get("/")
+def test_ui_reports_a_missing_build_instead_of_a_blank_page(tmp_path: Path) -> None:
+    client = TestClient(create_studio_app(StudioSettings(data_dir=tmp_path / "ui", ui_dist=tmp_path / "nobuild")))
+    page = client.get("/")
     assert page.status_code == 200
-    body = page.text
-    assert 'data-tab="live"' in body and 'data-tab="studio"' in body
-    assert 'id="preview"' in body and 'id="marks"' in body   # live tab: stream + marking overlay
-    assert 'id="raw-list"' in body and 'id="reels"' in body  # studio tab: raw + reels
-    capture = studio.get("/capture")
-    assert capture.status_code == 200
-    assert capture.text == body  # the phone URL opens the same app (Live tab)
+    assert "UI is not built" in page.text
+    assert "make ui" in page.text
+    assert client.get("/capture").text == page.text
+
+
+def _fake_build(root: Path) -> Path:
+    dist = root / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text(
+        '<div id="root"></div><script src="/ui/assets/index-test.js"></script>', encoding="utf-8"
+    )
+    (dist / "assets" / "index-test.js").write_text("console.log('boot');", encoding="utf-8")
+    return dist
+
+
+def test_ui_serves_the_react_build_and_its_assets(tmp_path: Path) -> None:
+    dist = _fake_build(tmp_path)
+    client = TestClient(create_studio_app(StudioSettings(data_dir=tmp_path / "ui2", ui_dist=dist)))
+    page = client.get("/")
+    assert page.status_code == 200
+    assert '<div id="root">' in page.text
+    assert "/ui/assets/index-test.js" in page.text
+    assert client.get("/capture").text == page.text  # phone URL opens the same app
+    asset = client.get("/ui/assets/index-test.js")
+    assert asset.status_code == 200
+    assert "javascript" in asset.headers["content-type"]
+    assert client.get("/favicon.ico").status_code == 204
 
 
 def test_raw_capture_streams_seekably_and_can_be_deleted(

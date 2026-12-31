@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_DATA_DIR = Path(".reel_studio")
+# React UI build (apps/reel-studio-ui/dist). Overridable so tests can serve a fake bundle.
+DEFAULT_UI_DIST = Path(__file__).resolve().parents[2] / "apps" / "reel-studio-ui" / "dist"
 DEFAULT_CHUNK_SECONDS = 2.0
 DEFAULT_MAX_CHUNK_BYTES = 48 * 1024 * 1024
 DEFAULT_MAX_SESSION_BYTES = 8 * 1024 * 1024 * 1024
@@ -49,11 +51,13 @@ class StudioSettings:
     token: str | None = None
     ffmpeg_path: str | None = None
     render_timeout_s: float = 900.0
+    ui_dist: Path = DEFAULT_UI_DIST
 
     @classmethod
     def from_env(cls) -> StudioSettings:
         token = os.environ.get("REEL_STUDIO_TOKEN", "").strip() or None
         ffmpeg = os.environ.get("REEL_STUDIO_FFMPEG", "").strip() or None
+        ui_dist = os.environ.get("REEL_STUDIO_UI_DIST", "").strip()
         return cls(
             data_dir=Path(os.environ.get("REEL_STUDIO_DATA", str(DEFAULT_DATA_DIR))).expanduser(),
             chunk_seconds=_env_float("REEL_STUDIO_CHUNK_SECONDS", DEFAULT_CHUNK_SECONDS),
@@ -62,6 +66,7 @@ class StudioSettings:
             token=token,
             ffmpeg_path=ffmpeg,
             render_timeout_s=_env_float("REEL_STUDIO_RENDER_TIMEOUT_S", 900.0),
+            ui_dist=Path(ui_dist).expanduser() if ui_dist else DEFAULT_UI_DIST,
         )
 
     def ensure_dirs(self) -> None:

@@ -35,6 +35,7 @@ lint: ## Ruff + import/kit boundaries + kit packaging + zero-hardcoding + RLS + 
 	$(PYTHON) infra/ci/verify_compose_digests.py
 	bash -n infra/docker/netem_apply.sh
 	npm --prefix apps/operator-pwa run lint
+	npm --prefix apps/reel-studio-ui run lint
 
 format: ## Apply ruff formatting/fixes
 	$(RUFF) check --fix packages apps/drone_reel_me services infra/ci infra/observability infra/ota tests sim
@@ -44,6 +45,8 @@ typecheck: ## MyPy strict over every package + service, then the PWA
 	$(MYPY) --explicit-package-bases packages/reliability-kit/src packages/drone-contracts/src packages/dynamic-config-loader/src packages/drone-fc-bridge/src packages/drone-failsafe-monitor/src packages/drone-control-arbiter/src packages/drone-safety-guardrails/src packages/flight-skill-library/src packages/agentic-flight-director/src packages/drone-obstacle-avoid/src packages/scene-env-classifier/src packages/video-360-stitcher/src packages/mission-bundle-sdk/src packages/vision-subject-tracker/src packages/media-beat-director/src packages/privacy-compliance/src packages/ai-reframe-engine/src apps/drone_reel_me services infra/ci infra/observability infra/ota sim/physics_engine.py sim/netem.py sim/scripts/render_bridge_config.py
 	npm --prefix apps/operator-pwa run typecheck
 	npm --prefix apps/operator-pwa run build
+	npm --prefix apps/reel-studio-ui run typecheck
+	npm --prefix apps/reel-studio-ui run build
 
 test: ## Unit + integration + scenario tests, contract gates, gateway soak, PWA tests
 	$(PYTEST) $(COV_PACKAGES) --cov-branch --cov-report=term-missing --cov-fail-under=90
@@ -51,6 +54,7 @@ test: ## Unit + integration + scenario tests, contract gates, gateway soak, PWA 
 	$(PYTHON) infra/ci/check_protocol_compat.py
 	$(PYTHON) infra/ci/run_soak_check.py --mode gateway --duration-s 0.4
 	npm --prefix apps/operator-pwa run test
+	npm --prefix apps/reel-studio-ui run test
 
 coverage: ## HTML coverage report for the Python packages
 	$(PYTEST) $(COV_PACKAGES) --cov-branch --cov-report=term-missing --cov-report=html
@@ -75,7 +79,11 @@ docker-smoke: docker-build ## Assert the image runs as non-root and serves /read
 docker-run: ## Run the gateway image locally on :8080
 	docker run --rm -p 8080:8080 --env-file .env $(IMAGE):$(TAG)
 
-studio: ## Run the reel studio slice (phone capture → vertical reel) on :8099
+ui: ## Build the React studio UI (apps/reel-studio-ui → dist, served by the studio)
+	npm --prefix apps/reel-studio-ui ci
+	npm --prefix apps/reel-studio-ui run build
+
+studio: ui ## Run the reel studio slice (phone capture → vertical reel) on :8099
 	$(PYTHON) -m services.reel_studio.main
 
 run: ## Run the gateway from source (config is validated before the socket opens)

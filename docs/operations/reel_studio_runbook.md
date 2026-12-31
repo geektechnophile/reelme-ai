@@ -48,7 +48,13 @@ sudo useradd --system --create-home --shell /usr/sbin/nologin reelstudio
 sudo mkdir -p /srv/reel-studio && sudo chown reelstudio:reelstudio /srv/reel-studio
 sudo -u reelstudio git clone https://github.com/geektechnophile/reelme-ai /srv/reel-studio/app
 sudo -u reelstudio bash -lc 'cd /srv/reel-studio/app && uv sync --frozen --all-packages --dev --extra capture'
+# The UI is a compiled React bundle: build it on the host (node 22 needed for this step only).
+sudo -u reelstudio bash -lc 'cd /srv/reel-studio/app && make ui'
 ```
+
+`make ui` runs `npm ci` + `vite build` and writes `apps/reel-studio-ui/dist`. That directory is
+what FastAPI serves; if it is missing the studio answers `/` with a "UI is not built" page rather
+than a blank screen. Node is a **build-time** dependency — the running service needs only Python.
 
 `--extra capture` installs `imageio-ffmpeg`, which ships a static ffmpeg binary — no distro package
 needed. If the host has a system ffmpeg you prefer (hardware encoders, newer x264), skip the extra
@@ -79,6 +85,7 @@ Copy `infra/reel_studio/env.example` to `.env` and set at minimum `REEL_STUDIO_D
 | `REEL_STUDIO_MAX_SESSION_BYTES` | 8 GiB | per-capture reject threshold |
 | `REEL_STUDIO_FFMPEG` | unset | explicit ffmpeg path |
 | `REEL_STUDIO_RENDER_TIMEOUT_S` | `900` | per-ffmpeg-process timeout |
+| `REEL_STUDIO_UI_DIST` | `apps/reel-studio-ui/dist` | where the compiled UI bundle lives |
 
 **Always set the token on anything reachable beyond localhost.** Without it, anyone who can reach
 the port can create captures and burn CPU with renders.
@@ -157,7 +164,7 @@ Then the functional loop (this is exactly the sequence run against the live serv
 | 5 | `GET /v1/reels/{id}` polled | `rendering` → `ready` in ~1× the reel duration |
 | 6 | `GET /v1/sessions/{id}/source` | `200`, `video/webm`, `206` on a `Range:` request |
 | `GET /v1/reels/{id}/video` | `200`, `video/mp4`, ~300 KB per second of reel |
-| 7 | Open `$BASE/` on a laptop → **Studio** tab | raw take plays (seekable), reel plays, download works |
+| 7 | Open `$BASE/` on a laptop | the React bundle loads (Studio tab by default); **Studio** tab plays the seekable raw take and any rendered reel |
 | 8 | Open `$BASE/capture` **on a phone** → **Live** tab | live preview, tap drops numbered marks with coordinates, REC badge, chunk counter climbs |
 
 Steps 1–6 measured here: an 8 s 1280×720 source uploaded as 3 chunks, finalized at 8.01 s,
@@ -276,6 +283,8 @@ Mitigations, in order of preference:
 | reel `failed: render interrupted by a studio restart` | process died mid-render | re-render |
 | render succeeds but video is soft | tight framing from a 1080p source | record 4K on the phone |
 | caption missing | no font found for `drawtext` | install `fonts-dejavu-core`; `resolve_font()` returns `None` silently otherwise |
+| `/` says "UI is not built" | `dist/` absent or `REEL_STUDIO_UI_DIST` wrong | run `make ui` (needs node 22 on the build host) |
+| UI loads, every API call 401 | `REEL_STUDIO_TOKEN` set but the browser has no token | the app reads `localStorage.reelStudio.token`; set it once in the console: `localStorage.setItem("reelStudio.token", "…")` |
 
 ---
 

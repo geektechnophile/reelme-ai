@@ -18,7 +18,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from services.reel_studio.angles import ANGLE_LIBRARY, DEFAULT_ANGLE_ORDER
 from services.reel_studio.ffmpeg import (
     FfmpegUnavailable,
@@ -50,8 +51,6 @@ from services.reel_studio.store import (
     SessionState,
     SizeLimitExceeded,
 )
-
-WEB_DIR = Path(__file__).parent / "web"
 
 
 def _session_payload(state: SessionState) -> SessionResponse:
@@ -311,36 +310,67 @@ def create_studio_app(settings: StudioSettings | None = None) -> FastAPI:
         return JSONResponse({"deleted": reel_id})
 
     # ------------------------------------------------------------------ UI
-    def _page(name: str, media_type: str = "text/html") -> Response:
-        path = WEB_DIR / name
-        if not path.exists():  # pragma: no cover - packaging error
-            raise HTTPException(status_code=500, detail=f"missing UI asset {name}")
-        return FileResponse(path, media_type=media_type)
+    # The React app lives in apps/reel-studio-ui and is served from its Vite build. Nothing is
+    # inlined here: one UI, one build, and a clear message instead of a blank page when the
+    # bundle has not been built.
+    ui_dist = resolved.ui_dist
+    index_file = ui_dist / "index.html"
+    if index_file.exists():
+        assets = ui_dist / "assets"
+        if assets.exists():
+            app.mount("/ui/assets", StaticFiles(directory=assets), name="ui-assets")
+
+        def _index() -> Response:
+            return FileResponse(index_file, media_type="text/html")
+
+    else:
+
+        def _index() -> Response:
+            return HTMLResponse(_build_missing_page(ui_dist), status_code=200)
 
     @app.get("/", include_in_schema=False)
     def studio_page() -> Response:
-        return _page("index.html")
+        return _index()
 
     @app.get("/capture", include_in_schema=False)
     def capture_page() -> Response:
-        # One page, two tabs: the app opens itself on the Live tab for this URL.
-        return _page("index.html")
+        # Same app; it opens itself on the Live tab for this URL.
+        return _index()
 
-    @app.get("/static/{name}", include_in_schema=False)
-    def static_asset(name: str) -> Response:
-        if "/" in name or ".." in name:
-            raise HTTPException(status_code=400, detail="bad asset name")
-        suffix = Path(name).suffix
-        media = {
-            ".js": "text/javascript",
-            ".css": "text/css",
-            ".svg": "image/svg+xml",
-            ".webmanifest": "application/manifest+json",
-        }.get(suffix, "application/octet-stream")
-        return _page(name, media)
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        return Response(status_code=204)
 
     @app.get("/v1/default-angles", response_model=list[str], include_in_schema=False)
     def default_angles() -> list[str]:
         return list(DEFAULT_ANGLE_ORDER)
 
     return app
+
+
+def _build_missing_page(ui_dist: Path) -> str:
+    """Served when the React bundle is absent — says exactly how to build it."""
+    location = ui_dist.as_posix()
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Reel Studio — UI not built</title>
+<style>
+  body {{ background:#0b0d12; color:#eef2f8; font:15px/1.6 -apple-system,BlinkMacSystemFont,
+         "Segoe UI",Roboto,sans-serif; margin:0; padding:48px 20px; }}
+  main {{ max-width:680px; margin:0 auto; }}
+  code, pre {{ background:#161b26; border:1px solid #232b3c; border-radius:10px; padding:3px 7px;
+              font-family:ui-monospace,Menlo,monospace; font-size:13px; }}
+  pre {{ padding:14px 16px; overflow-x:auto; }}
+  h1 {{ font-size:20px; }} a {{ color:#38bdf8; }} .muted {{ color:#8b95a8; }}
+</style></head>
+<body><main>
+  <h1>Reel Studio UI is not built</h1>
+  <p>The API is running — this page only stands in for the React app, which is compiled ahead of
+     time so the studio ships no build toolchain to the browser.</p>
+  <pre>make ui        # npm ci + vite build in apps/reel-studio-ui
+make studio    # then reload this page</pre>
+  <p class="muted">Expected bundle: <code>{location}/index.html</code>. Set
+     <code>REEL_STUDIO_UI_DIST</code> to serve a build from somewhere else.</p>
+  <p>API: <a href="/docs">/docs</a> · <a href="/healthz">/healthz</a> ·
+     <a href="/v1/angles">/v1/angles</a></p>
+</main></body></html>"""

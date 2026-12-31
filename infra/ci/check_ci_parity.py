@@ -36,7 +36,7 @@ _COV = re.compile(r"--cov=([A-Za-z_][A-Za-z0-9_]*)")
 _RUFF_TARGETS = re.compile(r"ruff check (.+)")
 
 
-_NPM = re.compile(r"npm --prefix apps/operator-pwa run ([a-z:]+)")
+_NPM = re.compile(r"npm --prefix apps/([a-z0-9-]+) run ([a-z:]+)")
 
 
 def _makefile_commands() -> list[str]:
@@ -72,7 +72,21 @@ def _coverage_targets(commands: list[str]) -> set[str]:
 
 
 def _npm_scripts(commands: list[str]) -> set[str]:
-    return {match for line in commands for match in _NPM.findall(line)}
+    """`app:script` pairs, so a new npm app cannot be gated on one side only."""
+    return {f"{app}:{script}" for line in commands for app, script in _NPM.findall(line)}
+
+
+def _npm_installs(commands: list[str]) -> set[str]:
+    installs: set[str] = set()
+    for line in commands:
+        match = re.search(r"npm --prefix apps/([a-z0-9-]+) ci", line)
+        if match:
+            installs.add(match.group(1))
+    return installs
+
+
+def _npm_apps(commands: list[str]) -> set[str]:
+    return {app for line in commands for app, _script in _NPM.findall(line)}
 
 
 def _ruff_targets(commands: list[str]) -> set[str] | None:
@@ -120,6 +134,16 @@ def main() -> int:
     for script in sorted(ci_npm - make_npm):
         problems.append(f"npm script '{script}' runs in CI but not locally (`make` cannot reproduce it)")
 
+    ci_apps = _npm_apps(ci_commands)
+    missing_installs = ci_apps - _npm_installs(ci_commands)
+    if missing_installs:
+        problems.append(
+            "CI runs npm scripts for "
+            + ", ".join(sorted(missing_installs))
+            + " but never installs their node_modules (`npm --prefix apps/<app> ci`) — "
+            "the step would fail on a clean runner"
+        )
+
     make_mypy, ci_mypy = _mypy_targets(make_commands), _mypy_targets(ci_commands)
     if make_mypy is not None and ci_mypy is not None and make_mypy != ci_mypy:
         only_make = sorted(make_mypy - ci_mypy)
@@ -133,6 +157,7 @@ def main() -> int:
         return 1
     print(
         f"[check_ci_parity] OK — {len(make_gates)} gates, {len(make_cov)} coverage packages, "
+        f"{len(make_npm)} npm scripts across {len(_npm_apps(make_commands))} apps, "
         "ruff and mypy path lists match between `make check` and CI"
     )
     return 0

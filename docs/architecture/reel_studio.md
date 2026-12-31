@@ -8,7 +8,8 @@ UI. Nothing here arms a motor, signs a policy, or talks to a flight controller.
 Run it:
 
 ```bash
-make install            # adds the `capture` extra (bundled static ffmpeg)
+make install            # Python deps + the `capture` extra (bundled static ffmpeg)
+make ui                 # npm ci + vite build for apps/reel-studio-ui
 make studio             # http://<host>:8099/  → studio     /capture → phone page
 REEL_STUDIO_DATA=/var/reel-studio REEL_STUDIO_TOKEN=… make studio
 ```
@@ -16,9 +17,26 @@ REEL_STUDIO_DATA=/var/reel-studio REEL_STUDIO_TOKEN=… make studio
 `/capture` must be opened over **HTTPS** (or `localhost`) — browsers refuse `getUserMedia`
 otherwise. The page explains this if the camera is blocked.
 
-## The UI: two tabs, one page
+## The UI: a React app with two tabs
 
-`/` and `/capture` serve the same app; `/capture` simply opens on the **Live** tab.
+`apps/reel-studio-ui` — React 18 + TypeScript + Vite, `base: "/ui/"`, built ahead of time and
+served by FastAPI from `dist/` (assets mounted at `/ui/assets`). There is no CDN, no runtime
+transpiler and no build toolchain in the browser. `/` and `/capture` serve the same bundle;
+`/capture` only changes the initial tab to **Live**.
+
+If the bundle is missing, `/` returns a page that says so and prints `make ui` — never a blank
+screen, and never a half-working app.
+
+```bash
+npm --prefix apps/reel-studio-ui ci       # install once
+npm --prefix apps/reel-studio-ui run dev  # hot reload on :5173, proxies /v1 + /healthz to :8099
+```
+
+Component shape: `App` owns the tab state and health badge, `LiveTab` wraps the `useCapture`
+hook (camera, marks, upload queue), `StudioTab` owns captures/cutter/reels, and the pure logic —
+`lib/geometry.ts` (object-fit cover mapping), `lib/cutter.ts` (cut timeline) and `lib/format.ts` —
+is unit-tested without a DOM. 16 vitest cases; `npm run lint|typecheck|test|build` all run in
+`make check` and in CI.
 
 **Tab 1 — Live.** Camera preview with a marking overlay on the person being followed. Each tap
 drops a numbered mark (`#3 · 42.0% / 50.0% · t=6.2s`), drawn as a crosshair + ring with a dashed
